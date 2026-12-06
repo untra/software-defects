@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "label-limits",
+  "language": "python",
+  "title": "Two validators disagree at the boundary",
+  "invariant": "Import and edit accept labels of the same length.",
+  "rule": "validator-drift",
+  "variants": {
+    "original": {
+      "entry_point": "main.py",
+      "files": [
+        "main.py",
+        "editor.py",
+        "importer.py"
+      ],
+      "expected_findings": 1,
+      "stdout": "True False"
+    },
+    "fixed": {
+      "entry_point": "main.py",
+      "files": [
+        "main.py",
+        "editor.py",
+        "importer.py"
+      ],
+      "expected_findings": 0,
+      "stdout": "True True"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "editor.py",
+      "start": 2,
+      "end": 2,
+      "role": "declaration"
+    },
+    {
+      "variant": "original",
+      "path": "main.py",
+      "start": 5,
+      "end": 5,
+      "role": "call"
+    },
+    {
+      "variant": "original",
+      "path": "importer.py",
+      "start": 2,
+      "end": 2,
+      "role": "primary"
+    },
+    {
+      "variant": "fixed",
+      "path": "importer.py",
+      "start": 1,
+      "end": 1,
+      "role": "repair"
+    }
+  ]
+}

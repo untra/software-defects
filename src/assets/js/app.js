@@ -155,6 +155,15 @@
     else document.addEventListener("DOMContentLoaded", fn);
   }
   ready(function () {
+    function revealProjectFile() {
+      var file = document.getElementById(location.hash.slice(1));
+      if (file && file.matches("details.project-file")) {
+        file.open = true;
+        file.scrollIntoView();
+      }
+    }
+    window.addEventListener("hashchange", revealProjectFile);
+    revealProjectFile();
     initViewers();
     initCopy();
     initLottie();

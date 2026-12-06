@@ -36,7 +36,7 @@ jobs:
 
       - name: Smoke-test site build
         working-directory: src
-        run: python -m unittest test_build -v
+        run: python -m unittest test_project_corpus test_build -v
 
       - name: Configure Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0

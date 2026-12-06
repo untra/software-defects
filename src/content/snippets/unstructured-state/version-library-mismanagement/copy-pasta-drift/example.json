@@ -1,0 +1,7 @@
+// RIGHT: one source of truth, versioned as a real dependency
+{
+  "dependencies": {
+    "@acme/dates": "1.4.0"
+  }
+}
+// One place to fix, one version to bump everywhere.

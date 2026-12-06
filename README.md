@@ -1,29 +1,18 @@
 # Software Defects — a field guide to stateful bugs
 
-An interactive, multilingual static site that teaches the **four families of stateful
-software defect** — *mutated*, *unstructured*, *shared*, and *common* — through
-narrative, real code across 12 languages, and animated category glyphs.
-
-Built from talks by **Samuel Volin**. This is a rebuild of an earlier pass: redesigned
-around a "diagnostic console" aesthetic, given a **fourth defect family**, and fitted
-with **Lottie animations**.
-
-Each family is broken out into its **nine constituent defects**, and each defect gets its
-**own page** with worked examples and a **generated text-based Lottie** that animates the
-defect's name.
+This multilingual field guide, built from talks by **Samuel Volin**, covers five families of software defects. Mutated state, unstructured state, shared state, and common defects contain 39 individual lessons. The compound defects family
+shows how defects interact in 45 recipes across three outcomes: nondeterminism, runtime errors, and data corruption.
 
 The **Bugs of Mutated State** family (green accent `#78A65A`) covers var/let/mut,
 **aliasing & mutable defaults**, for-loop control flow, `this` mutation,
-time/money/entropy, impure functions, macro/mixin misuse, `++`/`--`, and nonstandard
-getters/setters.
+time/money/entropy, impure functions, macro/mixin misuse, volatile properties, `++`/`--`, and improper initialization.
 
-The **Common Software Defects** family (gray accent `#94A3B8`) reads as a **3×3** by *how
+The **Common Software Defects** family (gray accent `#94A3B8`) includes nine lessons grouped by *how
 a defect is caught* — readability (copy-pasta, magic numbers, naming), correctness (DRY /
 rule of three, off-by-one, error handling), and security (dependency issues / **SCA**,
 injection & taint flaws / **SAST**, runtime & integration flaws / **DAST**).
-**Off-by-one lives here, not under mutated state**: it is the boundary bug *every*
-stateful tool can produce, so its page shows a generic and a stateful variant across nine
-languages.
+A tenth lesson, **Hermetic Failure**, covers test isolation and production imports of test-only dependencies.
+**Off-by-one lives here, not under mutated state**: it is the boundary bug *every* stateful tool can produce, so its page shows a generic and a stateful variant across nine languages.
 
 ---
 
@@ -41,18 +30,13 @@ A fully static site. No server, no build step needed to host it.
 ```
 site/
 ├── index.html                 redirect → /en/
-├── en/ es/ fr/ de/ pt-br/ ja/ one folder per language
-│   ├── index.html             homepage (cascade + 4-card catalog)
-│   ├── mutated-state/         family hub → nine child defect pages
-│   │   ├── var-let-mut/
-│   │   ├── aliasing-mutable-defaults/
-│   │   └── … (7 more)
-│   ├── unstructured-state/
-│   ├── shared-state/
-│   └── common-defects/        family hub → nine child defect pages
-│       ├── copy-pasta/
-│       ├── off-by-one-errors/
-│       └── … (7 more)
+├── en/ es/ fr/ de/ pt-br/ ja/ zh/ ko/ ar/
+│   ├── index.html             homepage and catalog
+│   ├── mutated-state/         10 lessons
+│   ├── unstructured-state/    9 lessons
+│   ├── shared-state/          10 lessons
+│   ├── common-defects/        10 lessons, including off-by-one-errors/
+│   └── compound-defects/      3 outcomes, each with 15 recipe pages
 ├── assets/
 │   ├── css/style.css          the design system
 │   ├── css/code-highlight.css generated Pygments dark theme
@@ -63,12 +47,23 @@ site/
 ```
 
 ### `src/` — the generator
-- **`content.py`** — the entire defect catalog as Python data: 4 families, 36 child
-  defects, 80+ worked examples,
-  the cascade narrative, the Knight Capital case file, the human/computer analogy and
-  deadlock/livelock and execution-model tables, naming qualities, pull-quote, and the
-  recurring "two hard problems" joke. Edit here to change content.
-- **`i18n.py`** — UI labels for all six languages. (Domain narrative stays in English by
+- **`content/`** holds the catalog. Each family’s `__init__.py` owns its overview,
+  tables, and ordered lesson list. Edit `content/common_defects/off_by_one_errors.py`
+  for the off-by-one lesson. To add a lesson, create its module and add its name
+  to the family’s `LESSON_MODULES` tuple.
+- Each compound recipe has a module under its outcome, for example
+  `content/compound_defects/nondeterminism/toctou_race.py`. Shared narrative
+  lives in `content/narrative.py` and shared CWE labels in `content/cwe.py`.
+- Edit teaching code in its native-language file, for example
+  [the generic off-by-one Python snippet](src/content/snippets/common-defects/off-by-one-errors/generic-off-by-one/example.py).
+  The lesson or recipe refers to that file with `read_snippet(...)` and owns its
+  explanation, observed output, and language tab order.
+- Edit runnable linter fixtures under `examples/`, for example
+  [the floating-point money check](examples/mutated-state/time-money-entropy/javascript/01_float_money_check.js).
+  Its [manifest](examples/mutated-state/time-money-entropy/manifest.json) records the bug lines.
+  The site reads the manifest and displays repaired counterparts from `examples-fixed/`.
+- Add multi-file fixtures under [project-examples](project-examples/README.md). Each case supplies two complete project roots and external evidence for the lesson viewer and future lint tests.
+- **`i18n.py`** — UI labels for all nine languages. (Domain narrative stays in English by
   design; only chrome is localized.)
 - **`highlight.py`** — Pygments-based server-side syntax highlighting + the dark theme.
 - **`anim_gen.py`** — programmatic Lottie generator: emits the family glyphs plus one

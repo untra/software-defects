@@ -7,7 +7,7 @@ examples/
 ├── go.mod                              pins Go language semantics (1.22 loop variables)
 └── <family>/                           e.g. mutated-state
     ├── ASSESSMENT.md                   per-language susceptibility scores (1–5) and rationale
-    └── <defect-slug>/                  slugs match src/content.py and the site URLs
+    └── <defect-slug>/                  slugs match src/content/ and the site URLs
         ├── manifest.json               ground truth for every file in this folder
         ├── go/NN_scenario.go
         ├── rust/NN_scenario.rs

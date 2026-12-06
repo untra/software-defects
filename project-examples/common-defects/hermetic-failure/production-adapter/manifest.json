@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "production-adapter",
+  "language": "javascript",
+  "title": "An adapter that only loads in development",
+  "invariant": "The production entry loads with development dependencies omitted.",
+  "rule": "test-only-runtime-import",
+  "variants": {
+    "original": {
+      "entry_point": "check.cjs",
+      "files": [
+        "check.cjs",
+        "app.cjs",
+        "adapter.cjs",
+        "package.json",
+        "test-adapter/package.json",
+        "test-adapter/index.cjs"
+      ],
+      "expected_findings": 1,
+      "stdout": "missing test-adapter"
+    },
+    "fixed": {
+      "entry_point": "check.cjs",
+      "files": [
+        "check.cjs",
+        "app.cjs",
+        "package.json",
+        "test-adapter/package.json",
+        "test-adapter/index.cjs",
+        "test/status.cjs"
+      ],
+      "expected_findings": 0,
+      "stdout": "ready"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "app.cjs",
+      "start": 1,
+      "end": 1,
+      "role": "import"
+    },
+    {
+      "variant": "original",
+      "path": "package.json",
+      "start": 1,
+      "end": 1,
+      "role": "declaration"
+    },
+    {
+      "variant": "original",
+      "path": "adapter.cjs",
+      "start": 1,
+      "end": 1,
+      "role": "primary"
+    },
+    {
+      "variant": "fixed",
+      "path": "test/status.cjs",
+      "start": 1,
+      "end": 1,
+      "role": "repair"
+    }
+  ]
+}

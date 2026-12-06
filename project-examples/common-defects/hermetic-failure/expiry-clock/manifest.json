@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "expiry-clock",
+  "language": "go",
+  "title": "An expiry test reads the wall clock",
+  "invariant": "Expiry depends only on the instant supplied by the test.",
+  "rule": "non-hermetic-test",
+  "variants": {
+    "original": {
+      "entry_point": "main.go",
+      "files": [
+        "main.go",
+        "expiry/expiry.go",
+        "go.mod"
+      ],
+      "expected_findings": 1,
+      "stdout": "true true"
+    },
+    "fixed": {
+      "entry_point": "main.go",
+      "files": [
+        "main.go",
+        "expiry/expiry.go",
+        "go.mod"
+      ],
+      "expected_findings": 0,
+      "stdout": "false true"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "main.go",
+      "start": 11,
+      "end": 11,
+      "role": "call"
+    },
+    {
+      "variant": "original",
+      "path": "expiry/expiry.go",
+      "start": 6,
+      "end": 6,
+      "role": "primary"
+    },
+    {
+      "variant": "fixed",
+      "path": "expiry/expiry.go",
+      "start": 6,
+      "end": 6,
+      "role": "repair"
+    }
+  ]
+}

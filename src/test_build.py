@@ -26,6 +26,27 @@ class BuildTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
+    def test_project_files_across_locales(self):
+        languages = set()
+        for lesson, cases in build.PROJECTS.items():
+            for case in cases:
+                languages.add(case["language"])
+                for lang in i18n.LANGS:
+                    html = self.page(lang, *lesson)
+                    for name, variant in case["variants"].items():
+                        offsets = []
+                        for path in variant["files"]:
+                            anchor = f'project-{case["id"]}--{name}--{path.encode().hex()}'
+                            opened = " open" if path == variant["entry_point"] else ""
+                            marker = f'id="{anchor}"{opened}>'
+                            self.assertEqual(html.count(marker), 1)
+                            offsets.append(html.index(marker))
+                            self.assertIn(f'{case["directory"]}/{name}/{path}"', html)
+                        self.assertEqual(offsets, sorted(offsets))
+                    for item in case["evidence"]:
+                        self.assertIn(f'{item["role"]} L{item["start"]}–{item["end"]}', html)
+        self.assertEqual(languages, set(corpus.CORPUS_LANGUAGES))
+
     def test_volatile_properties_links(self):
         page = self.page("en", "mutated-state", "volatile-properties")
         self.assertIn("examples/mutated-state/volatile-properties/", page)

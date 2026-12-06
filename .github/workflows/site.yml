@@ -34,4 +34,4 @@ jobs:
 
       - name: Smoke-test site build
         working-directory: src
-        run: python -m unittest test_build -v
+        run: python -m unittest test_project_corpus test_build -v

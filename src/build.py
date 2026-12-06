@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Static-site generator for the Software Defects field guide.
 
-Reads content.py (defect catalog + narrative) and i18n.py (UI labels), emits a
+Reads the content package (defect catalog + narrative) and i18n.py (UI labels), emits a
 fully static multilingual site with Pygments-highlighted code, Lottie glyphs,
 and the diagnostic-console design system in assets/css/style.css.
 
@@ -12,9 +12,12 @@ architecture fidelity (the documented Jekyll data model).
 import html
 import os
 import shutil
+from urllib.parse import quote
+from pathlib import PurePosixPath
 
 import content
 import corpus
+import project_corpus
 import i18n
 import anim_gen
 from highlight import highlight_code, THEME_CSS
@@ -25,6 +28,7 @@ ASSETS_SRC = os.path.join(HERE, "assets")
 
 DEFECTS = content.DEFECTS
 CORPUS = corpus.load_corpus()
+PROJECTS = project_corpus.load_projects()
 REPO_URL = "https://github.com/untra/software-defects/blob/main"
 BY_ID = {d["id"]: d for d in DEFECTS}
 ORDER = [d["id"] for d in DEFECTS]
@@ -260,6 +264,33 @@ def _corpus_example(lang, slug, ex, is_open):
         f'<a class="corpus-ex__src" href="{REPO_URL}/{e(ex["path"])}">{L("view_source")}</a>'
         f'</details>'
     )
+
+
+PROJECT_LEXERS = {".mjs": "javascript", ".cjs": "javascript", ".js": "javascript", ".ts": "typescript", ".go": "go", ".py": "python",
+                  ".rs": "rust", ".json": "json", ".toml": "toml"}
+
+
+def project_viewer(lang, case):
+    anchor = "project-" + case["id"]
+    parts = [f'<article id="{anchor}"><h3><a href="#{anchor}">{e(case["title"])}</a></h3>',
+             f'<p>{e(corpus.language_label(case["language"]))} · {e(case["invariant"])}</p>']
+    for name, label in zip(project_corpus.VARIANTS, ("original", "fixed_version")):
+        variant = case["variants"][name]
+        parts.append(f'<h4>{e(i18n.t(lang, label))}</h4>')
+        for path in variant["files"]:
+            file_id = f'{anchor}--{name}--{path.encode("utf-8").hex()}'
+            evidence = [item for item in case["evidence"] if item["variant"] == name and item["path"] == path]
+            lines = [n for item in evidence for n in range(item["start"], item["end"] + 1)]
+            labels = ", ".join(f'{item["role"]} L{item["start"]}–{item["end"]}' for item in evidence)
+            lexer = PROJECT_LEXERS.get(PurePosixPath(path).suffix, "text")
+            opened = " open" if path == variant["entry_point"] else ""
+            url = quote(f'{case["directory"]}/{name}/{path}')
+            parts.extend([f'<details class="corpus-ex project-file" id="{file_id}"{opened}>',
+                          f'<summary>{e(path)} {e(labels)}</summary><div class="code-panel is-active">',
+                          _corpus_code(lang, variant["sources"][path], lexer, path, lines),
+                          f'</div><a href="#{file_id}">#{e(path)}</a> · ',
+                          f'<a href="{REPO_URL}/{url}">{e(i18n.t(lang, "view_source"))}</a></details>'])
+    return "".join(parts) + "</article>"
 
 
 def corpus_viewer(lang, family_id, child_slug, entry):
@@ -642,7 +673,12 @@ def subdefect_page(lang, family, c):
         examples_inner = "\n".join(ex_html)
     examples = block("01", "in the wild", i18n.t(lang, "examples"), examples_inner)
 
-    numbers = (f"{n:02d}" for n in range(2, 10))
+    if not examples_inner:
+        examples = ""
+    numbers = (f"{n:02d}" for n in range(2 if examples else 1, 10))
+    if "language_review" in c:
+        guide = f'<p>{e(c["language_review"])}</p><p>{e(c["rule_design"])}</p>'
+        examples += block(next(numbers), "defenses", i18n.t(lang, "language_checks"), guide)
 
     # runnable corpus programs for this defect, one tab per programming language
     corpus_block = ""
@@ -651,6 +687,11 @@ def subdefect_page(lang, family, c):
         corpus_block = block(next(numbers), "runnable corpus", i18n.t(lang, "corpus_examples"),
                              corpus_viewer(lang, family["id"], c["slug"], entry),
                              intro=i18n.t(lang, "corpus_intro"))
+
+    cases = PROJECTS.get((family["id"], c["slug"]))
+    if cases:
+        corpus_block += block(next(numbers), "corpus", i18n.t(lang, "project_examples"),
+                              "".join(project_viewer(lang, case) for case in cases))
 
     # where this stateful defect compounds — links up to the compound smells it
     # feeds (stateful pages only; compound smells don't compound further here)
@@ -900,6 +941,9 @@ def write(path, text):
 
 def build(out=None):
     global OUT
+    lessons = {(d["id"], ch["slug"]) for d in DEFECTS for ch in d.get("defects", [])}
+    if missing := PROJECTS.keys() - lessons:
+        raise corpus.CorpusError(f"Project cases without lessons: {missing}")
     OUT = os.path.abspath(out) if out else OUT
     if os.path.exists(OUT):
         shutil.rmtree(OUT)

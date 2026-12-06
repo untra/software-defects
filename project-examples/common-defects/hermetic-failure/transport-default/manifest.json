@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "transport-default",
+  "language": "javascript",
+  "title": "An imported client uses the network",
+  "invariant": "The isolated test owns its transport.",
+  "rule": "non-hermetic-test",
+  "variants": {
+    "original": {
+      "entry_point": "test.mjs",
+      "files": [
+        "test.mjs",
+        "client.mjs"
+      ],
+      "expected_findings": 1,
+      "stdout": "outbound request"
+    },
+    "fixed": {
+      "entry_point": "test.mjs",
+      "files": [
+        "test.mjs",
+        "client.mjs"
+      ],
+      "expected_findings": 0,
+      "stdout": "ready"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "test.mjs",
+      "start": 4,
+      "end": 4,
+      "role": "call"
+    },
+    {
+      "variant": "original",
+      "path": "client.mjs",
+      "start": 2,
+      "end": 2,
+      "role": "primary"
+    },
+    {
+      "variant": "fixed",
+      "path": "test.mjs",
+      "start": 4,
+      "end": 4,
+      "role": "repair"
+    }
+  ]
+}

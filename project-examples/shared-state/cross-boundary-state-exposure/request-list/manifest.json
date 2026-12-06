@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "request-list",
+  "language": "javascript",
+  "title": "A list shared between requests",
+  "invariant": "Each request owns its list. Returning a fresh list keeps the next request empty.",
+  "rule": "shared-owner",
+  "variants": {
+    "original": {
+      "entry_point": "main.js",
+      "files": [
+        "main.js",
+        "lists.js",
+        "package.json"
+      ],
+      "expected_findings": 1,
+      "stdout": "1"
+    },
+    "fixed": {
+      "entry_point": "main.js",
+      "files": [
+        "main.js",
+        "lists.js",
+        "package.json"
+      ],
+      "expected_findings": 0,
+      "stdout": "0"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "main.js",
+      "start": 1,
+      "end": 1,
+      "role": "import"
+    },
+    {
+      "variant": "original",
+      "path": "main.js",
+      "start": 3,
+      "end": 3,
+      "role": "call"
+    },
+    {
+      "variant": "original",
+      "path": "lists.js",
+      "start": 3,
+      "end": 3,
+      "role": "primary"
+    },
+    {
+      "variant": "original",
+      "path": "package.json",
+      "start": 2,
+      "end": 2,
+      "role": "declaration"
+    },
+    {
+      "variant": "fixed",
+      "path": "lists.js",
+      "start": 2,
+      "end": 2,
+      "role": "repair"
+    }
+  ]
+}

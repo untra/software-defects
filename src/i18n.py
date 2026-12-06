@@ -21,6 +21,8 @@ def dir_of(lang):
 
 I18N = {
     "en": {
+        "language_checks": "Language safeguards and proposed checks",
+        "project_examples": "Project examples", "original": "Original",
         "nav_home": "Home", "nav_mutated": "Mutated", "nav_unstructured": "Unstructured",
         "nav_shared": "Shared", "nav_common": "Common", "nav_compound": "Compound",
         "anim_mutated": "mutated", "anim_unstructured": "unstructured",
@@ -53,6 +55,9 @@ I18N = {
         "more_reading": "Further reading", "footer_note": "An interactive field guide built from talks by",
     },
     "es": {
+        "fixed_version": "Versión corregida",
+        "language_checks": "Protecciones del lenguaje y comprobaciones propuestas",
+        "project_examples": "Ejemplos de proyectos", "original": "Original",
         "nav_home": "Inicio", "nav_mutated": "Mutado", "nav_unstructured": "No estructurado",
         "nav_shared": "Compartido", "nav_common": "Comunes", "nav_compound": "Compuesto",
         "anim_mutated": "mutado", "anim_unstructured": "no estructurado",
@@ -74,6 +79,9 @@ I18N = {
         "more_reading": "Más lecturas", "footer_note": "Una guía interactiva creada a partir de charlas de",
     },
     "fr": {
+        "fixed_version": "Version corrigée",
+        "language_checks": "Protections du langage et contrôles proposés",
+        "project_examples": "Exemples de projets", "original": "Version originale",
         "nav_home": "Accueil", "nav_mutated": "Muté", "nav_unstructured": "Non structuré",
         "nav_shared": "Partagé", "nav_common": "Communs", "nav_compound": "Composé",
         "anim_mutated": "muté", "anim_unstructured": "non structuré",
@@ -95,6 +103,9 @@ I18N = {
         "more_reading": "Pour aller plus loin", "footer_note": "Un guide interactif construit à partir des conférences de",
     },
     "de": {
+        "fixed_version": "Korrigierte Version",
+        "language_checks": "Sprachmechanismen und vorgeschlagene Prüfungen",
+        "project_examples": "Projektbeispiele", "original": "Original",
         "nav_home": "Start", "nav_mutated": "Mutiert", "nav_unstructured": "Unstrukturiert",
         "nav_shared": "Geteilt", "nav_common": "Häufige", "nav_compound": "Verbund",
         "anim_mutated": "mutiert", "anim_unstructured": "unstrukturiert",
@@ -116,6 +127,9 @@ I18N = {
         "more_reading": "Weiterführendes", "footer_note": "Ein interaktiver Feldführer auf Basis von Vorträgen von",
     },
     "pt-br": {
+        "fixed_version": "Versão corrigida",
+        "language_checks": "Proteções da linguagem e verificações propostas",
+        "project_examples": "Exemplos de projetos", "original": "Original",
         "nav_home": "Início", "nav_mutated": "Mutado", "nav_unstructured": "Não estruturado",
         "nav_shared": "Compartilhado", "nav_common": "Comuns", "nav_compound": "Composto",
         "anim_mutated": "mutado", "anim_unstructured": "não estruturado",
@@ -137,6 +151,9 @@ I18N = {
         "more_reading": "Leitura adicional", "footer_note": "Um guia interativo construído a partir de palestras de",
     },
     "ja": {
+        "fixed_version": "修正版",
+        "language_checks": "言語による保護とチェック案",
+        "project_examples": "プロジェクト例", "original": "元のコード",
         "nav_home": "ホーム", "nav_mutated": "変異", "nav_unstructured": "非構造化",
         "nav_shared": "共有", "nav_common": "一般的", "nav_compound": "複合",
         "anim_mutated": "変異", "anim_unstructured": "非構造化",
@@ -158,6 +175,9 @@ I18N = {
         "more_reading": "参考資料", "footer_note": "次の講演をもとに構築されたインタラクティブな図鑑：",
     },
     "zh": {
+        "fixed_version": "修复版本",
+        "language_checks": "语言保障与建议检查",
+        "project_examples": "项目示例", "original": "原始版本",
         "nav_home": "首页", "nav_mutated": "可变", "nav_unstructured": "非结构化",
         "nav_shared": "共享", "nav_common": "常见", "nav_compound": "复合",
         "anim_mutated": "可变", "anim_unstructured": "非结构化",
@@ -181,6 +201,9 @@ I18N = {
         "more_reading": "延伸阅读", "footer_note": "一份基于以下演讲构建的交互式实地指南：",
     },
     "ko": {
+        "fixed_version": "수정본",
+        "language_checks": "언어별 보호 장치와 검사 제안",
+        "project_examples": "프로젝트 예제", "original": "원본",
         "nav_home": "홈", "nav_mutated": "변이", "nav_unstructured": "비구조화",
         "nav_shared": "공유", "nav_common": "일반", "nav_compound": "복합",
         "anim_mutated": "변이", "anim_unstructured": "비구조화",
@@ -204,6 +227,9 @@ I18N = {
         "more_reading": "더 읽을거리", "footer_note": "다음 강연을 바탕으로 제작된 인터랙티브 현장 안내서:",
     },
     "ar": {
+        "fixed_version": "النسخة المصححة",
+        "language_checks": "ضمانات اللغة والفحوص المقترحة",
+        "project_examples": "أمثلة المشاريع", "original": "الأصل",
         "nav_home": "الرئيسية", "nav_mutated": "متغيّر", "nav_unstructured": "غير منظّم",
         "nav_shared": "مشترَك", "nav_common": "شائع", "nav_compound": "مركّب",
         "anim_mutated": "متغيّر", "anim_unstructured": "غير منظّم",
