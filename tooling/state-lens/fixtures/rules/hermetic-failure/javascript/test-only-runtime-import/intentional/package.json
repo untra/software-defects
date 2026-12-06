@@ -1,0 +1,1 @@
+{ "name": "badge", "private": true, "main": "index.js", "peerDependencies": { "react": "^18.0.0" }, "devDependencies": { "react": "^18.3.0" } }

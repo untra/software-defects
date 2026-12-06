@@ -31,3 +31,6 @@ mod cache;
 mod indexing;
 mod type_errors;
 mod compounds;
+mod hermetic;
+mod project;
+mod volatile;

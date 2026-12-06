@@ -422,7 +422,9 @@ def cwes_html(cwes):
     """Linked list of mapped CWEs; reuses the .phil-list styling."""
     lis = "".join(
         f'<li><a href="{e(c["url"])}" target="_blank" rel="noopener">'
-        f'<b>{e(c["id"])}</b> &mdash; {e(c["name"])}</a></li>'
+        f'<b>{e(c["id"])}</b> &mdash; {e(c["name"])}</a>'
+        + (f'<p class="phil-list__note">{e(c["applies_when"])}</p>' if c.get("applies_when") else "")
+        + '</li>'
         for c in cwes
     )
     return f'<ul class="phil-list">{lis}</ul>'

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "role-grant",
+  "language": "python",
+  "title": "A profile update adds to the admin list",
+  "invariant": "Only an existing administrator can change the roles that grant deletion.",
+  "rule": "writable-security-state",
+  "variants": {
+    "original": {
+      "entry_point": "main.py",
+      "files": [
+        "main.py",
+        "account.py",
+        "roles.py"
+      ],
+      "expected_findings": 1,
+      "stdout": "guest can delete: True"
+    },
+    "fixed": {
+      "entry_point": "main.py",
+      "files": [
+        "main.py",
+        "account.py",
+        "roles.py"
+      ],
+      "expected_findings": 0,
+      "stdout": "guest can delete: False"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "account.py",
+      "start": 5,
+      "end": 5,
+      "role": "primary"
+    },
+    {
+      "variant": "original",
+      "path": "roles.py",
+      "start": 5,
+      "end": 5,
+      "role": "declaration"
+    },
+    {
+      "variant": "original",
+      "path": "account.py",
+      "start": 1,
+      "end": 1,
+      "role": "import"
+    },
+    {
+      "variant": "fixed",
+      "path": "account.py",
+      "start": 1,
+      "end": 3,
+      "role": "repair"
+    }
+  ]
+}

@@ -52,23 +52,47 @@ exports.run = async () => {
     const applied = api.applied(document.uri.toString());
     assert.ok(applied.triggers > 0);
     assert.ok(applied.labels.length > 0);
-    const keys = applied.labels.map(a => `${a.category}:${a.position.line}:${['shared-state', 'compound-defects'].includes(a.category) ? a.label : ''}`);
+    const keys = applied.labels.map(a => `${a.category}:${a.category === 'unstructured-state' ? a.target : ''}:${a.position.line}:${['shared-state', 'compound-defects'].includes(a.category) ? a.label : ''}`);
     assert.equal(new Set(keys).size, keys.length);
     for (const annotation of applied.labels) assert.ok(annotation.findings.every(index => index < snapshot.findings.length));
+    const source = snapshot.findings.find(entry => entry.finding.origin === 'direct').triggerRange.start;
+    const hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', document.uri, new vscode.Position(source.line, source.character));
+    assert.ok(hovers.flatMap(hover => hover.contents).some(content => content.value?.includes(`command:stateLens.${language}.showEvidence`)));
     const configuration = vscode.workspace.getConfiguration(`stateLens.${language}`);
     instances.push({ language, api, document, configuration, column: editor.viewColumn });
   }
+  const controlEditor = await vscode.window.showTextDocument(instances[0].document, { viewColumn: vscode.ViewColumn.Beside, preview: false });
+  const focusInstance = async instance => {
+    await vscode.window.showTextDocument(instance.document, { viewColumn: controlEditor.viewColumn, preserveFocus: false });
+    await until(() => instance.api.ui().evidenceUri === instance.document.uri.toString(),
+      () => JSON.stringify({ language: instance.language, active: vscode.window.activeTextEditor?.document.uri.toString(), ...instance.api.ui() }));
+  };
   for (const current of instances) {
-    await vscode.window.showTextDocument(current.document, { viewColumn: current.column });
-    await until(() => current.api.applied(current.document.uri.toString()));
-    await vscode.commands.executeCommand(`stateLens.${current.language}.toggle`);
-    await until(() => !current.api.applied(current.document.uri.toString()) && current.api.ui().lifecycle === 'idle');
+    await focusInstance(current);
+    await until(() => current.api.ui().evidenceUri === current.document.uri.toString() && current.api.applied(current.document.uri.toString()));
+    await vscode.commands.executeCommand(`stateLens.${current.language}.details`);
+    await until(() => current.api.ui().detailsUri === current.document.uri.toString());
+    assert.equal(current.api.ui().footerText, 'State Lens');
+    assert.match(current.api.ui().detailsTitle, /active/);
+    assert.match(current.api.ui().detailsText, /findings/);
+    await vscode.commands.executeCommand('workbench.action.closeQuickOpen');
+    await until(() => !current.api.ui().detailsUri);
+    assert.equal(current.api.serverRunning(), true);
+    await vscode.commands.executeCommand(`stateLens.${current.language}.details`);
+    await until(() => current.api.ui().detailsUri === current.document.uri.toString());
+    await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
+    await until(() => !current.api.applied(current.document.uri.toString()) && current.api.ui().lifecycle === 'idle', () => JSON.stringify({ language: current.language, ...current.api.ui() }));
     await until(() => vscode.workspace.getConfiguration(`stateLens.${current.language}`).get('enabled') === false);
     for (const other of instances.filter(instance => instance !== current)) {
       assert.equal(vscode.workspace.getConfiguration(`stateLens.${other.language}`).get('enabled'), true);
       assert.equal(other.api.serverRunning(), true);
     }
-    await vscode.commands.executeCommand(`stateLens.${current.language}.toggle`);
+    await vscode.commands.executeCommand(`stateLens.${current.language}.details`);
+    assert.equal(current.api.serverRunning(), false);
+    assert.equal(current.api.ui().footerText, 'State Lens');
+    assert.match(current.api.ui().detailsTitle, /off$/);
+    await until(() => current.api.ui().detailsUri === current.document.uri.toString());
+    await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
     await until(() => current.api.applied(current.document.uri.toString()));
     await until(() => current.api.ui().statusVisible && instances.filter(instance => instance.api.ui().statusVisible).length === 1, () => JSON.stringify({ expected: current.language, active: vscode.window.activeTextEditor?.document.uri.toString(), instances: instances.map(instance => ({ language: instance.language, ...instance.api.ui() })) }));
     assert.equal(current.api.ui().statusVisible, true);
@@ -78,6 +102,20 @@ exports.run = async () => {
     assert.equal(current.api.ui().statusVisible, true);
 
   }
+  const first = instances[0];
+  await focusInstance(first);
+  await vscode.commands.executeCommand(`stateLens.${first.language}.details`);
+  assert.equal(first.api.ui().detailsUri, first.document.uri.toString());
+  const sibling = vscode.Uri.joinPath(vscode.Uri.file(workspace), `partial.${registry[first.language].extensions[0]}`);
+  await vscode.workspace.fs.writeFile(sibling, Buffer.from('('));
+  const siblingDoc = await vscode.workspace.openTextDocument(sibling);
+  const siblingEditor = await vscode.window.showTextDocument(siblingDoc, { viewColumn: vscode.ViewColumn.Beside });
+  await until(() => !first.api.ui().detailsUri && first.api.status().includes('partial') && first.api.applied(sibling.toString()));
+  for (const text of ['((', '']) {
+    await siblingEditor.edit(edit => edit.replace(new vscode.Range(new vscode.Position(0, 0), siblingDoc.positionAt(siblingDoc.getText().length)), text));
+  }
+  await until(() => first.api.applied(sibling.toString())?.version === siblingDoc.version);
+  await siblingDoc.save();
   const unsupported = await vscode.workspace.openTextDocument({ language: 'plaintext', content: 'unrelated' });
   await vscode.window.showTextDocument(unsupported, { viewColumn: vscode.ViewColumn.Beside });
   await until(() => instances.every(instance => !instance.api.ui().statusVisible && !instance.api.ui().evidenceVisible));
@@ -99,4 +137,7 @@ exports.run = async () => {
   await until(() => current.api.ui().lifecycle === 'running');
   await vscode.commands.executeCommand('workbench.action.closeAllEditors');
   await until(() => instances.every(instance => !instance.api.serverRunning()));
+  for (const instance of instances) {
+    assert.doesNotMatch(instance.api.log().join('\n'), /Sending notification workspace\/didChangeConfiguration failed/, instance.language);
+  }
 };

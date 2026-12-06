@@ -2,7 +2,7 @@
   "family": "mutated-state",
   "defect": "volatile-properties",
   "name": "Volatile Properties",
-  "essence": "Collection operations unexpectedly change a source that callers expect to preserve.",
+  "essence": "Catalog of in-place collection operations: review candidates that become defects when a caller relies on the collection staying unchanged.",
   "cwes": [],
   "examples": [
     {

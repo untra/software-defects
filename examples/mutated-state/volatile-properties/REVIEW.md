@@ -1,5 +1,7 @@
 # Volatile properties: collection mutation
 
+This corpus is an operation catalog. Each file shows one in-place operation per language and the repair that preserves the source. A mutating call is a review candidate, not a defect. The three findings the State Lens rule reports (a result-returning helper that mutates the caller's collection, a stale bounds check, and externally writable access state) are demonstrated as multi-file cases in [project-examples/mutated-state/volatile-properties](../../../project-examples/mutated-state/volatile-properties).
+
 Contract: transform a working collection without changing the source. Each original fails its source-preservation assertion; each mirrored repair checks the result, relevant return values and the unchanged source. All fixtures use scalar elements. Copying is deliberately shallow and is not a general repair for nested objects or side-effecting callbacks.
 
 "Volatile" is a taxonomy term here, not a hardware or memory-model qualifier. A mutating operation is a review signal, not inherently a bug. Rust allows mutation through an exclusive reference even without a mutable binding; the borrow checker does not establish the application's preservation contract.

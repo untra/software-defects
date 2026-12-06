@@ -36,7 +36,7 @@ Aliasing findings (`object-identity` resolution) add **Mechanism** and **Require
 
 **State Lens: Show Rule Coverage** lists every bundled rule and mechanism for this language. Each entry shows its status (`supported`, `candidate-only`, `syntax-candidate`, `planned`, `not-applicable`) and the reason, including the language guarantee when the language itself prevents a defect.
 
-Function declaration markers use the category color. A function can have more than one category. Inlay hints use the server's annotations:
+Function declaration markers use the category color. A function can have more than one category. Hover over a diamond to read the annotation for its location.
 
 | Category | Function | Property or binding | Code segment |
 | --- | --- | --- | --- |
@@ -55,7 +55,7 @@ External-input models identify selected network, file, console, and deserializat
 - `stateLens.<language>.accessibleMarkers` thickens source borders; borders and Evidence labels are always available.
 - `stateLens.<language>.diagnostics` publishes concise Information diagnostics for Problems, agents, and other LSP consumers. It defaults to true.
 
-The status bar reports partial analysis when syntax errors, unresolved calls, or background indexing remain. Edits clear old decorations, hovers, and Evidence immediately. Evidence actions from outdated snapshots are ignored. Changing the server executable requires reloading the extension host.
+The details popup reports partial analysis when syntax errors, unresolved calls, or background indexing remain. Edits clear old decorations, hovers, and Evidence immediately. Evidence actions from outdated snapshots are ignored. Changing the server executable requires reloading the extension host.
 
 ## Debug unavailable analysis and smoke every language
 
@@ -141,12 +141,11 @@ The editor suite checks exact denominator ranges, Warning diagnostics, blue/yell
 
 ## Contextual status and server lifetime
 
-The footer shows one State Lens entry for the active supported file. Its tooltip identifies the language, and clicking toggles that language. The State Lens Evidence view follows the active file; language-specific commands, settings, and output channels remain available. Unsupported editors hide both UI entries.
+The footer shows one State Lens entry for the active supported file. Click it to open live file details, inspect the finding count and partial-analysis reasons, or enable or disable its language. The footer label stays fixed. During analysis the popup shows the percentage, completed/total checks, and current rule or group. Counts cover rule queries and grouped semantic passes scheduled for this file. Cached reports open immediately. The State Lens Evidence view follows the active file; language-specific commands, settings, and output channels remain available. Unsupported editors hide both UI entries.
 
 Servers run only for enabled languages with visible file editors. Split editors can keep several language servers running, while hidden tabs alone do not. Closing the last visible editor or disabling its language stops the corresponding server and clears its results. Returning to that language starts a fresh server. Failed startup requires Refresh Analysis, re-enabling, or a new visibility transition to retry.
 
-Annotation labels use inline decorations with a colored diamond and neutral label
-text. The diamond follows the website's family palette and has extra left spacing.
+Annotations use colored diamonds. Hover over a marker or highlighted region for its explanation and Evidence links.
 Source underlines are independent of affected
 region highlights. A missing highlight means no blast radius is established.
 Compounds use gold and retain ingredient evidence; overlapping family colors alone

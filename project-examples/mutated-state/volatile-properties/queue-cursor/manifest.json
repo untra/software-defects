@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "queue-cursor",
+  "language": "javascript",
+  "title": "A cleanup helper invalidates a checked cursor",
+  "invariant": "A cursor that passed its bounds check still addresses a job when it is used.",
+  "rule": "stale-bounds-check",
+  "variants": {
+    "original": {
+      "entry_point": "main.js",
+      "files": [
+        "main.js",
+        "queue.js"
+      ],
+      "expected_findings": 1,
+      "stdout": "undefined"
+    },
+    "fixed": {
+      "entry_point": "main.js",
+      "files": [
+        "main.js",
+        "queue.js"
+      ],
+      "expected_findings": 0,
+      "stdout": "none"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "queue.js",
+      "start": 8,
+      "end": 8,
+      "role": "primary"
+    },
+    {
+      "variant": "original",
+      "path": "queue.js",
+      "start": 6,
+      "end": 6,
+      "role": "declaration"
+    },
+    {
+      "variant": "original",
+      "path": "queue.js",
+      "start": 7,
+      "end": 7,
+      "role": "call"
+    },
+    {
+      "variant": "fixed",
+      "path": "queue.js",
+      "start": 6,
+      "end": 7,
+      "role": "repair"
+    }
+  ]
+}

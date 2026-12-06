@@ -610,28 +610,95 @@
       "defect": "volatile-properties",
       "mechanisms": [
         {
-          "id": "query-signals",
-          "summary": "Structural signals from the defect's query pack.",
+          "id": "caller-observes-mutation",
+          "summary": "A function that returns a result also mutates the caller's collection in place, and the caller reads that collection again.",
           "cells": {
             "go": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "candidate-only",
+              "reason": "Resolved calls into functions that return a value while sorting, shrinking, growing or overwriting a collection parameter in place, followed by a caller read of the same binding. Method dispatch, aliases through fields and unresolved helpers are not followed.",
+              "role_fixtures": true
             },
             "javascript": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "candidate-only",
+              "reason": "Resolved calls into functions that return a value while sorting, shrinking, growing or overwriting a collection parameter in place, followed by a caller read of the same binding. Method dispatch, aliases through fields and unresolved helpers are not followed.",
+              "role_fixtures": true
             },
             "python": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
-            },
-            "rust": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "candidate-only",
+              "reason": "Resolved calls into functions that return a value while sorting, shrinking, growing or overwriting a collection parameter in place, followed by a caller read of the same binding. Method dispatch, aliases through fields and unresolved helpers are not followed.",
+              "role_fixtures": true
             },
             "typescript": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "candidate-only",
+              "reason": "Resolved calls into functions that return a value while sorting, shrinking, growing or overwriting a collection parameter in place, followed by a caller read of the same binding. Method dispatch, aliases through fields and unresolved helpers are not followed.",
+              "role_fixtures": true
+            },
+            "rust": {
+              "status": "not-applicable",
+              "reason": "A callee can mutate the caller's collection only through &mut, which the call site must write explicitly.",
+              "guarantee": "Borrow checker: shared references to a Vec or slice cannot mutate it; mutation requires an explicit &mut at the call site."
+            }
+          }
+        },
+        {
+          "id": "stale-bounds-check",
+          "summary": "An index is checked against a collection's length, the collection can shrink before use, and the index is used without a fresh check.",
+          "cells": {
+            "javascript": {
+              "status": "candidate-only",
+              "reason": "A bounds guard on an index against the same collection, then a shrinking operation (direct or through a resolved helper), then an index use with no fresh guard. Length-preserving operations such as sort, reverse and fill never fire.",
+              "role_fixtures": true
+            },
+            "python": {
+              "status": "candidate-only",
+              "reason": "A bounds guard on an index against the same collection, then a shrinking operation (direct or through a resolved helper), then an index use with no fresh guard. Length-preserving operations such as sort, reverse and fill never fire.",
+              "role_fixtures": true
+            },
+            "rust": {
+              "status": "candidate-only",
+              "reason": "A bounds guard on an index against the same collection, then a shrinking operation (direct or through a resolved helper), then an index use with no fresh guard. Length-preserving operations such as sort, reverse and fill never fire.",
+              "role_fixtures": true
+            },
+            "typescript": {
+              "status": "candidate-only",
+              "reason": "A bounds guard on an index against the same collection, then a shrinking operation (direct or through a resolved helper), then an index use with no fresh guard. Length-preserving operations such as sort, reverse and fill never fire.",
+              "role_fixtures": true
+            },
+            "go": {
+              "status": "candidate-only",
+              "reason": "A helper receiving a slice cannot shorten the caller's slice header; detection covers a same-function reslice and helpers that take *[]T. A bounds guard on an index against the same collection, then a shrinking operation (direct or through a resolved helper), then an index use with no fresh guard. Length-preserving operations such as sort, reverse and fill never fire.",
+              "role_fixtures": true
+            }
+          }
+        },
+        {
+          "id": "writable-security-state",
+          "summary": "A collection that decides access can be modified by any caller of a public function.",
+          "cells": {
+            "go": {
+              "status": "candidate-only",
+              "reason": "A module-level collection used in an access decision (membership test in a condition or return) and appended to or overwritten inside a public function with a caller-supplied value and no prior decision guard. Framework routing and authorization middleware are not modeled.",
+              "role_fixtures": true
+            },
+            "javascript": {
+              "status": "candidate-only",
+              "reason": "A module-level collection used in an access decision (membership test in a condition or return) and appended to or overwritten inside a public function with a caller-supplied value and no prior decision guard. Framework routing and authorization middleware are not modeled.",
+              "role_fixtures": true
+            },
+            "python": {
+              "status": "candidate-only",
+              "reason": "A module-level collection used in an access decision (membership test in a condition or return) and appended to or overwritten inside a public function with a caller-supplied value and no prior decision guard. Framework routing and authorization middleware are not modeled.",
+              "role_fixtures": true
+            },
+            "rust": {
+              "status": "candidate-only",
+              "reason": "A module-level collection used in an access decision (membership test in a condition or return) and appended to or overwritten inside a public function with a caller-supplied value and no prior decision guard. Framework routing and authorization middleware are not modeled.",
+              "role_fixtures": true
+            },
+            "typescript": {
+              "status": "candidate-only",
+              "reason": "A module-level collection used in an access decision (membership test in a condition or return) and appended to or overwritten inside a public function with a caller-supplied value and no prior decision guard. Framework routing and authorization middleware are not modeled.",
+              "role_fixtures": true
             }
           }
         }
@@ -2826,6 +2893,74 @@
             "typescript": {
               "status": "planned",
               "reason": "No production query pack or semantic model exists for this language yet."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": "common-defects",
+      "defect": "hermetic-failure",
+      "mechanisms": [
+        {
+          "id": "non-hermetic-test",
+          "summary": "An isolated test reaches the wall clock, host directories, the process environment or the default network transport through a helper it does not control.",
+          "cells": {
+            "go": {
+              "status": "candidate-only",
+              "reason": "Resolved calls from in-source or conventionally named test entries to modeled clock, host-path, environment and default-transport reads. Ownership comes from framework fakes, fixture overrides and integration markers; dynamic dispatch and unmodeled helpers leave a path incomplete.",
+              "role_fixtures": true
+            },
+            "javascript": {
+              "status": "candidate-only",
+              "reason": "Resolved calls from in-source or conventionally named test entries to modeled clock, host-path, environment and default-transport reads. Ownership comes from framework fakes, fixture overrides and integration markers; dynamic dispatch and unmodeled helpers leave a path incomplete.",
+              "role_fixtures": true
+            },
+            "python": {
+              "status": "candidate-only",
+              "reason": "Resolved calls from in-source or conventionally named test entries to modeled clock, host-path, environment and default-transport reads. Ownership comes from framework fakes, fixture overrides and integration markers; dynamic dispatch and unmodeled helpers leave a path incomplete.",
+              "role_fixtures": true
+            },
+            "rust": {
+              "status": "candidate-only",
+              "reason": "Resolved calls from in-source or conventionally named test entries to modeled clock, host-path, environment and default-transport reads. Ownership comes from framework fakes, fixture overrides and integration markers; dynamic dispatch and unmodeled helpers leave a path incomplete.",
+              "role_fixtures": true
+            },
+            "typescript": {
+              "status": "candidate-only",
+              "reason": "Resolved calls from in-source or conventionally named test entries to modeled clock, host-path, environment and default-transport reads. Ownership comes from framework fakes, fixture overrides and integration markers; dynamic dispatch and unmodeled helpers leave a path incomplete.",
+              "role_fixtures": true
+            }
+          }
+        },
+        {
+          "id": "test-only-runtime-import",
+          "summary": "A production module imports a package that the build manifest provides only to tests or development.",
+          "cells": {
+            "go": {
+              "status": "candidate-only",
+              "reason": "Production files importing standard test-support packages, or module-local packages whose non-test files import testing. Build tags are not evaluated.",
+              "role_fixtures": true
+            },
+            "javascript": {
+              "status": "candidate-only",
+              "reason": "Runtime require/import edges reachable from package.json main, exports or bin into packages declared only in devDependencies. Unresolved dynamic specifiers are ignored.",
+              "role_fixtures": true
+            },
+            "typescript": {
+              "status": "candidate-only",
+              "reason": "JavaScript runtime edges into devDependencies-only packages, excluding erased import type declarations and specifiers. tsconfig path aliases are not resolved.",
+              "role_fixtures": true
+            },
+            "python": {
+              "status": "candidate-only",
+              "reason": "Production imports of modules declared only in pyproject.toml test or development groups, or of pytest, outside TYPE_CHECKING guards. Distribution and import names are assumed to match after normalization.",
+              "role_fixtures": true
+            },
+            "rust": {
+              "status": "not-applicable",
+              "reason": "Cargo builds library and binary targets without dev-dependencies or cfg(test) items.",
+              "guarantee": "Cargo dependency kinds: a non-test target that uses a dev-dependency or a cfg(test) item fails to compile."
             }
           }
         }

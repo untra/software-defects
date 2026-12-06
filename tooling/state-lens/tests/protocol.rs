@@ -560,3 +560,28 @@ fn shared_state_capability_and_diagnostic_evidence_are_additive() {
     assert_eq!(finding["data"]["shared_state"]["source_uri"], uri);
     assert!(finding["relatedInformation"].as_array().unwrap().len() >= 3);
 }
+
+#[test]
+fn progress_reports_real_work_and_skips_cached_reports() {
+    for diagnostics in [false, true] {
+        let mut server = Server::start_with(json!({"analysisProgress":true,"diagnostics":diagnostics,"disabledChecks":["var-let-mut"]}));
+        server.open_clock();
+        if diagnostics { server.published(CLOCK_URI); }
+        let params = json!({"textDocument":{"uri":CLOCK_URI}});
+        assert!(server.request("stateLens/ranges", params.clone()).get("error").is_none());
+        let events: Vec<_> = server.notifications.iter().filter(|n| n["method"] == "stateLens/analysisProgress").map(|n| &n["params"]).collect();
+        let total = events.last().unwrap()["total"].as_u64().unwrap();
+        assert_eq!(events.len() as u64, total + 1);
+        for (index, event) in events.iter().enumerate() {
+            assert_eq!(event["completed"], index);
+            assert_eq!(event["total"], total);
+            assert_eq!(event["uri"], CLOCK_URI);
+            assert_eq!(event["version"], 1);
+            assert_ne!(event["rule"], "var-let-mut");
+        }
+        server.notifications.clear();
+        server.request("stateLens/ranges", params);
+        assert!(server.notifications.iter().all(|n| n["method"] != "stateLens/analysisProgress"));
+        server.stop();
+    }
+}

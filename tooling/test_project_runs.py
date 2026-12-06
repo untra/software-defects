@@ -29,7 +29,20 @@ class ProjectRuns(unittest.TestCase):
                                 "rust": [["cargo", "run", "--quiet", "--offline"]],
                                 "go": [["go", "run", "."]],
                             }
+                            if case["language"] == "go" and entry.endswith("_test.go"):
+                                binary = str(Path(tmp) / "case.test")
+                                package = str(Path(entry).parent)
+                                commands["go"] = [["go", "test", "-c", "-o", binary, "./" + package], [binary]]
+                            if case["language"] == "rust" and Path(entry).parts[0] == "tests":
+                                commands["rust"] = [["cargo", "test", "--quiet", "--offline", "--test", Path(entry).stem]]
                             project_env = env.copy()
+                            if case["id"] == "region-environment":
+                                project_env["DEPLOY_REGION"] = "eu-west-1"
+                            if case["id"] == "scratch-ledger":
+                                scratch = Path(tmp) / "scratch"
+                                scratch.mkdir()
+                                (scratch / "ledger.txt").write_text("deposit\n")
+                                project_env["TMPDIR"] = str(scratch)
                             if case["id"] == "host-preferences":
                                 home = Path(tmp) / "home"
                                 home.mkdir()

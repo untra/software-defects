@@ -7,32 +7,32 @@
   "rule": "non-hermetic-test",
   "variants": {
     "original": {
-      "entry_point": "main.go",
+      "entry_point": "expiry/expiry_test.go",
       "files": [
-        "main.go",
+        "expiry/expiry_test.go",
         "expiry/expiry.go",
         "go.mod"
       ],
       "expected_findings": 1,
-      "stdout": "true true"
+      "stdout": "true true\nPASS"
     },
     "fixed": {
-      "entry_point": "main.go",
+      "entry_point": "expiry/expiry_test.go",
       "files": [
-        "main.go",
+        "expiry/expiry_test.go",
         "expiry/expiry.go",
         "go.mod"
       ],
       "expected_findings": 0,
-      "stdout": "false true"
+      "stdout": "false true\nPASS"
     }
   },
   "evidence": [
     {
       "variant": "original",
-      "path": "main.go",
-      "start": 11,
-      "end": 11,
+      "path": "expiry/expiry_test.go",
+      "start": 12,
+      "end": 12,
       "role": "call"
     },
     {

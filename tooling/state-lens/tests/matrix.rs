@@ -45,6 +45,13 @@ fn analyze(path: &Path, language: &str) -> (String, state_lens::model::DocumentR
     (source, report.documents.into_iter().next().unwrap())
 }
 
+fn analyze_project(path: &Path) -> Vec<state_lens::model::DocumentReport> {
+    let mut engine = Engine::new().unwrap();
+    engine.load(path).unwrap();
+    assert!(engine.skipped.is_empty(), "{}: {:?}", path.display(), engine.skipped);
+    engine.analyze().documents
+}
+
 fn anchor(source: &str, value: &Value, file: &Path) -> Span {
     let (text, occurrence) = match value {
         Value::String(text) => (text.as_str(), 1),
@@ -267,9 +274,14 @@ fn role(defect: &str, language: &str, mechanism: &str, role: &str) {
         .get(role)
         .unwrap_or_else(|| panic!("{}: missing role {role} in expect.json", file.display()));
     if catalog::cell(defect, mechanism, language).is_some_and(|cell| cell["role_fixtures"] == true) {
-        let (_, report) = analyze(&file, language);
-        assert!(!report.parse_errors, "{}", file.display());
-        let present = report.findings.iter().any(|f| f.defect == defect && f.origin == "direct" && f.mechanism.as_deref() == Some(mechanism) && f.assessment != state_lens::model::FindingAssessment::Usage);
+        let project = directory(defect, language, mechanism).join(role);
+        let (file, reports) = if project.is_dir() {
+            (project.clone(), analyze_project(&project))
+        } else {
+            (file.clone(), vec![analyze(&file, language).1])
+        };
+        assert!(reports.iter().all(|r| !r.parse_errors), "{}", file.display());
+        let present = reports.iter().flat_map(|r| &r.findings).any(|f| f.defect == defect && f.origin == "direct" && f.mechanism.as_deref() == Some(mechanism) && f.assessment != state_lens::model::FindingAssessment::Usage);
         assert_eq!(present, spec["present"].as_bool().unwrap(), "{}: {mechanism}", file.display());
         return;
     }

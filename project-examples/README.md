@@ -17,7 +17,7 @@ Each evidence record specifies its variant, path, inclusive one-based start and 
 | early-snapshot | Module initialization captures a value, its owner later updates it, and an imported reader returns the capture. | Binding that captures the value | Reader looks up the live setting. |
 | stale-derived | A cached read precedes a write to its input, then another lookup reuses the old result. | Setter write leaving the cached value valid | Setter invalidates the derived value. |
 
-A future harness runs each variant separately and normalizes finding paths relative to its root. Match the rule ID and primary path and require overlapping line ranges. Check the exact count for the target rule, including zero for the repair. Supporting evidence describes the explanation and never adds to the count. Source filenames, imports and project configuration remain available to the scanner. Only the harness reads this manifest.
+A harness runs each variant separately and normalizes finding paths relative to its root. `cargo test --test project_examples` in tooling/state-lens scores the cases whose rule State Lens implements (currently non-hermetic-test and test-only-runtime-import). Match the rule ID and primary path and require overlapping line ranges. Check the exact count for the target rule, including zero for the repair. Supporting evidence describes the explanation and never adds to the count. Source filenames, imports and project configuration remain available to the scanner. Only the harness reads this manifest.
 
 ## Checks
 
@@ -48,7 +48,7 @@ Use each pinned grammar to capture the syntax below. Resolve names before classi
 
 For the JVM comparison, a main-source import of a class supplied solely by a Maven test-scoped dependency fails during main compilation. A Gradle Java project using testImplementation provides a similar source-set boundary. Misplacing the helper in main sources defeats this defense. These classpath rules do not constrain the resources a running test can access. [Maven dependency scopes](https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html) · [Gradle source sets](https://docs.gradle.org/current/userguide/java_plugin.html)
 
-The execution harness seeds a private home for host-preferences, probes production-adapter with both development and production-only offline npm installs, and preloads an outbound-call interceptor for transport-default. Use the harness for these cases so the original variants encounter controlled host state.
+The execution harness seeds a private home for host-preferences, a leftover DEPLOY_REGION for region-environment and a prior ledger file in TMPDIR for scratch-ledger. It probes production-adapter with both development and production-only offline npm installs, and preloads an outbound-call interceptor for transport-default. Use the harness for these cases so the original variants encounter controlled host state. A Go entry ending in _test.go runs as a compiled test binary, whose stdout ends with PASS. A Rust entry under tests/ runs with cargo test --test. Declare that target with harness = false so stdout contains only the program's output.
 
 ### Candidate captures for the existing common lessons
 

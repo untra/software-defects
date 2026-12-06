@@ -52,6 +52,23 @@ class BuildTests(unittest.TestCase):
         self.assertIn("examples/mutated-state/volatile-properties/", page)
         self.assertIn("examples-fixed/mutated-state/volatile-properties/", page)
 
+    def test_conditional_cwes_render_with_conditions(self):
+        from html import escape
+        from content.common_defects.hermetic_failure import LESSON as hermetic
+        from content.mutated_state.volatile_properties import LESSON as volatile
+        lessons = [
+            ("common-defects", hermetic, ["CWE-489", "CWE-531"]),
+            ("mutated-state", volatile, ["CWE-129", "CWE-642"]),
+        ]
+        for family, lesson, ids in lessons:
+            self.assertEqual([c["id"] for c in lesson["cwes"]], ids)
+            for lang in i18n.LANGS:
+                page = self.page(lang, family, lesson["slug"])
+                for cwe in lesson["cwes"]:
+                    self.assertIn(cwe["url"], page)
+                    self.assertIn(f'<b>{cwe["id"]}</b>', page)
+                    self.assertIn(escape(cwe["applies_when"]), page)
+
     def page(self, lang, family, slug):
         with open(os.path.join(self.tmp.name, lang, family, slug, "index.html"), encoding="utf-8") as f:
             return f.read()

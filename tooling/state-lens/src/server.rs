@@ -29,11 +29,12 @@ const INLAY_MARKER: &str = "◆";
 const SUPERSEDED: &str = "analysis superseded by document changes";
 const CONTENT_MODIFIED: i64 = -32801;
 const INTERNAL_ERROR: i64 = -32603;
-const DOCUMENT_CHANGES: [&str; 4] = [
+const DOCUMENT_CHANGES: [&str; 5] = [
     "textDocument/didOpen",
     "textDocument/didChange",
     "textDocument/didClose",
     "workspace/didChangeWatchedFiles",
+    "workspace/didChangeConfiguration",
 ];
 pub fn read_message(reader: &mut impl BufRead) -> Result<Option<Value>> {
     let mut length = None;
@@ -59,6 +60,16 @@ pub fn read_message(reader: &mut impl BufRead) -> Result<Option<Value>> {
     reader.read_exact(&mut bytes)?;
     Ok(Some(serde_json::from_slice(&bytes)?))
 }
+fn report_for_client(engine: &mut Engine, enabled: bool, incoming: &AtomicU64, processed: u64) -> std::sync::Arc<crate::model::Report> {
+    if !enabled { return engine.report(); }
+    let run = engine.generation;
+    engine.report_with_progress(&mut |uri, version, completed, total, rule| {
+        if incoming.load(Ordering::SeqCst) != processed { return; }
+        let _ = send(json!({"jsonrpc":"2.0","method":"stateLens/analysisProgress",
+            "params":{"uri":uri,"version":version,"run":run,"completed":completed,"total":total,"rule":rule}}));
+    })
+}
+
 fn send(value: Value) -> Result<()> {
     let bytes = serde_json::to_vec(&value)?;
     let mut out = io::stdout().lock();
@@ -325,6 +336,7 @@ pub fn serve() -> Result<()> {
     let mut processed = 0;
     let mut publish_diagnostics = true;
     let mut markdown_hover = false;
+    let mut progress_enabled = false;
     let mut dirty = false;
     let mut published: BTreeMap<String, Value> = BTreeMap::new();
     loop {
@@ -334,7 +346,7 @@ pub fn serve() -> Result<()> {
             Err(mpsc::RecvTimeoutError::Timeout) => {
                 if dirty && publish_diagnostics {
                     let before = incoming.load(Ordering::SeqCst);
-                    let report = engine.report();
+                    let report = report_for_client(&mut engine, progress_enabled, &incoming, processed);
                     if before == processed && incoming.load(Ordering::SeqCst) == before {
                         dirty = false;
                         for uri in open.keys() {
@@ -377,6 +389,7 @@ pub fn serve() -> Result<()> {
         }
         let result: Result<Value> = (|| match method {
             "initialize" => {
+                progress_enabled = p["initializationOptions"]["analysisProgress"].as_bool().unwrap_or(false);
                 markdown_hover = p["capabilities"]["textDocument"]["hover"]["contentFormat"]
                     .as_array()
                     .is_some_and(|formats| formats.iter().any(|format| format == "markdown"));
@@ -396,7 +409,7 @@ pub fn serve() -> Result<()> {
                 publish_diagnostics =
                     diagnostics_setting(&p["initializationOptions"]).unwrap_or(true);
                 Ok(
-                    json!({"capabilities":{"experimental":{"stateLens":{"sharedState":1,"divisionAnalysis":1,"stateTraces":2,"conditionContract":1,"stateAnnotations":2,"aliasAnalysis":1,"ruleCatalog":1,"languages":crate::analysis::SUPPORTED_LANGUAGES}},"positionEncoding":"utf-16","textDocumentSync":{"openClose":true,"change":2,"save":{"includeText":false}},"hoverProvider":true,"inlayHintProvider":true},"serverInfo":{"name":SOURCE,"version":env!("CARGO_PKG_VERSION")}}),
+                    json!({"capabilities":{"experimental":{"stateLens":{"analysisProgress":1,"sharedState":1,"divisionAnalysis":1,"stateTraces":2,"conditionContract":1,"stateAnnotations":2,"aliasAnalysis":1,"ruleCatalog":1,"languages":crate::analysis::SUPPORTED_LANGUAGES}},"positionEncoding":"utf-16","textDocumentSync":{"openClose":true,"change":2,"save":{"includeText":false}},"hoverProvider":true,"inlayHintProvider":true},"serverInfo":{"name":SOURCE,"version":env!("CARGO_PKG_VERSION")}}),
                 )
             }
             "initialized" => {
@@ -511,7 +524,7 @@ pub fn serve() -> Result<()> {
             "stateLens/rules" => Ok(crate::catalog::cells(crate::analysis::SUPPORTED_LANGUAGES)),
             "stateLens/ranges" | "textDocument/hover" | "textDocument/inlayHint" => {
                 let before = incoming.load(Ordering::SeqCst);
-                let report = engine.report();
+                let report = report_for_client(&mut engine, progress_enabled, &incoming, processed);
                 if incoming.load(Ordering::SeqCst) != before || before != processed {
                     bail!(SUPERSEDED);
                 }

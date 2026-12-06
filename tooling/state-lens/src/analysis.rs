@@ -33,6 +33,8 @@ pub(crate) fn related_cwes(rule_id: &str) -> Vec<String> {
 }
 include!(concat!(env!("OUT_DIR"), "/queries.rs"));
 
+type ProjectCheck = fn(&[crate::project::Source<'_>]) -> Vec<(usize, Finding)>;
+
 const MAX_FILE_BYTES: u64 = 2 * 1024 * 1024;
 const EXCLUDED: &[&str] = &["node_modules", "target", "vendor", "dist", "build", ".git"];
 const MUTATING_METHODS: &[&str] = &[
@@ -377,20 +379,41 @@ impl Engine {
         (*self.report()).clone()
     }
     pub fn report(&mut self) -> Arc<Report> {
+        self.report_with_progress(&mut |_, _, _, _, _| {})
+    }
+    pub fn report_with_progress(&mut self, progress: &mut dyn FnMut(&str, i64, usize, usize, &str)) -> Arc<Report> {
         if let Some((generation, skipped, report)) = &self.memo {
             if *generation == self.generation && *skipped == self.skipped.len() {
                 return report.clone();
             }
         }
-        let report = Arc::new(self.compute());
+        let report = Arc::new(self.compute(progress));
         self.memo = Some((self.generation, self.skipped.len(), report.clone()));
         report
     }
-    fn compute(&mut self) -> Report {
+    fn compute(&mut self, progress: &mut dyn FnMut(&str, i64, usize, usize, &str)) -> Report {
+        let mut totals = BTreeMap::new();
         for (uri, p) in &self.parsed {
-            if !self.cache.contains_key(uri) {
-                self.cache
-                    .insert(uri.clone(), extract(uri, p, &self.queries[&p.language]));
+            let queries = &self.queries[&p.language];
+            let fresh = !self.cache.contains_key(uri);
+            let enabled = |name: &str| !self.disabled_checks.contains(name);
+            let query_count = queries.iter().filter_map(|(path, _)| query_rule(path)).filter(|name| enabled(name)).count();
+            let total = if fresh { query_count + 2 } else { 1 };
+            let mut completed = 0;
+            if fresh {
+                let facts = extract(uri, p, queries, &mut |rule| {
+                    if enabled(rule) {
+                        if let Some(version) = p.version {
+                            progress(uri, version, completed, total, rule);
+                        }
+                        completed += 1;
+                    }
+                });
+                self.cache.insert(uri.clone(), facts);
+            }
+            if let Some(version) = p.version {
+                progress(uri, version, completed, total, "Cross-file and compound checks");
+                totals.insert(uri.clone(), (version, total));
             }
         }
         let mut facts: Vec<_> = self.cache.values().cloned().collect();
@@ -400,6 +423,32 @@ impl Engine {
                 .retain(|finding| !self.disabled_checks.contains(&finding.defect) && finding.compound.as_ref().is_none_or(|c| c.ingredients.iter().all(|e| !self.disabled_checks.contains(e.rule_id.rsplit('.').next().unwrap_or_default()))));
         }
         propagate(&mut facts);
+        let project_checks: [(&str, ProjectCheck); 2] = [
+            (crate::hermetic::DEFECT, crate::hermetic::analyze),
+            (crate::volatile::DEFECT, crate::volatile::analyze),
+        ];
+        for (defect, check) in project_checks {
+            if self.disabled_checks.contains(defect) {
+                continue;
+            }
+            let found = {
+                let sources: Vec<_> = facts
+                    .iter()
+                    .map(|f| crate::project::Source {
+                        uri: &f.report.uri,
+                        path: uri_path(&f.report.uri),
+                        language: &f.report.language,
+                        text: &f.source,
+                        root: self.parsed[&f.report.uri].tree.root_node(),
+                        functions: f.report.functions.iter().map(|x| x.range).collect(),
+                    })
+                    .collect();
+                check(&sources)
+            };
+            for (document, finding) in found {
+                facts[document].report.findings.push(finding);
+            }
+        }
         let mut documents = facts
             .iter()
             .map(|f| crate::state::DocumentIdentity {
@@ -417,7 +466,7 @@ impl Engine {
             )
             .expect("snapshot serialization"),
         );
-        Report { schema_version: SCHEMA_VERSION, generation: self.generation, documents: facts.into_iter().map(|mut f| {
+        let report = Report { schema_version: SCHEMA_VERSION, generation: self.generation, documents: facts.into_iter().map(|mut f| {
             for function in &mut f.report.functions {
                 function.effects = f.report.findings.iter().filter(|x| x.function == Some(function.range)).map(|x| x.effect.clone()).collect::<BTreeSet<_>>().into_iter().collect();
             }
@@ -440,7 +489,11 @@ impl Engine {
             crate::compounds::analyze(&mut f.report);
             crate::annotations::build_annotations(&crate::annotations::nodes(parsed.tree.root_node()), &f.source, &mut f.report);
             f.report
-        }).collect(), limitations: std::iter::once("Susceptibility is not a bug diagnosis. Dynamic dispatch, general alias escape, macro expansion, type inference and domain invariants are not resolved.".into()).chain(self.skipped.clone()).collect() }
+        }).collect(), limitations: std::iter::once("Susceptibility is not a bug diagnosis. Dynamic dispatch, general alias escape, macro expansion, type inference and domain invariants are not resolved.".into()).chain(self.skipped.clone()).collect() };
+        for (uri, (version, total)) in totals {
+            progress(&uri, version, total, total, "Finalizing");
+        }
+        report
     }
 }
 
@@ -590,12 +643,17 @@ fn add(
     });
 }
 
-fn extract(uri: &str, parsed: &Parsed, queries: &[(String, Query)]) -> Facts {
+fn query_rule(path: &str) -> Option<&str> {
+    path.split('/').nth(2)
+}
+
+fn extract(uri: &str, parsed: &Parsed, queries: &[(String, Query)], on_check: &mut dyn FnMut(&str)) -> Facts {
     let source = &parsed.source;
     let root = parsed.tree.root_node();
     let all = nodes(root);
     let mut captures = vec![];
     for (path, query) in queries {
+        if let Some(rule) = query_rule(path) { on_check(rule); }
         let mut cursor = QueryCursor::new();
         let mut matches = cursor.matches(query, root, source.as_bytes());
         while let Some(m) = matches.next() {
@@ -608,6 +666,7 @@ fn extract(uri: &str, parsed: &Parsed, queries: &[(String, Query)]) -> Facts {
             }
         }
     }
+    on_check("Local semantic checks");
     let mut functions = vec![];
     for (_, capture, node) in &captures {
         if *capture != "scope" {

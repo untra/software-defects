@@ -1,12 +1,13 @@
-package main
+package expiry_test
 
 import (
 	"example/expiry"
 	"fmt"
+	"testing"
 	"time"
 )
 
-func main() {
+func TestExpiresAtDeadline(t *testing.T) {
 	deadline := time.Unix(0, 0)
 	fmt.Println(expiry.Expired(deadline), expiry.Expired(deadline))
 }

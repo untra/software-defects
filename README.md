@@ -3,15 +3,18 @@
 This multilingual field guide, built from talks by **Samuel Volin**, covers five families of software defects. Mutated state, unstructured state, shared state, and common defects contain 39 individual lessons. The compound defects family
 shows how defects interact in 45 recipes across three outcomes: nondeterminism, runtime errors, and data corruption.
 
+See the [defect-to-CWE table](DEFECT_CWE_TABLE.md) for the CWE mappings for each lesson and recipe.
+
 The **Bugs of Mutated State** family (green accent `#78A65A`) covers var/let/mut,
 **aliasing & mutable defaults**, for-loop control flow, `this` mutation,
 time/money/entropy, impure functions, macro/mixin misuse, volatile properties, `++`/`--`, and improper initialization.
+**Volatile Properties** applies when a caller relies on a collection's state: preserve it while the assumption is used or revalidate before acting. It maps to CWE-129 for an index used after the collection may have shrunk, and to CWE-642 when an unauthorized caller can change a collection that decides access.
 
 The **Common Software Defects** family (gray accent `#94A3B8`) includes nine lessons grouped by *how
 a defect is caught* — readability (copy-pasta, magic numbers, naming), correctness (DRY /
 rule of three, off-by-one, error handling), and security (dependency issues / **SCA**,
 injection & taint flaws / **SAST**, runtime & integration flaws / **DAST**).
-A tenth lesson, **Hermetic Failure**, covers test isolation and production imports of test-only dependencies.
+A tenth lesson, **Hermetic Failure**, covers tests that depend on host state, the clock, or the network, and test-only code, debug behavior, or test data that reaches a release. It maps to CWE-489 (Active Debug Code) when the release still enables debug behavior and to CWE-531 (Inclusion of Sensitive Information in Test Code) when accessible test code contains sensitive information.
 **Off-by-one lives here, not under mutated state**: it is the boundary bug *every* stateful tool can produce, so its page shows a generic and a stateful variant across nine languages.
 
 ---

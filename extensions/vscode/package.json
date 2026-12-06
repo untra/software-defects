@@ -104,7 +104,7 @@
   "scripts": {
     "typecheck": "tsc -p . --noEmit",
     "bundle": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node20 --external:vscode --sourcemap --outfile=dist/extension.js",
-    "build:test": "esbuild src/ranges.ts src/hover.ts src/package.ts src/lifecycle.ts --platform=node --format=cjs --target=node20 --outdir=dist",
+    "build:test": "esbuild src/status.ts src/ranges.ts src/hover.ts src/package.ts src/lifecycle.ts --platform=node --format=cjs --target=node20 --outdir=dist",
     "build": "npm run typecheck && npm run bundle && npm run build:test",
     "test": "npm run build && node --test test/*.test.cjs",
     "package": "npm run typecheck && node scripts/package.cjs",

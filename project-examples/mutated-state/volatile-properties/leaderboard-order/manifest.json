@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "leaderboard-order",
+  "language": "typescript",
+  "title": "Reading the leader re-sorts the arrivals",
+  "invariant": "The arrival list keeps arrival order after the leader is computed.",
+  "rule": "caller-observes-mutation",
+  "variants": {
+    "original": {
+      "entry_point": "main.ts",
+      "files": [
+        "main.ts",
+        "leaderboard.ts",
+        "tsconfig.json"
+      ],
+      "expected_findings": 1,
+      "stdout": "leader ada, first arrival ada"
+    },
+    "fixed": {
+      "entry_point": "main.ts",
+      "files": [
+        "main.ts",
+        "leaderboard.ts",
+        "tsconfig.json"
+      ],
+      "expected_findings": 0,
+      "stdout": "leader ada, first arrival mira"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "main.ts",
+      "start": 4,
+      "end": 4,
+      "role": "primary"
+    },
+    {
+      "variant": "original",
+      "path": "leaderboard.ts",
+      "start": 2,
+      "end": 2,
+      "role": "declaration"
+    },
+    {
+      "variant": "original",
+      "path": "main.ts",
+      "start": 5,
+      "end": 5,
+      "role": "call"
+    },
+    {
+      "variant": "fixed",
+      "path": "leaderboard.ts",
+      "start": 1,
+      "end": 2,
+      "role": "repair"
+    }
+  ]
+}
