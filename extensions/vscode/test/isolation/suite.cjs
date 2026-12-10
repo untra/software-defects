@@ -75,6 +75,10 @@ exports.run = async () => {
     assert.equal(current.api.ui().footerText, 'State Lens');
     assert.match(current.api.ui().detailsTitle, /active/);
     assert.match(current.api.ui().detailsText, /findings/);
+    assert.match(current.api.ui().tooltipText, /active/);
+    assert.match(current.api.ui().tooltipText, /findings/);
+    assert.match(current.api.ui().tooltipText, /\*\*Steps\*\* (\d+)\/\1\n/);
+    assert.doesNotMatch(current.api.ui().tooltipText, /sync~spin|circle-outline/);
     await vscode.commands.executeCommand('workbench.action.closeQuickOpen');
     await until(() => !current.api.ui().detailsUri);
     assert.equal(current.api.serverRunning(), true);
@@ -91,6 +95,8 @@ exports.run = async () => {
     assert.equal(current.api.serverRunning(), false);
     assert.equal(current.api.ui().footerText, 'State Lens');
     assert.match(current.api.ui().detailsTitle, /off$/);
+    assert.match(current.api.ui().tooltipText, /\[Enable\]/);
+    assert.doesNotMatch(current.api.ui().tooltipText, /Steps/);
     await until(() => current.api.ui().detailsUri === current.document.uri.toString());
     await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
     await until(() => current.api.applied(current.document.uri.toString()));

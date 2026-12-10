@@ -6,8 +6,7 @@
   "cwes": [
     "CWE-476",
     "CWE-416",
-    "CWE-415",
-    "CWE-787"
+    "CWE-415"
   ],
   "examples": [
     {

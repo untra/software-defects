@@ -5,7 +5,6 @@ LESSON = {
     "cwes": [
         {"id": "CWE-674", "name": "Uncontrolled Recursion", "url": "https://cwe.mitre.org/data/definitions/674.html"},
         {"id": "CWE-121", "name": "Stack-based Buffer Overflow", "url": "https://cwe.mitre.org/data/definitions/121.html"},
-        {"id": "CWE-787", "name": "Out-of-bounds Write", "url": "https://cwe.mitre.org/data/definitions/787.html"},
     ],
     "name": "Stack Overflow Bugs",
     "tagline": "recursion with no floor",

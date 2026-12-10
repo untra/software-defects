@@ -350,7 +350,10 @@ def corpus(*, include_unsupported=False):
 
 
 def select(args):
-    cases = corpus()
+    explicit = getattr(args, "case", None)
+    cases = corpus(include_unsupported=bool(explicit))
+    cases = [case for case in cases if case["query_supported"]
+             or (case["id"] == explicit and case["status"] == "parse-only")]
     for key in ("language", "family", "defect"):
         value = getattr(args, key, None)
         if value:
@@ -640,7 +643,7 @@ def main():
                 if getattr(args, key, None):
                     unsupported = [case for case in unsupported if case[key] == getattr(args, key)]
             if getattr(args, "case", None):
-                unsupported = [case for case in unsupported if case["id"] == args.case]
+                unsupported = [case for case in unsupported if case["id"] == args.case and case["status"] != "parse-only"]
             envelope["unsupported_cases"] = [{"id": c["id"], "language": c["language"], "reason": "no reviewed query pack for this language/category"} for c in unsupported]
             envelope["supported_languages"] = list(LANGUAGES)
     except (LabError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:

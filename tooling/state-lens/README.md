@@ -28,6 +28,14 @@ Each finding carries a stable rule ID, family/defect slugs, a half-open UTF-8 by
 
 Unknown calls remain unresolved, and that uncertainty propagates through resolved callers. Absence of color is not a proof of purity. Recursive propagation terminates by deduplicating original evidence and preventing repeated call edges in an evidence path. A call path is one explanation, not an enumeration of all paths.
 
+### Retained replay positions
+
+The `retained-replay-position` candidate follows two adjacent calls on a freshly constructed receiver. Both argument batches must be literal sequences and the child must replay a nonempty prefix from the first batch. The check links the per-key counter write, the ledger comparison and the admitted append. In Go it also resolves a local ledger receiver method. The other adapters recognize a directly defined counter helper.
+
+The check recognizes the straight-line parser forms in the runnable corpus. Computed batches, interface dispatch such as `pflag.Value.Set`, and alternative parser control flow require separate evidence. Two intentionally cumulative batches can share a literal prefix. Review the caller’s replay contract before treating a finding as an error.
+
+Run the static matrix with `cargo test --manifest-path tooling/state-lens/Cargo.toml --test replay`. Run the behavior controls with `node --test examples/compound-defects/test/replay-ingredients.test.mjs`.
+
 ### Supported resolution
 
 | Language | Supported calls | Deliberate limits |

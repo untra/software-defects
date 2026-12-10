@@ -181,7 +181,6 @@
       "evidence_level": "syntax-and-supported-binding-analysis",
       "limitation": "Susceptibility only; does not establish the corresponding bug. Unsupported types, dispatch, alias escape and domain invariants remain unresolved.",
       "related_cwes": [
-        "CWE-374",
         "CWE-375",
         "CWE-471"
       ],
@@ -200,7 +199,6 @@
       "evidence_level": "syntax-and-supported-binding-analysis",
       "limitation": "Susceptibility only; does not establish the corresponding bug. Unsupported types, dispatch, alias escape and domain invariants remain unresolved.",
       "related_cwes": [
-        "CWE-374",
         "CWE-375",
         "CWE-471"
       ],
@@ -219,7 +217,6 @@
       "evidence_level": "syntax-and-supported-binding-analysis",
       "limitation": "Susceptibility only; does not establish the corresponding bug. Unsupported types, dispatch, alias escape and domain invariants remain unresolved.",
       "related_cwes": [
-        "CWE-374",
         "CWE-375",
         "CWE-471"
       ],
@@ -650,8 +647,7 @@
       "evidence_level": "denominator-analysis",
       "limitation": "Bounded local binding and guard analysis; unknown dispatch and aliases remain unresolved.",
       "related_cwes": [
-        "CWE-369",
-        "CWE-682"
+        "CWE-369"
       ],
       "cwe_relationship": "Potential numeric defect.",
       "captures": [
@@ -671,8 +667,7 @@
       "evidence_level": "denominator-analysis",
       "limitation": "Bounded local binding and guard analysis; unknown dispatch and aliases remain unresolved.",
       "related_cwes": [
-        "CWE-369",
-        "CWE-682"
+        "CWE-369"
       ],
       "cwe_relationship": "Potential numeric defect.",
       "captures": [
@@ -692,8 +687,7 @@
       "evidence_level": "denominator-analysis",
       "limitation": "Bounded local binding and guard analysis; unknown dispatch and aliases remain unresolved.",
       "related_cwes": [
-        "CWE-369",
-        "CWE-682"
+        "CWE-369"
       ],
       "cwe_relationship": "Potential numeric defect.",
       "captures": [
@@ -713,8 +707,7 @@
       "evidence_level": "denominator-analysis",
       "limitation": "Bounded local binding and guard analysis; unknown dispatch and aliases remain unresolved.",
       "related_cwes": [
-        "CWE-369",
-        "CWE-682"
+        "CWE-369"
       ],
       "cwe_relationship": "Potential numeric defect.",
       "captures": [
@@ -791,7 +784,6 @@
       "evidence_level": "syntax-and-supported-binding-analysis",
       "limitation": "Susceptibility only; does not establish the corresponding bug. Unsupported types, dispatch, alias escape and domain invariants remain unresolved.",
       "related_cwes": [
-        "CWE-374",
         "CWE-375",
         "CWE-471"
       ],
@@ -915,8 +907,7 @@
       "evidence_level": "denominator-analysis",
       "limitation": "Bounded local binding and guard analysis; unknown dispatch and aliases remain unresolved.",
       "related_cwes": [
-        "CWE-369",
-        "CWE-682"
+        "CWE-369"
       ],
       "cwe_relationship": "Potential numeric defect.",
       "captures": [
@@ -1485,8 +1476,7 @@
       "evidence_level": "syntax-candidate",
       "limitation": "Syntax marks a potential contract boundary; it does not establish missing validation, a violated budget, an invalid cast, or a missing return. Types, guards, dispatch and value flow require analysis.",
       "related_cwes": [
-        "CWE-252",
-        "CWE-476"
+        "CWE-252"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
       "captures": [
@@ -1504,8 +1494,7 @@
       "evidence_level": "syntax-candidate",
       "limitation": "Syntax marks a potential contract boundary; it does not establish missing validation, a violated budget, an invalid cast, or a missing return. Types, guards, dispatch and value flow require analysis.",
       "related_cwes": [
-        "CWE-252",
-        "CWE-476"
+        "CWE-252"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
       "captures": [
@@ -1523,8 +1512,7 @@
       "evidence_level": "syntax-candidate",
       "limitation": "Syntax marks a potential contract boundary; it does not establish missing validation, a violated budget, an invalid cast, or a missing return. Types, guards, dispatch and value flow require analysis.",
       "related_cwes": [
-        "CWE-252",
-        "CWE-476"
+        "CWE-252"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
       "captures": [
@@ -1542,8 +1530,7 @@
       "evidence_level": "syntax-candidate",
       "limitation": "Syntax marks a potential contract boundary; it does not establish missing validation, a violated budget, an invalid cast, or a missing return. Types, guards, dispatch and value flow require analysis.",
       "related_cwes": [
-        "CWE-252",
-        "CWE-476"
+        "CWE-252"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
       "captures": [
@@ -1561,8 +1548,7 @@
       "evidence_level": "syntax-candidate",
       "limitation": "Syntax marks a potential contract boundary; it does not establish missing validation, a violated budget, an invalid cast, or a missing return. Types, guards, dispatch and value flow require analysis.",
       "related_cwes": [
-        "CWE-252",
-        "CWE-476"
+        "CWE-252"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
       "captures": [
@@ -1743,8 +1729,7 @@
       "related_cwes": [
         "CWE-502",
         "CWE-915",
-        "CWE-913",
-        "CWE-20"
+        "CWE-913"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
@@ -1762,8 +1747,7 @@
       "limitation": "Bounded source and local binding analysis. External contracts, dynamic dispatch, workload and caller intent are not proven.",
       "related_cwes": [
         "CWE-843",
-        "CWE-704",
-        "CWE-476"
+        "CWE-704"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
@@ -1840,8 +1824,7 @@
       "related_cwes": [
         "CWE-502",
         "CWE-915",
-        "CWE-913",
-        "CWE-20"
+        "CWE-913"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
@@ -1859,8 +1842,7 @@
       "limitation": "Bounded source and local binding analysis. External contracts, dynamic dispatch, workload and caller intent are not proven.",
       "related_cwes": [
         "CWE-843",
-        "CWE-704",
-        "CWE-476"
+        "CWE-704"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
@@ -1937,8 +1919,7 @@
       "related_cwes": [
         "CWE-502",
         "CWE-915",
-        "CWE-913",
-        "CWE-20"
+        "CWE-913"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
@@ -1956,8 +1937,7 @@
       "limitation": "Bounded source and local binding analysis. External contracts, dynamic dispatch, workload and caller intent are not proven.",
       "related_cwes": [
         "CWE-843",
-        "CWE-704",
-        "CWE-476"
+        "CWE-704"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
@@ -2035,8 +2015,7 @@
       "related_cwes": [
         "CWE-502",
         "CWE-915",
-        "CWE-913",
-        "CWE-20"
+        "CWE-913"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
@@ -2054,8 +2033,7 @@
       "limitation": "Bounded source and local binding analysis. External contracts, dynamic dispatch, workload and caller intent are not proven.",
       "related_cwes": [
         "CWE-843",
-        "CWE-704",
-        "CWE-476"
+        "CWE-704"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
@@ -2132,8 +2110,7 @@
       "related_cwes": [
         "CWE-502",
         "CWE-915",
-        "CWE-913",
-        "CWE-20"
+        "CWE-913"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
@@ -2151,8 +2128,7 @@
       "limitation": "Bounded source and local binding analysis. External contracts, dynamic dispatch, workload and caller intent are not proven.",
       "related_cwes": [
         "CWE-843",
-        "CWE-704",
-        "CWE-476"
+        "CWE-704"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     }

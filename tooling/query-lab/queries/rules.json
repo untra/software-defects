@@ -1580,8 +1580,7 @@
       "evidence_level": "syntax-candidate",
       "limitation": "Syntax marks a potential contract boundary; it does not establish missing validation, a violated budget, an invalid cast, or a missing return. Types, guards, dispatch and value flow require analysis.",
       "related_cwes": [
-        "CWE-252",
-        "CWE-476"
+        "CWE-252"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
       "captures": [
@@ -1599,8 +1598,7 @@
       "evidence_level": "syntax-candidate",
       "limitation": "Syntax marks a potential contract boundary; it does not establish missing validation, a violated budget, an invalid cast, or a missing return. Types, guards, dispatch and value flow require analysis.",
       "related_cwes": [
-        "CWE-252",
-        "CWE-476"
+        "CWE-252"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
       "captures": [
@@ -1618,8 +1616,7 @@
       "evidence_level": "syntax-candidate",
       "limitation": "Syntax marks a potential contract boundary; it does not establish missing validation, a violated budget, an invalid cast, or a missing return. Types, guards, dispatch and value flow require analysis.",
       "related_cwes": [
-        "CWE-252",
-        "CWE-476"
+        "CWE-252"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
       "captures": [
@@ -1637,8 +1634,7 @@
       "evidence_level": "syntax-candidate",
       "limitation": "Syntax marks a potential contract boundary; it does not establish missing validation, a violated budget, an invalid cast, or a missing return. Types, guards, dispatch and value flow require analysis.",
       "related_cwes": [
-        "CWE-252",
-        "CWE-476"
+        "CWE-252"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
       "captures": [
@@ -1656,8 +1652,7 @@
       "evidence_level": "syntax-candidate",
       "limitation": "Syntax marks a potential contract boundary; it does not establish missing validation, a violated budget, an invalid cast, or a missing return. Types, guards, dispatch and value flow require analysis.",
       "related_cwes": [
-        "CWE-252",
-        "CWE-476"
+        "CWE-252"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
       "captures": [

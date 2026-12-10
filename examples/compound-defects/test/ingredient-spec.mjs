@@ -41,6 +41,7 @@ export const WORK = {
     'unframed-stream': ['shared-state/async-io-misuse', 'unstructured-state/unconstrained-inputs'],
     'lossy-coercion-ledger': ['unstructured-state/type-errors', 'shared-state/threading-mutexes'],
     'signedness-poisons-aggregate': ['unstructured-state/type-errors', 'shared-state/resource-contention'],
+    'retained-replay-position': ['shared-state/cross-boundary-state-exposure', 'unstructured-state/lack-of-input-validation'],
     'cross-session-contamination': ['shared-state/cross-boundary-state-exposure', 'unstructured-state/lack-of-input-validation'],
     'schema-drift': ['shared-state/file-network-access', 'unstructured-state/unconstrained-inputs'],
     'stored-injection': ['shared-state/file-network-access', 'unstructured-state/lack-of-input-validation'],

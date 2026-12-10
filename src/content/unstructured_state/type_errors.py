@@ -5,7 +5,6 @@ LESSON = {
     "cwes": [
         {"id": "CWE-843", "name": "Access of Resource Using Incompatible Type ('Type Confusion')", "url": "https://cwe.mitre.org/data/definitions/843.html"},
         {"id": "CWE-704", "name": "Incorrect Type Conversion or Cast", "url": "https://cwe.mitre.org/data/definitions/704.html"},
-        {"id": "CWE-476", "name": "NULL Pointer Dereference", "url": "https://cwe.mitre.org/data/definitions/476.html"},
     ],
     "name": "Type Errors in Dynamic Languages",
     "tagline": "values that shape-shift under you",

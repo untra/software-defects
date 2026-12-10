@@ -402,6 +402,7 @@ pub fn analyze(operations: &[Node<'_>], s: &str, report: &mut DocumentReport) {
                 outcome: outcome.into(),
                 mutated,
             }),
+            related_cwes: crate::analysis::related_cwes(&rule_id),
             rule_id,
             family: "unstructured-state".into(),
             compound: None,
@@ -428,7 +429,6 @@ pub fn analyze(operations: &[Node<'_>], s: &str, report: &mut DocumentReport) {
             ),
             evidence,
             call_path: vec![],
-            related_cwes: vec!["CWE-369".into(), "CWE-682".into()],
         });
     }
 }

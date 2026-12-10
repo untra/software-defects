@@ -57,6 +57,8 @@ The four input/output defects have production `signals.scm` packs mirrored as ex
 
 Older experimental `signals.scm` packs for these four defects are retained only for historical capture comparisons. Their application-name matches are not promoted to production. New examples use `boundaries.scm`; Python expectations use Python AST source spans independently of Tree-sitter query results. Guard effectiveness, propagation, stale bounds, and compound relationships belong to State Lens analysis, not query predicates. Catalog status remains `syntax-candidate` for this structural coverage.
 
+The Python occurrence-preview pair has explicit parse and runtime expectations. Run `python3 tooling/query-lab/query_lab.py verify-fixes --case mutated-state/impure-functions/python/06_preview_position` to check this pair individually. Aggregate query coverage counts language packs with reviewed captures.
+
 ## Behavioral checks and tests
 
 ```sh

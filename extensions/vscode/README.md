@@ -28,7 +28,7 @@ Use your host target instead of `darwin-arm64`. Omit the language from `test:iso
 
 ## Use
 
-Open a `.go`, `.rs`, `.ts`, `.js`, or `.py` file. Sources use dotted borders and subtle fills: green (`#78A65A`) for mutated state, blue (`#3D85C6`) for unstructured state, and red (`#DD3333`) for shared state. Propagated effects use dashed borders and lighter fills. Compound findings retain their yellow, light-blue, or magenta outlines. Overlaps retain all findings in the hover.
+Open a `.go`, `.rs`, `.ts`, `.js`, or `.py` file. Sources use dotted borders and subtle fills: green (`#78A65A`) for mutated state, blue (`#3D85C6`) for unstructured state, and red (`#DD3333`) for shared state. Propagated effects use dashed borders and lighter fills. Compound findings use gold (`#C9A227`) outlines. Overlaps retain all findings in the hover.
 
 Hover a source for its colored defect title, short explanation, **Guide**, and **Evidence**. Evidence opens the selected finding in the Explorer with origin, effect, resolution, taxonomy, and navigable source locations and call paths. File paths and byte offsets appear in Evidence rather than the hover.
 
@@ -118,7 +118,7 @@ an unsupported-language response, fragmented/out-of-order frames, a hung request
 
 ## Limits
 
-This release displays existing findings from all three base families and compound findings. It has no validated bug diagnostics, general type inference, dynamic-dispatch resolution, full alias analysis, or macro expansion. Related CWEs are taxonomy references, not vulnerability claims. TSX/JavaScript are not included in this first grammar pack.
+This release displays existing findings from all three base families and compound findings. It has no validated bug diagnostics, general type inference, dynamic-dispatch resolution, full alias analysis, or macro expansion. Related CWEs are taxonomy references, not vulnerability claims. JSX and TSX are not included in this first grammar pack.
 
 See [the analyzer documentation](https://github.com/untra/software-defects/tree/main/tooling/state-lens) for supported resolution, scoring, coverage, and analysis coverage.
 
@@ -126,7 +126,7 @@ See [the analyzer documentation](https://github.com/untra/software-defects/tree/
 
 `npm run package -- <language>` builds a language-only release analyzer and bundles it in the matching VSIX. The packaged server is used by default; `stateLens.<language>.serverPath` is an explicit development override. PATH and environment variables are not used by the extension.
 
-The extension checks the server's division-analysis capability at startup. An older binary produces an explicit compatibility warning. **State Lens: Show Debug Information** identifies the command, resolved executable, hash, and server information. “Active (partial)” means indexing, parse errors, or unresolved calls; its tooltip lists the reasons. Supported findings still display, including a blue denominator and Warning for the immutable zero-divisor example. Traced denominator mutation uses yellow fill.
+The extension checks the server's division-analysis capability at startup. An older binary produces an explicit compatibility warning. **State Lens: Show Debug Information** identifies the command, resolved executable, hash, and server information. “Active (partial)” means indexing, parse errors, or unresolved calls; the footer hover lists the reasons. Supported findings still display, including a blue denominator and Warning for the immutable zero-divisor example. Traced denominator mutation uses yellow fill.
 
 Run the independent division smoke expectations and guard-edit checks with:
 
@@ -141,15 +141,14 @@ The editor suite checks exact denominator ranges, Warning diagnostics, blue/yell
 
 ## Contextual status and server lifetime
 
-The footer shows one State Lens entry for the active supported file. Click it to open live file details, inspect the finding count and partial-analysis reasons, or enable or disable its language. The footer label stays fixed. During analysis the popup shows the percentage, completed/total checks, and current rule or group. Counts cover rule queries and grouped semantic passes scheduled for this file. Cached reports open immediately. The State Lens Evidence view follows the active file; language-specific commands, settings, and output channels remain available. Unsupported editors hide both UI entries.
+The footer shows one State Lens entry for the active supported file. Hover it to see the file state, finding count, partial-analysis reasons, and every analysis step for the current document version: done steps are checked, the running step spins, and pending steps are hollow. The step list stays after analysis finishes, and its links disable or enable the language, refresh analysis, or open rule coverage. Click the entry to open the language controls, which also show the percentage, completed/total checks, and current rule or group. The footer label stays fixed. Counts cover rule queries and grouped semantic passes scheduled for this file. If a cross-file or compound pass exceeds its interactive time budget, the details list the skipped work and completed findings stay available. If a file request exceeds ten seconds, the extension shows the current local results when available and continues with the other visible files. A later response can update the same document version. Cached reports open immediately. The State Lens Evidence view follows the active file; language-specific commands, settings, and output channels remain available. Unsupported editors hide both UI entries.
 
 Servers run only for enabled languages with visible file editors. Split editors can keep several language servers running, while hidden tabs alone do not. Closing the last visible editor or disabling its language stops the corresponding server and clears its results. Returning to that language starts a fresh server. Failed startup requires Refresh Analysis, re-enabling, or a new visibility transition to retry.
 
 Annotations use colored diamonds. Hover over a marker or highlighted region for its explanation and Evidence links.
-Source underlines are independent of affected
-region highlights. A missing highlight means no blast radius is established.
-Compounds use gold and retain ingredient evidence; overlapping family colors alone
-do not establish a compound. Standard LSP clients still receive textual inlay hints.
+Source underlines are independent of affected region highlights. A missing highlight means no blast radius is established.
+Compounds use gold and retain ingredient evidence; overlapping family colors alone do not establish a compound.
+Standard LSP clients still receive textual inlay hints.
 
 Each language package exposes `stateLens.<language>.disabledChecks` (default `[]`).
 Use base defect IDs such as `var-let-mut` or `divide-by-zero`. Disabling a check also

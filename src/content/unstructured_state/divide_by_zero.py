@@ -4,7 +4,6 @@ LESSON = {
     "slug": "divide-by-zero",
     "cwes": [
         {"id": "CWE-369", "name": "Divide By Zero", "url": "https://cwe.mitre.org/data/definitions/369.html"},
-        {"id": "CWE-682", "name": "Incorrect Calculation", "url": "https://cwe.mitre.org/data/definitions/682.html"},
     ],
     "name": "Divide by Zero",
     "tagline": "an unconstrained denominator",

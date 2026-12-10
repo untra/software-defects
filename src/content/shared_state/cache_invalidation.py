@@ -5,6 +5,8 @@ LESSON = {
     "cwes": [
         {"id": "CWE-349", "name": "Acceptance of Extraneous Untrusted Data With Trusted Data", "url": "https://cwe.mitre.org/data/definitions/349.html"},
         {"id": "CWE-524", "name": "Use of Cache Containing Sensitive Information", "url": "https://cwe.mitre.org/data/definitions/524.html"},
+        {"id": "CWE-193", "name": "Off-by-one Error", "url": "https://cwe.mitre.org/data/definitions/193.html",
+         "applies_when": "The cache serves an entry on the first invalid tick."},
     ],
     "name": "Cache Invalidation",
     "tagline": "stale data, served with confidence",
@@ -34,6 +36,15 @@ LESSON = {
                 {"name": "Python", "slug": "python", "code": read_snippet("shared-state/cache-invalidation/thundering-herd-on-expiry/example.py"),
                  "explanation": "On a cold hot key, every concurrent reader recomputes it. A per-key lock collapses the herd to a single load.",
                  "output": "naive:        N concurrent misses -> N expensive() calls\nsingle-flight: 1 call, the rest reuse the result"},
+            ],
+        },
+        {
+            "title": "First expired tick",
+            "intent": "The cache serves an entry on the first invalid tick.",
+            "languages": [
+                {"name": "Python", "slug": "python", "code": read_snippet("shared-state/cache-invalidation/first-expired-tick/example.py"),
+                 "explanation": "Each row shows the input, the faulty result, and the corrected result.",
+                 "output": "9 25 25\n10 25 miss\n11 miss miss"},
             ],
         },
     ],

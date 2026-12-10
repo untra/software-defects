@@ -56,6 +56,13 @@ with zipfile.ZipFile(archive) as package:
         report = json.loads(subprocess.check_output([str(executable), 'scan', directory]))
         assert len(report['documents']) == 1, report
         assert report['documents'][0]['language'] == language, report
+        defect = 'divide-by-zero'
+        rules = json.loads((ROOT / 'queries/rules.json').read_text())['rules']
+        expected = next(rule['related_cwes'] for rule in rules if rule['language'] == language and rule['defect'] == defect)
+        fixtures = ROOT / 'examples/unstructured-state' / defect / language
+        report = json.loads(subprocess.check_output([str(executable), 'scan', str(fixtures)]))
+        mappings = [finding['related_cwes'] for doc in report['documents'] for finding in doc['findings'] if finding['defect'] == defect]
+        assert mappings and all(mapping == expected for mapping in mappings), (language, expected, mappings)
         print(json.dumps({'language': language, 'target': target, 'vsix_bytes': archive.stat().st_size,
                           'server_bytes': executable.stat().st_size}))
 

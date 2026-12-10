@@ -5,8 +5,7 @@
   "essence": "A value's type is assumed, never checked, until an operator means something you didn't write.",
   "cwes": [
     "CWE-843",
-    "CWE-704",
-    "CWE-476"
+    "CWE-704"
   ],
   "examples": [
     {

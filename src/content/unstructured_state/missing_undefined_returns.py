@@ -5,7 +5,6 @@ LESSON = {
     "cwes": [
         {"id": "CWE-252", "name": "Unchecked Return Value", "url": "https://cwe.mitre.org/data/definitions/252.html"},
         {"id": "CWE-394", "name": "Unexpected Status Code or Return Value", "url": "https://cwe.mitre.org/data/definitions/394.html"},
-        {"id": "CWE-476", "name": "NULL Pointer Dereference", "url": "https://cwe.mitre.org/data/definitions/476.html"},
     ],
     "name": "Missing & Undefined Returns",
     "tagline": "functions that quietly return nothing",

@@ -1,7 +1,7 @@
 # Software Defects — a field guide to stateful bugs
 
 This multilingual field guide, built from talks by **Samuel Volin**, covers five families of software defects. Mutated state, unstructured state, shared state, and common defects contain 39 individual lessons. The compound defects family
-shows how defects interact in 45 recipes across three outcomes: nondeterminism, runtime errors, and data corruption.
+shows how defects interact in 46 recipes across three outcomes: nondeterminism, runtime errors, and data corruption.
 
 See the [defect-to-CWE table](DEFECT_CWE_TABLE.md) for the CWE mappings for each lesson and recipe.
 
@@ -39,7 +39,7 @@ site/
 │   ├── unstructured-state/    9 lessons
 │   ├── shared-state/          10 lessons
 │   ├── common-defects/        10 lessons, including off-by-one-errors/
-│   └── compound-defects/      3 outcomes, each with 15 recipe pages
+│   └── compound-defects/      3 outcomes, 46 recipe pages
 ├── assets/
 │   ├── css/style.css          the design system
 │   ├── css/code-highlight.css generated Pygments dark theme

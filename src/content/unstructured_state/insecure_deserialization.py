@@ -6,7 +6,6 @@ LESSON = {
         {"id": "CWE-502", "name": "Deserialization of Untrusted Data", "url": "https://cwe.mitre.org/data/definitions/502.html"},
         {"id": "CWE-915", "name": "Improperly Controlled Modification of Dynamically-Determined Object Attributes", "url": "https://cwe.mitre.org/data/definitions/915.html"},
         {"id": "CWE-913", "name": "Improper Control of Dynamically-Managed Code Resources", "url": "https://cwe.mitre.org/data/definitions/913.html"},
-        {"id": "CWE-20", "name": "Improper Input Validation", "url": "https://cwe.mitre.org/data/definitions/20.html"},
     ],
     "name": "Insecure Deserialization",
     "tagline": "untrusted bytes become live objects",

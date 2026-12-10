@@ -6,7 +6,6 @@ LESSON = {
         {"id": "CWE-476", "name": "NULL Pointer Dereference", "url": "https://cwe.mitre.org/data/definitions/476.html"},
         {"id": "CWE-416", "name": "Use After Free", "url": "https://cwe.mitre.org/data/definitions/416.html"},
         {"id": "CWE-415", "name": "Double Free", "url": "https://cwe.mitre.org/data/definitions/415.html"},
-        {"id": "CWE-787", "name": "Out-of-bounds Write", "url": "https://cwe.mitre.org/data/definitions/787.html"},
     ],
     "name": "Pointer Mismanagement",
     "tagline": "dangling, double-freed, used-after-free",

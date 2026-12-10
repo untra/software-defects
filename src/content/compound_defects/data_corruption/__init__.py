@@ -14,6 +14,7 @@ RECIPE_MODULES = (
     "torn_write",
     "cross_session_contamination",
     "unchecked_sentinel_corruption",
+    "retained_replay_position",
     "lossy_coercion_ledger",
     "signedness_poisons_aggregate",
 )
@@ -33,7 +34,7 @@ LESSON = {
          "members": ["buffer-overflow", "stack-smash", "type-confusion-corruption", "torn-write", "unchecked-sentinel-corruption"]},
         {"slug": "semantic-corruption", "name": "Semantic Corruption",
          "core": "Logical poisoning, encoding failures, and mismatched representations.",
-         "members": ["nan-shared-aggregate", "mojibake", "unframed-stream", "lossy-coercion-ledger", "signedness-poisons-aggregate"]},
+         "members": ["retained-replay-position", "nan-shared-aggregate", "mojibake", "unframed-stream", "lossy-coercion-ledger", "signedness-poisons-aggregate"]},
         {"slug": "representational-corruption", "name": "Representational Corruption",
          "core": "Session bleed and schema drift across boundaries.",
          "members": ["cross-session-contamination", "schema-drift", "stored-injection", "untrusted-deserialization", "web-cache-poisoning"]},

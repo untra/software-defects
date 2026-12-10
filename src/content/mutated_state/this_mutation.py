@@ -3,7 +3,6 @@ from ..snippet_loader import read_snippet
 LESSON = {
     "slug": "this-mutation",
     "cwes": [
-        {"id": "CWE-374", "name": "Passing Mutable Objects to an Untrusted Method", "url": "https://cwe.mitre.org/data/definitions/374.html"},
         {"id": "CWE-375", "name": "Returning a Mutable Object to an Untrusted Caller", "url": "https://cwe.mitre.org/data/definitions/375.html"},
         {"id": "CWE-471", "name": "Modification of Assumed-Immutable Data (MAID)", "url": "https://cwe.mitre.org/data/definitions/471.html"},
     ],

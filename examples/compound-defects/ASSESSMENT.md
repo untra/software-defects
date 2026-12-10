@@ -86,6 +86,7 @@ TypeScript `sum / length` on an empty list is `NaN`, not a throw. Prefer Python 
 | [nan-shared-aggregate](data-corruption/nan-shared-aggregate/) | 682 | 2 | 2 | 2 | 2 | Python |
 | [mojibake](data-corruption/mojibake/) | 172 | 2 | 2 | 2 | 2 | Python |
 | [unframed-stream](data-corruption/unframed-stream/) | 240 | 2 | 2 | 2 | 2 | Go |
+| [retained-replay-position](data-corruption/retained-replay-position/) | 682 | 2 | 2 | 2 | 2 | All five languages |
 | [lossy-coercion-ledger](data-corruption/lossy-coercion-ledger/) | 682 | 2 | 2 | 2 | 2 | TypeScript |
 | [signedness-poisons-aggregate](data-corruption/signedness-poisons-aggregate/) | 682, 195 | 1 | 1 | 2 | 2 | Rust **now** |
 | [cross-session-contamination](data-corruption/cross-session-contamination/) | 488 | 2 | 2 | 2 | 2 | TypeScript |

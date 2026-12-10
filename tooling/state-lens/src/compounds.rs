@@ -13,10 +13,11 @@ const P0: &[&str] = &[
     "type-errors",
 ];
 
-pub(crate) fn analyze(report: &mut DocumentReport) {
+pub(crate) fn analyze(report: &mut DocumentReport, deadline: Option<std::time::Instant>) -> bool {
     let mut overlaps = Vec::new();
     let mut seen = BTreeSet::new();
-    for (index, first) in report
+    let mut complete = true;
+    'pairs: for (index, first) in report
         .findings
         .iter()
         .enumerate()
@@ -28,6 +29,10 @@ pub(crate) fn analyze(report: &mut DocumentReport) {
             .skip(index + 1)
             .filter(|f| f.compound.is_none())
         {
+            if deadline.is_some_and(|end| std::time::Instant::now() >= end) {
+                complete = false;
+                break 'pairs;
+            }
             if !P0.contains(&first.defect.as_str()) && !P0.contains(&second.defect.as_str()) {
                 continue;
             }
@@ -92,4 +97,5 @@ pub(crate) fn analyze(report: &mut DocumentReport) {
         }
     }
     report.findings.extend(overlaps);
+    complete
 }

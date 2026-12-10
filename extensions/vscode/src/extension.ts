@@ -1,4 +1,4 @@
-import { AnalysisProgress, FOOTER_LABEL, progressDetails, updatePicker } from './status';
+import { AnalysisProgress, FOOTER_LABEL, StepLog, completeLog, nextLog, progressDetails, statusTooltip, updatePicker } from './status';
 import { ServerLifecycle, ServerState } from './lifecycle';
 const languages: Record<string, { label: string }> = require('../languages.json');
 import { LANGUAGE, EXTENSIONS, CONFIG_SECTION, commandId } from './package';
@@ -13,6 +13,7 @@ import { findingEvidence, accepts, compare, contains, equal, functionMarkers, an
 const LANGUAGES = [LANGUAGE];
 const REFRESH_DELAY_MS = 180;
 const ANALYSIS_TIMEOUT_MS = 10000;
+class AnalysisTimeout extends Error {}
 const LOG_LIMIT = 200;
 const CLEAN_SERVER_EXIT = 'Server process exited with code 0.';
 const INLAY_MARKER = '◆';
@@ -31,7 +32,7 @@ export interface StateLensApi {
   serverRunning(): boolean;
   status(): string;
   applied(uri: string): Applied | undefined;
-  ui(): { footerText: string; detailsTitle?: string; detailsText?: string; statusVisible: boolean; evidenceVisible: boolean; detailsUri?: string; evidenceUri?: string; lifecycle: ServerState };
+  ui(): { footerText: string; tooltipText: string; detailsTitle?: string; detailsText?: string; statusVisible: boolean; evidenceVisible: boolean; detailsUri?: string; evidenceUri?: string; lifecycle: ServerState };
   rules(): Promise<RuleCatalog>;
 }
 
@@ -146,10 +147,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
     hide: () => channel.hide(),
     dispose: () => channel.dispose()
   };
-  const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right);
-  status.text = status.name = FOOTER_LABEL;
-  status.tooltip = 'Open State Lens details.';
+  const languageName = languages[LANGUAGE].label;
+  const status = vscode.window.createStatusBarItem(commandId('status'), vscode.StatusBarAlignment.Right);
+  status.text = FOOTER_LABEL;
+  status.name = `${FOOTER_LABEL} (${languageName})`;
   status.command = commandId('details');
+  const tooltipCommands = { toggle: commandId('toggle'), refresh: commandId('refresh'), coverage: commandId('showRuleCoverage') };
   context.subscriptions.push(output, status);
   let epoch = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -160,12 +163,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
   const requests = new Set<vscode.CancellationTokenSource>();
   const supports = (editor: vscode.TextEditor | undefined): boolean => editor?.document.languageId === LANGUAGE && editor.document.uri.scheme === 'file';
   const progress = new Map<string, AnalysisProgress>();
+  const stepLogs = new Map<string, StepLog>();
+  const localBatches = new Map<string, Snapshot>();
+  const timedOut = new Map<string, string>();
   let popup: vscode.QuickPick<vscode.QuickPickItem> | undefined;
   let popupUri: string | undefined;
   let serverStatus = 'idle';
   let analysisStatus = 'State Lens: idle';
   let failure: string | undefined;
-  const languageName = languages[LANGUAGE].label;
   function updateUi(): void {
     const active = vscode.window.activeTextEditor;
     const visible = !disposed && supports(active);
@@ -187,11 +192,23 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
     let state = serverStatus;
     let detail = [snapshot && `${snapshot.findings.length} findings`, ...reasons, failure].filter(Boolean).join(' · ');
     if (!enabled) state = 'off';
-    else if (serverStatus === 'running' && current && current.version === active?.document.version && current.total > 0) {
+    else if (uri && timedOut.has(uri)) {
+      state = 'active (partial)';
+      detail = [snapshot && `${snapshot.findings.length} findings`, timedOut.get(uri)].filter(Boolean).join(' · ');
+    } else if (serverStatus === 'running' && current && current.version === active?.document.version && current.total > 0) {
       ({ state, detail } = progressDetails(current));
     } else if (snapshot && snapshot.version === active?.document.version) state = snapshot.indexing ? 'active (partial, indexing)' : reasons.length ? 'active (partial)' : 'active';
     else if (serverStatus === 'running') state = 'analyzing…';
     analysisStatus = `State Lens: ${state}`;
+    const log = uri ? stepLogs.get(uri) : undefined;
+    const tooltip = new vscode.MarkdownString(statusTooltip({
+      filename: active ? path.basename(active.document.fileName) : '', language: languageName, state, detail, enabled, commands: tooltipCommands,
+      log: log?.version === active?.document.version ? log : undefined
+    }));
+    tooltip.supportThemeIcons = true;
+    tooltip.supportHtml = true;
+    tooltip.isTrusted = { enabledCommands: Object.values(tooltipCommands) };
+    status.tooltip = tooltip;
     if (popup && (uri !== popupUri || !statusVisible)) popup.hide();
     else if (popup && active) {
       updatePicker(popup, path.basename(active.document.fileName), languageName, enabled, state, detail);
@@ -208,32 +225,50 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
   let decorations: vscode.TextEditorDecorationType[] = [];
   let stylesByCategory: { category: Category; propagated: boolean; type: vscode.TextEditorDecorationType }[] = [];
   const applied = new Map<string, Applied>();
-  async function requestSnapshot(uri: string): Promise<Snapshot> {
+  async function requestSnapshot(uri: string, onLate?: (snapshot: Snapshot) => void): Promise<Snapshot> {
     if (!client?.isRunning()) throw new Error('State Lens server unavailable');
     const started = Date.now();
     const cancellation = new vscode.CancellationTokenSource();
     requests.add(cancellation);
     const requestedEpoch = epoch;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let expired = false;
+    const response = client.sendRequest<Snapshot>('stateLens/ranges', { textDocument: { uri } }, cancellation.token)
+      .then(snapshot => {
+        if (expired && onLate && !disposed && requestedEpoch === epoch) onLate(snapshot);
+        return snapshot;
+      }).finally(() => {
+        requests.delete(cancellation);
+        cancellation.dispose();
+      });
     try {
       const snapshot = await Promise.race([
-        client.sendRequest<Snapshot>('stateLens/ranges', { textDocument: { uri } }, cancellation.token),
-        new Promise<never>((_, reject) => {
+        response,
+        new Promise<Snapshot>((resolve, reject) => {
           timer = setTimeout(() => {
-            reject(new Error(`Analysis exceeded ${ANALYSIS_TIMEOUT_MS}ms for ${uri}`));
-            cancellation.cancel();
+            const batch = localBatches.get(uri);
+            const document = vscode.workspace.textDocuments.find(doc => doc.uri.toString() === uri);
+            const current = progress.get(uri);
+            const stage = current?.version === document?.version ? current?.rule : undefined;
+            const message = `${stage || 'Analysis'} timed out after ${ANALYSIS_TIMEOUT_MS / 1000}s.`;
+            expired = true;
+            if (onLate && requestedEpoch === epoch && document) timedOut.set(uri, message);
+            if (batch && document && accepts(batch, uri, document.version, requestedEpoch, epoch)) {
+              resolve({ ...batch, unresolved: [...batch.unresolved, { reason: message }] });
+            } else {
+              reject(new AnalysisTimeout(message));
+            }
+            if (!onLate) cancellation.cancel();
           }, ANALYSIS_TIMEOUT_MS);
         })
       ]);
       output.appendLine(`Analysis ${uri}: version=${snapshot.version} findings=${snapshot.findings.length} indexing=${snapshot.indexing} elapsed=${Date.now() - started}ms`);
       return snapshot;
     } catch (error) {
-      if (requestedEpoch === epoch && !(error instanceof ResponseError && error.code === LSPErrorCodes.ContentModified)) output.appendLine(`[Error] Analysis ${uri} after ${Date.now() - started}ms: ${String(error)}`);
+      if (requestedEpoch === epoch && !(error instanceof AnalysisTimeout) && !(error instanceof ResponseError && error.code === LSPErrorCodes.ContentModified)) output.appendLine(`[Error] Analysis ${uri} after ${Date.now() - started}ms: ${String(error)}`);
       throw error;
     } finally {
       if (timer) clearTimeout(timer);
-      requests.delete(cancellation);
-      cancellation.dispose();
     }
   }
   const api: StateLensApi = {
@@ -262,7 +297,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
     },
     status: () => analysisStatus,
     applied: uri => applied.get(uri),
-    ui: () => ({ footerText: status.text, detailsTitle: popup?.title, detailsText: popup?.placeholder, statusVisible, detailsUri: popup ? popupUri : undefined, evidenceVisible: evidenceTree.visible, evidenceUri: statusVisible ? vscode.window.activeTextEditor?.document.uri.toString() : undefined, lifecycle: lifecycle.state })
+    ui: () => ({ footerText: status.text, tooltipText: typeof status.tooltip === 'string' ? status.tooltip : status.tooltip?.value ?? '', detailsTitle: popup?.title, detailsText: popup?.placeholder, statusVisible, detailsUri: popup ? popupUri : undefined, evidenceVisible: evidenceTree.visible, evidenceUri: statusVisible ? vscode.window.activeTextEditor?.document.uri.toString() : undefined, lifecycle: lifecycle.state })
   };
   const config = () => vscode.workspace.getConfiguration(CONFIG_SECTION);
   function styles(): void {
@@ -286,6 +321,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
     decorations = stylesByCategory.map(style => style.type);
   }
   function clear(): void {
+    timedOut.clear();
     for (const editor of vscode.window.visibleTextEditors) {
       editor.setDecorations(labelStyle, []);
       editor.setDecorations(sourceStyle, []);
@@ -299,11 +335,46 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
   }
   function schedule(): void {
     epoch++;
+    requests.forEach(request => request.cancel());
     clear();
     updateUi();
     if (disposed) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => { void refresh(); }, REFRESH_DELAY_MS);
+  }
+  function applySnapshot(editor: vscode.TextEditor, snapshot: Snapshot, requestedEpoch: number): void {
+    const uri = editor.document.uri.toString();
+    if (disposed || !accepts(snapshot, uri, editor.document.version, requestedEpoch, epoch)) return;
+    const directOnly = config().get<boolean>('directOnly', false);
+    const parts = segments(snapshot, directOnly);
+    const painted = paint(snapshot, directOnly);
+    editor.setDecorations(sourceStyle, triggerSegments(snapshot, directOnly).filter(p => !p.entry.finding.compound).map(p => ({ range: range(p.range) })));
+    editor.setDecorations(labelStyle, annotations(snapshot, directOnly).map(annotation => ({
+      range: new vscode.Range(annotation.position.line, annotation.position.character, annotation.position.line, annotation.position.character),
+      hoverMessage: [new vscode.MarkdownString().appendText(annotation.label), ...annotation.findings.map(index => explanation(snapshot.findings[index], snapshot.uri, snapshot.version))],
+      renderOptions: {
+        before: { contentText: INLAY_MARKER, color: PALETTE[annotation.category], margin: ANNOTATION_MARKER_MARGIN }
+      }
+    })));
+    for (const style of stylesByCategory) {
+      editor.setDecorations(style.type, painted.filter(p => p.category === style.category && p.propagated === style.propagated).map(p => ({
+        range: range(p.range),
+        hoverMessage: p.entries.map(entry => explanation(entry, snapshot.uri, snapshot.version))
+      })));
+    }
+    const markers = functionMarkers(snapshot, directOnly);
+    functionStyles.forEach(style => editor.setDecorations(style.type, markers.filter(marker => marker.category === style.category).map(marker => range(marker.range))));
+    const triggers = triggerSegments(snapshot, directOnly);
+    applied.set(uri, { labels: annotations(snapshot, directOnly), version: editor.document.version, findings: snapshot.findings.length, segments: parts.length, triggers: triggers.length, functionMarkers: markers.map(marker => marker.range),
+      decorations: painted.map(({ category, range, outline, families }) => ({ category, range, outline, families })) });
+    serverStatus = 'running';
+    evidence.update(snapshot);
+    inlayChanges.fire();
+    progress.delete(uri);
+    const log = stepLogs.get(uri);
+    if (log?.version === editor.document.version) stepLogs.set(uri, completeLog(log)); else stepLogs.delete(uri);
+    failure = undefined;
+    updateUi();
   }
   async function refresh(): Promise<void> {
     if (disposed || lifecycle.state !== 'running' || !client?.isRunning()) return;
@@ -316,37 +387,22 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
       const editors = vscode.window.visibleTextEditors.filter(e => LANGUAGES.includes(e.document.languageId) && e.document.uri.scheme === 'file');
 
       for (const editor of editors) {
+        if (requestedEpoch !== epoch || disposed) break;
         const uri = editor.document.uri.toString();
-        const snapshot = await requestSnapshot(uri);
-        if (disposed || !accepts(snapshot, uri, editor.document.version, requestedEpoch, epoch)) continue;
-        const directOnly = config().get<boolean>('directOnly', false);
-        const parts = segments(snapshot, directOnly);
-        const painted = paint(snapshot, directOnly);
-        editor.setDecorations(sourceStyle, triggerSegments(snapshot, directOnly).filter(p => !p.entry.finding.compound).map(p => ({ range: range(p.range) })));
-        editor.setDecorations(labelStyle, annotations(snapshot, directOnly).map(annotation => ({
-          range: new vscode.Range(annotation.position.line, annotation.position.character, annotation.position.line, annotation.position.character),
-          hoverMessage: [new vscode.MarkdownString().appendText(annotation.label), ...annotation.findings.map(index => explanation(snapshot.findings[index], snapshot.uri, snapshot.version))],
-          renderOptions: {
-            before: { contentText: INLAY_MARKER, color: PALETTE[annotation.category], margin: ANNOTATION_MARKER_MARGIN }
-          }
-        })));
-        for (const style of stylesByCategory) {
-          editor.setDecorations(style.type, painted.filter(p => p.category === style.category && p.propagated === style.propagated).map(p => ({
-            range: range(p.range),
-            hoverMessage: p.entries.map(entry => explanation(entry, snapshot.uri, snapshot.version))
-          })));
+        let snapshot: Snapshot;
+        try {
+          snapshot = await requestSnapshot(uri, completed => {
+            if (accepts(completed, uri, editor.document.version, requestedEpoch, epoch)) {
+              timedOut.delete(uri);
+              applySnapshot(editor, completed, requestedEpoch);
+            }
+          });
+        } catch (error) {
+          if (!(error instanceof AnalysisTimeout)) throw error;
+          updateUi();
+          continue;
         }
-        const markers = functionMarkers(snapshot, directOnly);
-        functionStyles.forEach(style => editor.setDecorations(style.type, markers.filter(marker => marker.category === style.category).map(marker => range(marker.range))));
-        const triggers = triggerSegments(snapshot, directOnly);
-        applied.set(uri, { labels: annotations(snapshot, directOnly), version: editor.document.version, findings: snapshot.findings.length, segments: parts.length, triggers: triggers.length, functionMarkers: markers.map(marker => marker.range),
-          decorations: painted.map(({ category, range, outline, families }) => ({ category, range, outline, families })) });
-        serverStatus = 'running';
-        evidence.update(snapshot);
-        inlayChanges.fire();
-        progress.delete(uri);
-        failure = undefined;
-        updateUi();
+        applySnapshot(editor, snapshot, requestedEpoch);
       }
     } catch (error) {
       if (error instanceof ResponseError && error.code === LSPErrorCodes.ContentModified) { rerun = true; return; }
@@ -355,6 +411,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
       serverStatus = 'unavailable';
       failure = String(error);
       progress.clear();
+      stepLogs.clear();
       output.appendLine(`[Error] ${String(error)}`);
     } finally {
       updateUi();
@@ -453,9 +510,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
         return new vscode.Hover(contents);
       }
     }),
-    vscode.workspace.onDidChangeConfiguration(event => { if (event.affectsConfiguration(CONFIG_SECTION)) { progress.clear(); styles(); void reconcile(); } }),
+    vscode.workspace.onDidChangeConfiguration(event => { if (event.affectsConfiguration(CONFIG_SECTION)) { localBatches.clear(); progress.clear(); stepLogs.clear(); styles(); void reconcile(); } }),
     vscode.workspace.onDidChangeTextDocument(event => { if (LANGUAGES.includes(event.document.languageId)) schedule(); }),
-    vscode.workspace.onDidCloseTextDocument(schedule),
+    vscode.workspace.onDidCloseTextDocument(doc => { localBatches.delete(doc.uri.toString()); stepLogs.delete(doc.uri.toString()); schedule(); }),
     vscode.window.onDidChangeVisibleTextEditors(() => { void reconcile(); }),
     vscode.window.onDidChangeActiveTextEditor(updateUi)
   );
@@ -468,6 +525,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
     invalidate: () => {
       epoch++;
       progress.clear();
+      stepLogs.clear();
+      localBatches.clear();
       requests.forEach(request => request.cancel());
       if (timer) clearTimeout(timer);
       clear();
@@ -498,7 +557,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
       } };
       client = new LanguageClient(CONFIG_SECTION, 'State Lens', { command, args: ['serve'] }, {
         documentSelector: LANGUAGES.map(language => ({ scheme: 'file', language })),
-        initializationOptions: { analysisProgress: true, disabledChecks: config().get<string[]>('disabledChecks', []), diagnostics: config().get<boolean>('diagnostics', true) },
+        initializationOptions: { analysisProgress: true, partialResults: true, disabledChecks: config().get<string[]>('disabledChecks', []), diagnostics: config().get<boolean>('diagnostics', true) },
         middleware: {
           provideHover: () => null, provideInlayHints: () => [],
           workspace: {
@@ -512,11 +571,25 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
         errorHandler: { error: () => ({ action: ErrorAction.Continue }), closed: () => ({ action: CloseAction.DoNotRestart }) },
         synchronize: { fileEvents: watcher, configurationSection: CONFIG_SECTION }, outputChannel: sessionOutput
       });
+      sessionSubscriptions.push(client.onNotification('stateLens/localBatch', (batch: Snapshot) => {
+        const document = vscode.workspace.textDocuments.find(doc => doc.uri.toString() === batch.uri);
+        if (session === startingSession && !startingSession.stopping && !disposed && document?.version === batch.version &&
+            config().get<boolean>('enabled', true)) {
+          localBatches.set(batch.uri, batch);
+          if (timedOut.has(batch.uri)) {
+            for (const editor of vscode.window.visibleTextEditors.filter(editor => editor.document === document)) {
+              applySnapshot(editor, batch, epoch);
+            }
+          }
+        }
+      }));
       sessionSubscriptions.push(client.onNotification('stateLens/analysisProgress', (event: AnalysisProgress) => {
         const document = vscode.workspace.textDocuments.find(doc => doc.uri.toString() === event.uri);
         if (session !== startingSession || startingSession.stopping || disposed || document?.version !== event.version ||
             !config().get<boolean>('enabled', true) || (progress.get(event.uri)?.run ?? -1) > event.run) return;
         progress.set(event.uri, event);
+        const log = nextLog(stepLogs.get(event.uri), event);
+        if (log) stepLogs.set(event.uri, log); else stepLogs.delete(event.uri);
         updateUi();
       }));
       sessionSubscriptions.push(client.onNotification('stateLens/indexing', schedule), client.onDidChangeState(event => { if (event.newState === State.Stopped && lifecycle.state === 'running') lifecycle.crashed(); }));

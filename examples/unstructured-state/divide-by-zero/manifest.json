@@ -4,8 +4,7 @@
   "name": "Divide by Zero",
   "essence": "Nothing stops the divisor from being zero until the program meets it.",
   "cwes": [
-    "CWE-369",
-    "CWE-682"
+    "CWE-369"
   ],
   "examples": [
     {
@@ -28,7 +27,7 @@
         8
       ],
       "summary": "Float division by zero yields +Inf and the program keeps going.",
-      "mechanism": "IEEE-754 float64 division by 0 is +Inf, which poisons later math (CWE-682).",
+      "mechanism": "IEEE-754 float64 division by 0 is +Inf, which poisons later math.",
       "observed_output": "current +Inf",
       "exit_code": 0,
       "deterministic": true,
@@ -80,7 +79,7 @@
         4
       ],
       "summary": "A zero resistance produces inf and printing continues.",
-      "mechanism": "f64 division follows IEEE-754 and does not panic (CWE-682).",
+      "mechanism": "f64 division follows IEEE-754 and does not panic.",
       "observed_output": "current inf",
       "exit_code": 0,
       "deterministic": true,
@@ -106,7 +105,7 @@
         3
       ],
       "summary": "Dividing by a zero resistance prints Infinity.",
-      "mechanism": "JS number division by 0 does not throw (CWE-682).",
+      "mechanism": "JS number division by 0 does not throw.",
       "observed_output": "current Infinity",
       "exit_code": 0,
       "deterministic": true,
@@ -119,7 +118,7 @@
         3
       ],
       "summary": "Zero divided by zero prints NaN.",
-      "mechanism": "0/0 is NaN, and NaN is unequal to itself (CWE-682).",
+      "mechanism": "0/0 is NaN, and NaN is unequal to itself.",
       "observed_output": "ratio NaN",
       "exit_code": 0,
       "deterministic": true,
@@ -132,7 +131,7 @@
         3
       ],
       "summary": "Remainder with zero buckets prints NaN.",
-      "mechanism": "`% 0` is NaN for numbers (CWE-682).",
+      "mechanism": "`% 0` is NaN for numbers.",
       "observed_output": "remainder NaN",
       "exit_code": 0,
       "deterministic": true,
@@ -223,7 +222,7 @@
         3
       ],
       "summary": "Dividing by a zero resistance prints Infinity.",
-      "mechanism": "JS number division by 0 does not throw (CWE-682).",
+      "mechanism": "JS number division by 0 does not throw.",
       "observed_output": "current Infinity",
       "exit_code": 0,
       "deterministic": true,
@@ -236,7 +235,7 @@
         3
       ],
       "summary": "Zero divided by zero prints NaN.",
-      "mechanism": "0/0 is NaN, and NaN is unequal to itself (CWE-682).",
+      "mechanism": "0/0 is NaN, and NaN is unequal to itself.",
       "observed_output": "ratio NaN",
       "exit_code": 0,
       "deterministic": true,
@@ -249,7 +248,7 @@
         3
       ],
       "summary": "Remainder with zero buckets prints NaN.",
-      "mechanism": "`% 0` is NaN for numbers (CWE-682).",
+      "mechanism": "`% 0` is NaN for numbers.",
       "observed_output": "remainder NaN",
       "exit_code": 0,
       "deterministic": true,

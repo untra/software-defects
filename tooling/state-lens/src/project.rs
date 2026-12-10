@@ -823,10 +823,23 @@ pub(crate) fn test_named(lang: Lang, path: &Path) -> bool {
 }
 
 pub(crate) struct Project<'a> {
+    deadline: Option<std::time::Instant>,
     pub(crate) modules: Vec<Option<Module<'a>>>,
 }
 
 impl<'a> Project<'a> {
+    pub(crate) fn new(sources: &'a [Source<'a>], deadline: Option<std::time::Instant>) -> Self {
+        let mut project = Self { modules: Vec::new(), deadline };
+        for source in sources {
+            if project.expired() { break; }
+            project.modules.push(Module::new(source));
+        }
+        project
+    }
+    pub(crate) fn expired(&self) -> bool {
+        self.deadline.is_some_and(|end| std::time::Instant::now() >= end)
+    }
+
     pub(crate) fn module(&self, index: usize) -> Option<&Module<'a>> {
         self.modules.get(index).and_then(Option::as_ref)
     }

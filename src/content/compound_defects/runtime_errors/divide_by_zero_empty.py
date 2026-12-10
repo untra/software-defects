@@ -6,7 +6,6 @@ RECIPE = {
     "intent": "An average over input that can be empty drives the denominator to zero.",
     "ingredients": ["var-let-mut", "divide-by-zero"],
     "cwes": [
-        {"id": "CWE-682", "name": "Incorrect Calculation", "url": "https://cwe.mitre.org/data/definitions/682.html", "role": "base", "from": "divide-by-zero"},
         {"id": "CWE-369", "name": "Divide By Zero", "url": "https://cwe.mitre.org/data/definitions/369.html", "role": "compound"},
         {"id": "CWE-754", "name": "Improper Check for Unusual or Exceptional Conditions", "url": "https://cwe.mitre.org/data/definitions/754.html", "role": "compound"},
     ],

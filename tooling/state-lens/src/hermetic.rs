@@ -750,6 +750,7 @@ fn non_hermetic(project: &Project<'_>) -> Vec<(usize, Finding)> {
                 Vec::<Evidence>::new(),
             )]);
             while let Some((current, scope, root, path)) = queue.pop_front() {
+                if project.expired() { return vec![]; }
                 if !visited.insert((current, Span::of(scope), root)) || path.len() > MAX_CALL_DEPTH
                 {
                     continue;
@@ -1007,6 +1008,7 @@ fn ecmascript_runtime_imports(
         .filter_map(|m| m.path().map(normalize))
         .collect();
     for (index, module) in project.modules.iter().enumerate() {
+        if project.expired() { return; }
         let Some(module) = module.as_ref().filter(|m| m.lang.ecmascript()) else {
             continue;
         };
@@ -1030,6 +1032,7 @@ fn ecmascript_runtime_imports(
         }
     }
     while let Some((index, path)) = queue.pop_front() {
+        if project.expired() { return; }
         if tests[index] || reached.contains_key(&index) {
             continue;
         }
@@ -1150,6 +1153,7 @@ fn python_runtime_imports(
 ) {
     let mut manifests: BTreeMap<PathBuf, BTreeSet<String>> = BTreeMap::new();
     for (index, module) in project.modules.iter().enumerate() {
+        if project.expired() { return; }
         let Some(module) = module.as_ref().filter(|m| m.lang == Lang::Python) else {
             continue;
         };
@@ -1196,6 +1200,7 @@ fn go_runtime_imports(project: &Project<'_>, tests: &[bool], found: &mut Vec<(us
         .collect();
     let mut support_directories = BTreeSet::new();
     for &index in &go {
+        if project.expired() { return; }
         let Some(module) = project.module(index) else {
             continue;
         };
@@ -1211,6 +1216,7 @@ fn go_runtime_imports(project: &Project<'_>, tests: &[bool], found: &mut Vec<(us
         }
     }
     for &index in &go {
+        if project.expired() { return; }
         let Some(module) = project.module(index) else {
             continue;
         };
@@ -1237,10 +1243,9 @@ fn go_runtime_imports(project: &Project<'_>, tests: &[bool], found: &mut Vec<(us
     }
 }
 
-pub(crate) fn analyze(sources: &[Source<'_>]) -> Vec<(usize, Finding)> {
-    let project = Project {
-        modules: sources.iter().map(Module::new).collect(),
-    };
+pub(crate) fn analyze(sources: &[Source<'_>], deadline: Option<std::time::Instant>) -> Vec<(usize, Finding)> {
+    let project = Project::new(sources, deadline);
+    if project.expired() { return vec![]; }
     let mut found = non_hermetic(&project);
     found.extend(runtime_imports(&project));
     found

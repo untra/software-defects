@@ -21,7 +21,7 @@ A score of 0 in `ASSESSMENT.md` means no file for that language. Scores are not 
 
 Every manifest entry has two `ingredients`, each with a family, defect slug, a checkable `suggests` sentence, and exact source substrings in `evidence`. These describe the composition without putting labels in the blind source.
 
-This folder does not have `examples-fixed/` twins or Query Lab sidecars yet. Add those per defect, and teach the lab to skip or include this tree, before flattening the path.
+The retained-replay-position recipe has fixed twins in all five languages. Other compound recipes generally lack fixed twins. Add those per defect, and teach the lab to skip or include this tree, before flattening the path.
 
 ## Running
 
@@ -51,7 +51,7 @@ node --test examples/compound-defects/test/python-ingredients.test.mjs
 node --test examples/compound-defects/test/typescript-ingredients.test.mjs
 ```
 
-The suites cover 43 Python, 44 Go, 44 Rust, and 37 TypeScript programs (168 total). They require Python 3, Go, Rust, and Node 22.18 or newer on PATH. No test dependencies are installed. Go and Rust programs compile into temporary directories with a 60-second compilation timeout; each program runs as a subprocess with a 10-second timeout. The Go build cache also lives under the system temporary directory.
+The suites cover 44 Python, 45 Go, 45 Rust, and 38 TypeScript programs, plus the JavaScript replay recipe. They require Python 3, Go, Rust, and Node 22.18 or newer on PATH. No test dependencies are installed. Go and Rust programs compile into temporary directories with a 60-second compilation timeout; each program runs as a subprocess with a 10-second timeout. The Go build cache also lives under the system temporary directory.
 
 Coverage comes from `ASSESSMENT.md`; tests reject missing, extra, unmanifested, and score-zero programs. Each example must match its exact ingredient pair, include its evidence, and reproduce its recorded result. Timing-dependent examples must match in at least nine of ten executions.
 

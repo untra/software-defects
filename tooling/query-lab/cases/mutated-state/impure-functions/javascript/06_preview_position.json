@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Read the current position by value when previewing. Advance the stored position only when consuming the argument.",
+  "analysis_limit": "Syntax captures alone do not establish caller-visible mutation.",
+  "original": {
+    "source_hash": "fe37b696613f7ec4d7cb47181ea1e50a75d742febfc44367784bc6ad9252cffe",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/javascript/mutated-state/impure-functions/signals.scm",
+        "captures": []
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "d5ae3d8cb29f6d8adedd8a05252ae6ffd4a9086c3284666ad4616d3f17cd37b8",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/javascript/mutated-state/impure-functions/signals.scm",
+        "captures": []
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout": "1 1 0\nconsumed 1\n",
+    "exit_code": 0
+  },
+  "baseline": {
+    "deterministic": true,
+    "stdout": "1 2 2\n",
+    "exit_code": 0
+  }
+}

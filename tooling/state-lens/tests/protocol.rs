@@ -564,15 +564,26 @@ fn shared_state_capability_and_diagnostic_evidence_are_additive() {
 #[test]
 fn progress_reports_real_work_and_skips_cached_reports() {
     for diagnostics in [false, true] {
-        let mut server = Server::start_with(json!({"analysisProgress":true,"diagnostics":diagnostics,"disabledChecks":["var-let-mut"]}));
+        let mut server = Server::start_with(json!({"analysisProgress":true,"partialResults":true,"diagnostics":diagnostics,"disabledChecks":["var-let-mut"]}));
         server.open_clock();
         if diagnostics { server.published(CLOCK_URI); }
         let params = json!({"textDocument":{"uri":CLOCK_URI}});
         assert!(server.request("stateLens/ranges", params.clone()).get("error").is_none());
+        let local = server.notifications.iter().position(|n| n["method"] == "stateLens/localBatch").unwrap();
+        let snapshot = &server.notifications[local]["params"];
+        assert_eq!(snapshot["uri"], CLOCK_URI);
+        assert_eq!(snapshot["version"], 1);
+        assert_eq!(snapshot["generation"], server.notifications.iter().find(|n| n["method"] == "stateLens/analysisProgress").unwrap()["params"]["run"]);
+        assert!(!snapshot["findings"].as_array().unwrap().is_empty());
         let events: Vec<_> = server.notifications.iter().filter(|n| n["method"] == "stateLens/analysisProgress").map(|n| &n["params"]).collect();
         let total = events.last().unwrap()["total"].as_u64().unwrap();
         assert_eq!(events.len() as u64, total + 1);
+        let steps: Vec<_> = events[0]["steps"].as_array().expect("first event carries the step plan").iter().map(|s| s.as_str().unwrap()).collect();
+        assert_eq!(steps.len() as u64, total);
+        assert!(!steps.contains(&"var-let-mut"));
+        assert!(events[1..].iter().all(|event| event.get("steps").is_none()));
         for (index, event) in events.iter().enumerate() {
+            if let Some(step) = steps.get(index) { assert_eq!(event["rule"], *step); }
             assert_eq!(event["completed"], index);
             assert_eq!(event["total"], total);
             assert_eq!(event["uri"], CLOCK_URI);

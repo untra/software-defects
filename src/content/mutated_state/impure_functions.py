@@ -14,6 +14,27 @@ LESSON = {
     "description": "Randomness, global reads, and arguments mutated in place make a call's behavior depend on \u2014 and change \u2014 the world around it.",
     "examples": [
         {
+            "title": "Previewing an Occurrence",
+            "intent": "Two previews of one flag should return the same position.",
+            "languages": [
+                {"name": "Go", "slug": "go", "code": read_snippet("mutated-state/impure-functions/previewing-an-occurrence/example.go"),
+                 "explanation": "Read the current position by value when previewing. Advance the stored position only when consuming the argument.",
+                 "output": "mutating preview: 1 2 2\nread-only preview: 1 1 0"},
+                {"name": "Python", "slug": "python", "code": read_snippet("mutated-state/impure-functions/previewing-an-occurrence/example.py"),
+                 "explanation": "Read the current position by value when previewing. Advance the stored position only when consuming the argument.",
+                 "output": "mutating preview: 1 2 2\nread-only preview: 1 1 0"},
+                {"name": "TypeScript", "slug": "typescript", "code": read_snippet("mutated-state/impure-functions/previewing-an-occurrence/example.ts"),
+                 "explanation": "Read the current position by value when previewing. Advance the stored position only when consuming the argument.",
+                 "output": "mutating preview: 1 2 2\nread-only preview: 1 1 0"},
+                {"name": "JavaScript", "slug": "javascript", "code": read_snippet("mutated-state/impure-functions/previewing-an-occurrence/example.js"),
+                 "explanation": "Read the current position by value when previewing. Advance the stored position only when consuming the argument.",
+                 "output": "mutating preview: 1 2 2\nread-only preview: 1 1 0"},
+                {"name": "Rust", "slug": "rust", "code": read_snippet("mutated-state/impure-functions/previewing-an-occurrence/example.rs"),
+                 "explanation": "Read the current position by value when previewing. Advance the stored position only when consuming the argument.",
+                 "output": "mutating preview: 1 2 2\nread-only preview: 1 1 0"},
+            ],
+        },
+        {
             "title": "Nondeterministic Randomness",
             "intent": "A function that reaches for a random source gives a different answer on every run.",
             "languages": [

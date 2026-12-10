@@ -93,6 +93,13 @@ class CorpusTests(unittest.TestCase):
                 if side['runtime']['status'] == 'supported':
                     self.assertTrue(side['runtime'].get('stdout') or side['runtime'].get('stdout_contains'))
 
+    def test_explicit_parse_only_pair_is_selectable(self):
+        case_id = 'mutated-state/impure-functions/python/06_preview_position'
+        case, = lab.select(argparse.Namespace(case=case_id))
+        self.assertEqual(case['status'], 'parse-only')
+        self.assertEqual(case['expectations']['baseline']['stdout'], '1 2 2\n')
+        self.assertFalse(case['query_supported'])
+
     def test_new_languages_are_catalogued_without_execution_support(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

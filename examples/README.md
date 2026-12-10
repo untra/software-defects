@@ -69,7 +69,7 @@ The Rust examples assume a debug build (plain `rustc`), where integer overflow p
 
 | Family | Status |
 |---|---|
-| [mutated-state](mutated-state/ASSESSMENT.md) | Go · Rust · JavaScript · TypeScript · Python, 286 examples |
+| [mutated-state](mutated-state/ASSESSMENT.md) | Go · Rust · JavaScript · TypeScript · Python, 291 examples |
 | [unstructured-state](unstructured-state/ASSESSMENT.md) | Go · Rust · JavaScript · TypeScript · Python, 199 examples |
 | [shared-state](shared-state/ASSESSMENT.md) | Go · Rust · JavaScript · TypeScript · Python, 197 examples (see its harness conventions) |
 | [compound-defects](compound-defects/ASSESSMENT.md) | see its own inventory; scores are 0–2 and are not file counts |

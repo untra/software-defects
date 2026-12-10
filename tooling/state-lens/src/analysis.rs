@@ -33,7 +33,7 @@ pub(crate) fn related_cwes(rule_id: &str) -> Vec<String> {
 }
 include!(concat!(env!("OUT_DIR"), "/queries.rs"));
 
-type ProjectCheck = fn(&[crate::project::Source<'_>]) -> Vec<(usize, Finding)>;
+type ProjectCheck = fn(&[crate::project::Source<'_>], Option<std::time::Instant>) -> Vec<(usize, Finding)>;
 
 const MAX_FILE_BYTES: u64 = 2 * 1024 * 1024;
 const EXCLUDED: &[&str] = &["node_modules", "target", "vendor", "dist", "build", ".git"];
@@ -211,7 +211,7 @@ pub struct Engine {
     pub generation: u64,
     pub skipped: Vec<String>,
     disabled_checks: BTreeSet<String>,
-    memo: Option<(u64, usize, Arc<Report>)>,
+    memo: Option<(u64, usize, Option<std::time::Duration>, Arc<Report>)>,
 }
 impl Engine {
     pub fn new() -> Result<Self> {
@@ -379,32 +379,42 @@ impl Engine {
         (*self.report()).clone()
     }
     pub fn report(&mut self) -> Arc<Report> {
-        self.report_with_progress(&mut |_, _, _, _, _| {})
+        self.report_with_progress(&mut |_, _, _, _, _, _| {})
     }
-    pub fn report_with_progress(&mut self, progress: &mut dyn FnMut(&str, i64, usize, usize, &str)) -> Arc<Report> {
-        if let Some((generation, skipped, report)) = &self.memo {
-            if *generation == self.generation && *skipped == self.skipped.len() {
+    pub fn report_with_progress(&mut self, progress: &mut dyn FnMut(&str, i64, usize, usize, &str, &[&str])) -> Arc<Report> {
+        self.report_with_batches(progress, None, None)
+    }
+    pub(crate) fn report_with_batches(&mut self, progress: &mut dyn FnMut(&str, i64, usize, usize, &str, &[&str]), checkpoint: Option<&mut dyn FnMut(&DocumentReport, &str)>, budget: Option<std::time::Duration>) -> Arc<Report> {
+        if let Some((generation, skipped, cached_budget, report)) = &self.memo {
+            if *generation == self.generation && *skipped == self.skipped.len() && *cached_budget == budget {
                 return report.clone();
             }
         }
-        let report = Arc::new(self.compute(progress));
-        self.memo = Some((self.generation, self.skipped.len(), report.clone()));
+        let report = Arc::new(self.compute(progress, checkpoint, budget));
+        self.memo = Some((self.generation, self.skipped.len(), budget, report.clone()));
         report
     }
-    fn compute(&mut self, progress: &mut dyn FnMut(&str, i64, usize, usize, &str)) -> Report {
+    fn compute(&mut self, progress: &mut dyn FnMut(&str, i64, usize, usize, &str, &[&str]), mut checkpoint: Option<&mut dyn FnMut(&DocumentReport, &str)>, budget: Option<std::time::Duration>) -> Report {
+        let enabled_finding = |finding: &Finding| !self.disabled_checks.contains(&finding.defect) && finding.compound.as_ref().is_none_or(|c| c.ingredients.iter().all(|e| !self.disabled_checks.contains(e.rule_id.rsplit('.').next().unwrap_or_default())));
         let mut totals = BTreeMap::new();
-        for (uri, p) in &self.parsed {
+        let mut inputs: Vec<_> = self.parsed.iter().collect();
+        if checkpoint.is_some() { inputs.sort_by_key(|(_, parsed)| parsed.version.is_none()); }
+        for (uri, p) in inputs {
             let queries = &self.queries[&p.language];
             let fresh = !self.cache.contains_key(uri);
             let enabled = |name: &str| !self.disabled_checks.contains(name);
-            let query_count = queries.iter().filter_map(|(path, _)| query_rule(path)).filter(|name| enabled(name)).count();
-            let total = if fresh { query_count + 2 } else { 1 };
+            let steps: Vec<&str> = if fresh {
+                queries.iter().filter_map(|(path, _)| query_rule(path)).filter(|name| enabled(name)).chain([LOCAL_SEMANTIC_STEP, CROSS_FILE_STEP]).collect()
+            } else {
+                vec![CROSS_FILE_STEP]
+            };
+            let total = steps.len();
             let mut completed = 0;
             if fresh {
                 let facts = extract(uri, p, queries, &mut |rule| {
                     if enabled(rule) {
                         if let Some(version) = p.version {
-                            progress(uri, version, completed, total, rule);
+                            progress(uri, version, completed, total, rule, if completed == 0 { &steps } else { &[] });
                         }
                         completed += 1;
                     }
@@ -412,17 +422,25 @@ impl Engine {
                 self.cache.insert(uri.clone(), facts);
             }
             if let Some(version) = p.version {
-                progress(uri, version, completed, total, "Cross-file and compound checks");
+                if let Some(emit) = checkpoint.as_mut() {
+                    let mut local = self.cache[uri].report.clone();
+                    local.findings.retain(enabled_finding);
+                    crate::annotations::build_annotations(&crate::annotations::nodes(p.tree.root_node()), &p.source, &mut local);
+                    emit(&local, &p.source);
+                }
+                progress(uri, version, completed, total, CROSS_FILE_STEP, if completed == 0 { &steps } else { &[] });
                 totals.insert(uri.clone(), (version, total));
             }
         }
         let mut facts: Vec<_> = self.cache.values().cloned().collect();
         for f in &mut facts {
-            f.report
-                .findings
-                .retain(|finding| !self.disabled_checks.contains(&finding.defect) && finding.compound.as_ref().is_none_or(|c| c.ingredients.iter().all(|e| !self.disabled_checks.contains(e.rule_id.rsplit('.').next().unwrap_or_default()))));
+            f.report.findings.retain(enabled_finding);
         }
-        propagate(&mut facts);
+        let mut skipped_batches = Vec::new();
+        let deadline = || budget.map(|duration| std::time::Instant::now() + duration);
+        if !propagate(&mut facts, deadline()) {
+            skipped_batches.push("Cross-file call propagation");
+        }
         let project_checks: [(&str, ProjectCheck); 2] = [
             (crate::hermetic::DEFECT, crate::hermetic::analyze),
             (crate::volatile::DEFECT, crate::volatile::analyze),
@@ -431,6 +449,7 @@ impl Engine {
             if self.disabled_checks.contains(defect) {
                 continue;
             }
+            let check_deadline = deadline();
             let found = {
                 let sources: Vec<_> = facts
                     .iter()
@@ -443,8 +462,12 @@ impl Engine {
                         functions: f.report.functions.iter().map(|x| x.range).collect(),
                     })
                     .collect();
-                check(&sources)
+                check(&sources, check_deadline)
             };
+            if check_deadline.is_some_and(|end| std::time::Instant::now() >= end) {
+                skipped_batches.push(defect);
+                continue;
+            }
             for (document, finding) in found {
                 facts[document].report.findings.push(finding);
             }
@@ -475,7 +498,8 @@ impl Engine {
             crate::unstructured::returned_bindings(parsed.tree.root_node(), &f.source, &mut f.report, |name, at| binding(&f.bindings, name, at).map(|b| b.range));
             let imports: Vec<_> = f.imports.iter().map(|i| (i.local.clone(), i.module.clone(), i.symbol.clone())).collect();
             crate::annotations::analyze(parsed.tree.root_node(), &f.source, &mut f.report, &imports, |name, at| binding(&f.bindings, name, at).is_some());
-            f.report.findings.retain(|finding| !self.disabled_checks.contains(&finding.defect) && finding.compound.as_ref().is_none_or(|c| c.ingredients.iter().all(|e| !self.disabled_checks.contains(e.rule_id.rsplit('.').next().unwrap_or_default()))));
+            crate::replay::detect(parsed.tree.root_node(), &f.source, &mut f.report);
+            f.report.findings.retain(enabled_finding);
             crate::annotations::resolve_regions(parsed.tree.root_node(), &mut f.report);
             let mut graph = crate::state::extract_for(&f.report.language, parsed.tree.root_node(), &f.report.uri, &f.source, |name, at| binding(&f.bindings, name, at).map(|b| b.range));
             graph.qualify_snapshot(self.generation, documents.clone(), snapshot_id.clone());
@@ -486,12 +510,15 @@ impl Engine {
                 f.report.findings.sort_by_key(|x| (x.trigger.start, x.rule_id.clone(), x.origin.clone()));
             }
             f.report.state_graph = Some(graph);
-            crate::compounds::analyze(&mut f.report);
+            let compound_complete = crate::compounds::analyze(&mut f.report, deadline());
+            for batch in skipped_batches.iter().copied().chain((!compound_complete).then_some("Compound overlap checks")) {
+                f.report.unresolved.push(Unresolved { range: Span { start: 0, end: 0 }, reason: format!("{batch} timed out; completed findings are available.") });
+            }
             crate::annotations::build_annotations(&crate::annotations::nodes(parsed.tree.root_node()), &f.source, &mut f.report);
             f.report
         }).collect(), limitations: std::iter::once("Susceptibility is not a bug diagnosis. Dynamic dispatch, general alias escape, macro expansion, type inference and domain invariants are not resolved.".into()).chain(self.skipped.clone()).collect() };
         for (uri, (version, total)) in totals {
-            progress(&uri, version, total, total, "Finalizing");
+            progress(&uri, version, total, total, FINALIZING_STEP, &[]);
         }
         report
     }
@@ -643,6 +670,10 @@ fn add(
     });
 }
 
+const LOCAL_SEMANTIC_STEP: &str = "Local semantic checks";
+const CROSS_FILE_STEP: &str = "Cross-file and compound checks";
+const FINALIZING_STEP: &str = "Finalizing";
+
 fn query_rule(path: &str) -> Option<&str> {
     path.split('/').nth(2)
 }
@@ -666,7 +697,7 @@ fn extract(uri: &str, parsed: &Parsed, queries: &[(String, Query)], on_check: &m
             }
         }
     }
-    on_check("Local semantic checks");
+    on_check(LOCAL_SEMANTIC_STEP);
     let mut functions = vec![];
     for (_, capture, node) in &captures {
         if *capture != "scope" {
@@ -1037,6 +1068,27 @@ fn extract(uri: &str, parsed: &Parsed, queries: &[(String, Query)], on_check: &m
     crate::shared::analyze(&captures, root, source, &mut facts.report, &imports, |name, at| binding(&facts.bindings, name, at).map(|b| b.range));
     crate::contention::analyze(&captures, root, source, &mut facts.report, |name, at| binding(&facts.bindings, name, at).map(|b| b.range));
     crate::cache::analyze(&captures, root, source, &mut facts.report, |name, at| binding(&facts.bindings, name, at).map(|b| b.range));
+    if let Some(lang) = crate::project::Lang::of(&parsed.language) {
+        for function in all.iter().filter(|n| lang.functions().contains(&n.kind())) {
+            let Some(body) = function.child_by_field_name("body") else { continue };
+            let Some((write, parameter)) = crate::replay::parameter_write(body, source, lang) else { continue };
+            let Some(collection) = binding(&facts.bindings, &parameter, Span::of(write)) else { continue };
+            let Some(index) = collection.parameter else { continue };
+            let ty: String = collection.type_name.split_whitespace().collect();
+            let modeled = match lang {
+                crate::project::Lang::Rust => ty.starts_with("&mutHashMap<"),
+                crate::project::Lang::TypeScript => ty.trim_start_matches(':').starts_with("Map<"),
+                crate::project::Lang::JavaScript => crate::replay::javascript_map_argument(
+                    *function, index, &all, source,
+                    |name, at| binding(&facts.bindings, name, at).map(|b| b.range)),
+                _ => false,
+            };
+            if modeled {
+                add(&mut facts, write, "impure-functions", Effect::ArgumentMutation(index),
+                    "A keyed counter helper writes through its collection parameter.", "binding-analysis");
+            }
+        }
+    }
     crate::division::analyze(&divisions, source, &mut facts.report);
     crate::unstructured::analyze(&captures, root, source, &mut facts.report, &imports, |name, at| binding(&facts.bindings, name, at).map(|b| b.range));
     if root.has_error() {
@@ -1427,11 +1479,13 @@ fn package(source: &str) -> Option<&str> {
         .map(str::trim)
 }
 
-fn propagate(facts: &mut [Facts]) {
+fn propagate(facts: &mut [Facts], deadline: Option<std::time::Instant>) -> bool {
+    let expired = || deadline.is_some_and(|end| std::time::Instant::now() >= end);
     let paths: Vec<_> = facts.iter().map(|f| uri_path(&f.report.uri)).collect();
     let mut edges = vec![];
     for (d, document) in facts.iter().enumerate() {
         for call in &document.calls {
+            if expired() { return false; }
             if let Some(target) = resolve(facts, &paths, d, call) {
                 edges.push((d, call.clone(), target));
             }
@@ -1440,6 +1494,7 @@ fn propagate(facts: &mut [Facts]) {
     let resolved: BTreeSet<_> = edges.iter().map(|(d, c, _)| (*d, c.range)).collect();
     for (d, document) in facts.iter_mut().enumerate() {
         for call in &document.calls {
+            if expired() { return false; }
             if !resolved.contains(&(d, call.range))
                 && !document.report.findings.iter().any(|f| {
                     f.trigger == call.range
@@ -1456,6 +1511,7 @@ fn propagate(facts: &mut [Facts]) {
     loop {
         let mut unknown = Vec::new();
         for (d, call, (target_doc, target_func)) in &edges {
+            if expired() { return false; }
             let target = &facts[*target_doc].report.functions[*target_func];
             if facts[*target_doc]
                 .report
@@ -1493,8 +1549,10 @@ fn propagate(facts: &mut [Facts]) {
     loop {
         let mut pending = vec![];
         for (d, call, (target_doc, target_func)) in &edges {
+            if expired() { return false; }
             let target = &facts[*target_doc].report.functions[*target_func];
             for finding in &facts[*target_doc].report.findings {
+                if expired() { return false; }
                 if finding.function != Some(target.range) || (!finding.effect.observable() && !crate::unstructured::propagates(finding)) {
                     continue;
                 }
@@ -1573,7 +1631,9 @@ fn propagate(facts: &mut [Facts]) {
             facts[d].report.findings.push(finding);
         }
     }
+    true
 }
+
 fn same_effect(a: &Finding, b: &Finding) -> bool {
     a.trigger == b.trigger
         && a.function == b.function
@@ -1594,3 +1654,24 @@ pub const SUPPORTED_LANGUAGES: &[&str] = &[
     #[cfg(feature = "python")]
     "python",
 ];
+
+#[cfg(all(test, feature = "rust"))]
+mod batch_tests {
+    use super::*;
+
+    #[test]
+    fn expired_batch_keeps_local_results_and_runs_later_analysis() {
+        let mut engine = Engine::new().unwrap();
+        let uri = "file:///demo.rs";
+        engine.set(uri.into(), "rust", "fn answer(n: i32) -> i32 { let mut v = n; v += 1; v / 0 }".into(), Some(1)).unwrap();
+        let mut local = Vec::new();
+        let report = engine.report_with_batches(&mut |_, _, _, _, _, _| {},
+            Some(&mut |doc, _| local = doc.findings.clone()), Some(std::time::Duration::ZERO));
+        assert!(local.iter().any(|f| f.defect == "divide-by-zero"));
+        let doc = &report.documents[0];
+        assert!(doc.findings.iter().any(|f| f.defect == "divide-by-zero"));
+        assert!(doc.unresolved.iter().any(|u| u.reason.contains("timed out")));
+        assert!(!doc.annotations.is_empty());
+        assert!(engine.report().documents[0].unresolved.iter().all(|u| !u.reason.contains("timed out")));
+    }
+}

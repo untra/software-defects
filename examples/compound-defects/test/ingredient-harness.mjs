@@ -15,7 +15,7 @@ const REQUIRED_SUCCESSES = 9;
 const SIGNAL_EXIT_BASE = 128;
 const LANGUAGES = ['python', 'typescript', 'go', 'rust'];
 const EXTENSIONS = { python: 'py', typescript: 'ts', go: 'go', rust: 'rs' };
-const TOTALS = { python: 43, typescript: 37, go: 44, rust: 44 };
+const TOTALS = { python: 44, typescript: 38, go: 45, rust: 45 };
 const MEMORY_COMPOUNDS = new Set([
   'use-after-free', 'buffer-overflow', 'type-confusion-corruption',
   'torn-write', 'unchecked-sentinel-corruption',
@@ -36,7 +36,7 @@ function assessmentRows() {
       cwes: cwes.split(',').map(cwe => `CWE-${cwe.trim()}`),
     });
   }
-  assert.equal(rows.size, 45, 'Assessment must contain all 45 compounds');
+  assert.equal(rows.size, 46, 'Assessment must contain all 46 compounds');
   return rows;
 }
 
@@ -112,9 +112,9 @@ function transcript(language, result) {
   return [result.stdout.trimEnd(), error].filter(Boolean).join('\n');
 }
 
-function runner(language, file, temporary) {
+export function runner(language, file, temporary) {
   if (language === 'python') return ['python3', [file]];
-  if (language === 'typescript') return [process.execPath, [file]];
+  if (language === 'typescript' || language === 'javascript') return [process.execPath, [file]];
   const binary = join(temporary, 'example');
   const command = language === 'go' ? 'go' : 'rustc';
   const args = language === 'go'

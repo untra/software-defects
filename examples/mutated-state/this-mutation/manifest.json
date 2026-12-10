@@ -4,7 +4,6 @@
   "name": "this Mutation",
   "essence": "When a method mutates this, every caller is coupled to call order.",
   "cwes": [
-    "CWE-374",
     "CWE-375",
     "CWE-471"
   ],

@@ -60,14 +60,29 @@ pub fn read_message(reader: &mut impl BufRead) -> Result<Option<Value>> {
     reader.read_exact(&mut bytes)?;
     Ok(Some(serde_json::from_slice(&bytes)?))
 }
-fn report_for_client(engine: &mut Engine, enabled: bool, incoming: &AtomicU64, processed: u64) -> std::sync::Arc<crate::model::Report> {
+const INTERACTIVE_BATCH_BUDGET: Duration = Duration::from_secs(1);
+
+fn ranges(document: &crate::model::DocumentReport, source: &str, generation: u64) -> Value {
+    let findings:Vec<_>=document.findings.iter().map(|f|json!({"finding":f,"triggerRange":lsp_range(source,f.trigger),"blastRadius":f.blast_radius.iter().map(|s|lsp_range(source,*s)).collect::<Vec<_>>(),"functionRange":f.function.map(|s|lsp_range(source,s))})).collect();
+    let annotations:Vec<_> = document.annotations.iter().map(|a| json!({"depth":a.depth,"category":a.category,"target":a.target,"range":lsp_range(source,a.range),"position":position(source,a.position),"label":a.label,"functionRange":a.function.map(|f|lsp_range(source,f)),"findings":a.findings})).collect();
+    let functions:Vec<_>=document.functions.iter().map(|f|json!({"name":f.name,"range":lsp_range(source,f.range),"body":lsp_range(source,f.body)})).collect();
+    json!({"schemaVersion":crate::model::SCHEMA_VERSION,"generation":generation,"uri":document.uri,"version":document.version,"sourceHash":document.source_hash,"findings":findings,"annotations":annotations,"functions":functions,"unresolved":document.unresolved,"parseErrors":document.parse_errors})
+}
+
+fn report_for_client(engine: &mut Engine, enabled: bool, partial: bool, incoming: &AtomicU64, processed: u64) -> std::sync::Arc<crate::model::Report> {
     if !enabled { return engine.report(); }
     let run = engine.generation;
-    engine.report_with_progress(&mut |uri, version, completed, total, rule| {
+    let mut checkpoint = |document: &crate::model::DocumentReport, source: &str| {
+        if incoming.load(Ordering::SeqCst) == processed {
+            let _ = send(json!({"jsonrpc":"2.0","method":"stateLens/localBatch","params":ranges(document, source, run)}));
+        }
+    };
+    engine.report_with_batches(&mut |uri, version, completed, total, rule, steps| {
         if incoming.load(Ordering::SeqCst) != processed { return; }
-        let _ = send(json!({"jsonrpc":"2.0","method":"stateLens/analysisProgress",
-            "params":{"uri":uri,"version":version,"run":run,"completed":completed,"total":total,"rule":rule}}));
-    })
+        let mut params = json!({"uri":uri,"version":version,"run":run,"completed":completed,"total":total,"rule":rule});
+        if !steps.is_empty() { params["steps"] = json!(steps); }
+        let _ = send(json!({"jsonrpc":"2.0","method":"stateLens/analysisProgress","params":params}));
+    }, if partial { Some(&mut checkpoint) } else { None }, partial.then_some(INTERACTIVE_BATCH_BUDGET))
 }
 
 fn send(value: Value) -> Result<()> {
@@ -337,6 +352,7 @@ pub fn serve() -> Result<()> {
     let mut publish_diagnostics = true;
     let mut markdown_hover = false;
     let mut progress_enabled = false;
+    let mut partial_results = false;
     let mut dirty = false;
     let mut published: BTreeMap<String, Value> = BTreeMap::new();
     loop {
@@ -346,7 +362,7 @@ pub fn serve() -> Result<()> {
             Err(mpsc::RecvTimeoutError::Timeout) => {
                 if dirty && publish_diagnostics {
                     let before = incoming.load(Ordering::SeqCst);
-                    let report = report_for_client(&mut engine, progress_enabled, &incoming, processed);
+                    let report = report_for_client(&mut engine, progress_enabled, partial_results, &incoming, processed);
                     if before == processed && incoming.load(Ordering::SeqCst) == before {
                         dirty = false;
                         for uri in open.keys() {
@@ -389,6 +405,7 @@ pub fn serve() -> Result<()> {
         }
         let result: Result<Value> = (|| match method {
             "initialize" => {
+                partial_results = p["initializationOptions"]["partialResults"].as_bool().unwrap_or(false);
                 progress_enabled = p["initializationOptions"]["analysisProgress"].as_bool().unwrap_or(false);
                 markdown_hover = p["capabilities"]["textDocument"]["hover"]["contentFormat"]
                     .as_array()
@@ -409,7 +426,7 @@ pub fn serve() -> Result<()> {
                 publish_diagnostics =
                     diagnostics_setting(&p["initializationOptions"]).unwrap_or(true);
                 Ok(
-                    json!({"capabilities":{"experimental":{"stateLens":{"analysisProgress":1,"sharedState":1,"divisionAnalysis":1,"stateTraces":2,"conditionContract":1,"stateAnnotations":2,"aliasAnalysis":1,"ruleCatalog":1,"languages":crate::analysis::SUPPORTED_LANGUAGES}},"positionEncoding":"utf-16","textDocumentSync":{"openClose":true,"change":2,"save":{"includeText":false}},"hoverProvider":true,"inlayHintProvider":true},"serverInfo":{"name":SOURCE,"version":env!("CARGO_PKG_VERSION")}}),
+                    json!({"capabilities":{"experimental":{"stateLens":{"analysisProgress":2,"sharedState":1,"divisionAnalysis":1,"stateTraces":2,"conditionContract":1,"stateAnnotations":2,"aliasAnalysis":1,"ruleCatalog":1,"languages":crate::analysis::SUPPORTED_LANGUAGES}},"positionEncoding":"utf-16","textDocumentSync":{"openClose":true,"change":2,"save":{"includeText":false}},"hoverProvider":true,"inlayHintProvider":true},"serverInfo":{"name":SOURCE,"version":env!("CARGO_PKG_VERSION")}}),
                 )
             }
             "initialized" => {
@@ -524,7 +541,7 @@ pub fn serve() -> Result<()> {
             "stateLens/rules" => Ok(crate::catalog::cells(crate::analysis::SUPPORTED_LANGUAGES)),
             "stateLens/ranges" | "textDocument/hover" | "textDocument/inlayHint" => {
                 let before = incoming.load(Ordering::SeqCst);
-                let report = report_for_client(&mut engine, progress_enabled, &incoming, processed);
+                let report = report_for_client(&mut engine, progress_enabled, partial_results, &incoming, processed);
                 if incoming.load(Ordering::SeqCst) != before || before != processed {
                     bail!(SUPERSEDED);
                 }
@@ -559,12 +576,10 @@ pub fn serve() -> Result<()> {
                         )
                     }
                 } else {
-                    let findings:Vec<_>=document.findings.iter().map(|f|json!({"finding":f,"triggerRange":lsp_range(source,f.trigger),"blastRadius":f.blast_radius.iter().map(|s|lsp_range(source,*s)).collect::<Vec<_>>(),"functionRange":f.function.map(|s|lsp_range(source,s))})).collect();
-                    let annotations:Vec<_> = document.annotations.iter().map(|a| json!({"depth":a.depth,"category":a.category,"target":a.target,"range":lsp_range(source,a.range),"position":position(source,a.position),"label":a.label,"functionRange":a.function.map(|f|lsp_range(source,f)),"findings":a.findings})).collect();
-                    let functions:Vec<_>=document.functions.iter().map(|f|json!({"name":f.name,"range":lsp_range(source,f.range),"body":lsp_range(source,f.body)})).collect();
-                    Ok(
-                        json!({"schemaVersion":report.schema_version,"generation":report.generation,"uri":uri,"version":document.version,"sourceHash":document.source_hash,"findings":findings,"annotations":annotations,"functions":functions,"unresolved":document.unresolved,"parseErrors":document.parse_errors,"indexing":indexing,"limitations":report.limitations}),
-                    )
+                    let mut snapshot = ranges(document, source, report.generation);
+                    snapshot["indexing"] = json!(indexing);
+                    snapshot["limitations"] = json!(report.limitations);
+                    Ok(snapshot)
                 }
             }
             "workspace/didChangeConfiguration" => {

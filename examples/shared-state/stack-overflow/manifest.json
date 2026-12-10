@@ -5,8 +5,7 @@
   "essence": "Unbounded recursion or excessively deep call chains can exhaust the call stack.",
   "cwes": [
     "CWE-674",
-    "CWE-121",
-    "CWE-787"
+    "CWE-121"
   ],
   "examples": [
     {

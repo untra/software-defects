@@ -125,10 +125,10 @@
       ],
       "summary": "Memoized formatter keys only on amount, ignoring the global locale it reads.",
       "mechanism": "Cache key omits a hidden dependency, returning stale results after state changes.",
-      "observed_output": "\u20ac1,234.50\n\u20ac1,234.50",
+      "observed_output": "€1,234.50\n€1,234.50",
       "exit_code": 0,
       "deterministic": true,
-      "expected_behavior": "\u20ac1,234.50 / 1.234,50 \u20ac"
+      "expected_behavior": "€1,234.50 / 1.234,50 €"
     },
     {
       "file": "typescript/04_random_in_cache_key.ts",
@@ -257,10 +257,10 @@
       ],
       "summary": "Memoized formatter keys only on amount, ignoring the global locale it reads.",
       "mechanism": "Cache key omits a hidden dependency, returning stale results after state changes.",
-      "observed_output": "\u20ac1,234.50\n\u20ac1,234.50",
+      "observed_output": "€1,234.50\n€1,234.50",
       "exit_code": 0,
       "deterministic": true,
-      "expected_behavior": "\u20ac1,234.50 / 1.234,50 \u20ac"
+      "expected_behavior": "€1,234.50 / 1.234,50 €"
     },
     {
       "file": "javascript/04_random_in_cache_key.js",
@@ -288,6 +288,71 @@
       "exit_code": 0,
       "deterministic": true,
       "expected_behavior": "audit snapshot: Ana@Example.com [ 'admin' ]"
+    },
+    {
+      "file": "go/06_preview_position.go",
+      "language": "go",
+      "bug_lines": [
+        6
+      ],
+      "summary": "Previewing twice consumes two occurrences.",
+      "mechanism": "The helper increments the caller-owned position.",
+      "observed_output": "1 2 2",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "1 1 0\nconsumed 1"
+    },
+    {
+      "file": "rust/06_preview_position.rs",
+      "language": "rust",
+      "bug_lines": [
+        4
+      ],
+      "summary": "Previewing twice consumes two occurrences.",
+      "mechanism": "The helper increments the caller-owned position.",
+      "observed_output": "1 2 2",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "1 1 0\nconsumed 1"
+    },
+    {
+      "file": "python/06_preview_position.py",
+      "language": "python",
+      "bug_lines": [
+        2
+      ],
+      "summary": "Previewing twice consumes two occurrences.",
+      "mechanism": "The helper increments the caller-owned position.",
+      "observed_output": "1 2 2",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "1 1 0\nconsumed 1"
+    },
+    {
+      "file": "javascript/06_preview_position.js",
+      "language": "javascript",
+      "bug_lines": [
+        3
+      ],
+      "summary": "Previewing twice consumes two occurrences.",
+      "mechanism": "The helper increments the caller-owned position.",
+      "observed_output": "1 2 2",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "1 1 0\nconsumed 1"
+    },
+    {
+      "file": "typescript/06_preview_position.ts",
+      "language": "typescript",
+      "bug_lines": [
+        3
+      ],
+      "summary": "Previewing twice consumes two occurrences.",
+      "mechanism": "The helper increments the caller-owned position.",
+      "observed_output": "1 2 2",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "1 1 0\nconsumed 1"
     }
   ]
 }
