@@ -25,7 +25,13 @@ fn add(
     explanation: &str,
     related: &[Span],
 ) {
-    if report.findings.iter().any(|f| f.shared_state.is_some() && f.trigger == range && f.resolution == defect) { return; }
+    if report
+        .findings
+        .iter()
+        .any(|f| f.shared_state.is_some() && f.trigger == range && f.resolution == defect)
+    {
+        return;
+    }
     let mechanism = defect;
     let defect = match mechanism {
         "async-function" | "async-execution" => "async-io-misuse",
@@ -37,7 +43,11 @@ fn add(
     };
     let rule_id = format!("{}.{family}.{defect}", report.language);
     report.findings.push(Finding {
-        assessment: if mechanism == "unsafe-input-execution" { FindingAssessment::Candidate } else { FindingAssessment::Usage },
+        assessment: if mechanism == "unsafe-input-execution" {
+            FindingAssessment::Candidate
+        } else {
+            FindingAssessment::Usage
+        },
         shared_state: None,
         state_trace: None,
         division_risk: None,
@@ -561,7 +571,21 @@ pub(crate) fn build_annotations(all: &[Node<'_>], source: &str, report: &mut Doc
             C::CompoundDefects => unreachable!(),
             C::MutatedState => L::Mutacious,
             C::UnstructuredState => L::Unstructured,
-            C::SharedState => if matches!(finding.resolution.as_str(), "resource-lifecycle" | "task-lifecycle") { L::Lifecycle } else if matches!(finding.resolution.as_str(), "async-function" | "async-execution" | "suspension") { L::Async } else { L::Shared },
+            C::SharedState => {
+                if matches!(
+                    finding.resolution.as_str(),
+                    "resource-lifecycle" | "task-lifecycle"
+                ) {
+                    L::Lifecycle
+                } else if matches!(
+                    finding.resolution.as_str(),
+                    "async-function" | "async-execution" | "suspension"
+                ) {
+                    L::Async
+                } else {
+                    L::Shared
+                }
+            }
         };
         let mut targets = vec![(
             T::Segment,
@@ -579,17 +603,28 @@ pub(crate) fn build_annotations(all: &[Node<'_>], source: &str, report: &mut Doc
                 C::MutatedState if finding.effect != Effect::StructuralSignal => Some(L::Impure),
                 C::MutatedState => None,
                 C::UnstructuredState => {
-                    if finding.resolution == "runtime-type-dispatch" { Some(L::Polymorphic) }
-                    else if finding.resolution == crate::unstructured::RESOLUTION || crate::unstructured::propagates(finding) { Some(L::Unstructured) }
-                    else { None }
+                    if finding.resolution == "runtime-type-dispatch" {
+                        Some(L::Polymorphic)
+                    } else if finding.resolution == crate::unstructured::RESOLUTION
+                        || crate::unstructured::propagates(finding)
+                    {
+                        Some(L::Unstructured)
+                    } else {
+                        None
+                    }
                 }
-                C::SharedState => Some(if matches!(finding.resolution.as_str(), "resource-lifecycle" | "task-lifecycle") {
-                    L::Lifecycle
-                } else if finding.resolution == "async-function" {
-                    L::Async
-                } else {
-                    L::Shared
-                }),
+                C::SharedState => Some(
+                    if matches!(
+                        finding.resolution.as_str(),
+                        "resource-lifecycle" | "task-lifecycle"
+                    ) {
+                        L::Lifecycle
+                    } else if finding.resolution == "async-function" {
+                        L::Async
+                    } else {
+                        L::Shared
+                    },
+                ),
             };
             if let Some(label) = label {
                 targets.push((
@@ -605,8 +640,16 @@ pub(crate) fn build_annotations(all: &[Node<'_>], source: &str, report: &mut Doc
         }
         if let Some(node) = all.iter().rev().find(|n| Span::of(**n) == finding.trigger) {
             let target = match node.kind() {
-                "required_parameter" | "optional_parameter" | "parameter" | "parameter_declaration" | "variadic_parameter_declaration" => node.child_by_field_name("name").or_else(|| node.child_by_field_name("pattern")),
-                "typed_parameter" | "default_parameter" | "typed_default_parameter" => node.named_child(0).filter(|n| n.kind() == "identifier"),
+                "required_parameter"
+                | "optional_parameter"
+                | "parameter"
+                | "parameter_declaration"
+                | "variadic_parameter_declaration" => node
+                    .child_by_field_name("name")
+                    .or_else(|| node.child_by_field_name("pattern")),
+                "typed_parameter" | "default_parameter" | "typed_default_parameter" => {
+                    node.named_child(0).filter(|n| n.kind() == "identifier")
+                }
                 "let_declaration" => node.child_by_field_name("pattern"),
                 "variable_declarator" => node.child_by_field_name("name"),
                 "lexical_declaration" | "variable_declaration" => nodes(*node)
@@ -648,10 +691,25 @@ pub(crate) fn build_annotations(all: &[Node<'_>], source: &str, report: &mut Doc
                 let label = match category {
                     C::CompoundDefects => unreachable!(),
                     C::MutatedState => L::Volatile,
-                    C::UnstructuredState if matches!(finding.resolution.as_str(), "external-input" | "external-input-binding") || finding.mechanism.as_deref() == Some("boundary-input") && (
-                        matches!(report.language.as_str(), "javascript" | "python") && node.kind() == "identifier"
-                        || node.child_by_field_name("type").is_some_and(|t| matches!(source[t.byte_range()].trim().trim_start_matches(':').trim(), "any" | "unknown" | "Any"))
-                    ) => L::Untyped,
+                    C::UnstructuredState
+                        if matches!(
+                            finding.resolution.as_str(),
+                            "external-input" | "external-input-binding"
+                        ) || finding.mechanism.as_deref() == Some("boundary-input")
+                            && (matches!(report.language.as_str(), "javascript" | "python")
+                                && node.kind() == "identifier"
+                                || node.child_by_field_name("type").is_some_and(|t| {
+                                    matches!(
+                                        source[t.byte_range()]
+                                            .trim()
+                                            .trim_start_matches(':')
+                                            .trim(),
+                                        "any" | "unknown" | "Any"
+                                    )
+                                })) =>
+                    {
+                        L::Untyped
+                    }
                     C::UnstructuredState => L::Unstructured,
                     C::SharedState => L::Shared,
                 };
@@ -723,8 +781,12 @@ pub(crate) fn coalesce(report: &DocumentReport, source: &str) -> Vec<StateAnnota
             .entry((
                 annotation.category,
                 line,
-                (annotation.category == StateCategory::UnstructuredState).then_some(annotation.target),
-                if matches!(annotation.category, StateCategory::CompoundDefects | StateCategory::SharedState) {
+                (annotation.category == StateCategory::UnstructuredState)
+                    .then_some(annotation.target),
+                if matches!(
+                    annotation.category,
+                    StateCategory::CompoundDefects | StateCategory::SharedState
+                ) {
                     Some(annotation.label)
                 } else {
                     None

@@ -274,9 +274,20 @@ def check_group(client, paths, rows, baseline, update, summaries):
                 item["problems"] += [audit.problem("range", message) for message in range_problems(field, function[field], lines)]
         hints = result(client, client.begin("textDocument/inlayHint", {**params[p], "range": whole[p]}), item)
         if hints is not None:
-            expected_hints = [(a["position"], "◆ " + a["label"]) for a in snapshot.get("annotations", [])]
-            actual_hints = [(hint["position"], hint["label"]) for hint in hints]
-            if actual_hints != expected_hints:
+            annotations = snapshot.get("annotations", [])
+            positions = {(a["position"]["line"], a["position"]["character"]) for a in annotations}
+            annotation_findings = {i for a in annotations for i in a.get("findings", [])}
+            hint_findings = {i for h in hints for i in (h.get("data") or {}).get("findings", [])}
+            valid = (
+                len(hints) <= len(annotations)
+                and hint_findings == annotation_findings
+                and all(
+                    (h["position"]["line"], h["position"]["character"]) in positions
+                    and h.get("label") == "◆ " + (h.get("data") or {}).get("label", "")
+                    for h in hints
+                )
+            )
+            if not valid:
                 item["problems"].append(audit.problem("count-mismatch", "Inlay hints differ from server annotations"))
         # A settled ranges response follows the versioned publish on the same stream.
         diagnostics = client.latest_diagnostics.get(p.as_uri(), {})

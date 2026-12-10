@@ -829,15 +829,21 @@ pub(crate) struct Project<'a> {
 
 impl<'a> Project<'a> {
     pub(crate) fn new(sources: &'a [Source<'a>], deadline: Option<std::time::Instant>) -> Self {
-        let mut project = Self { modules: Vec::new(), deadline };
+        let mut project = Self {
+            modules: Vec::new(),
+            deadline,
+        };
         for source in sources {
-            if project.expired() { break; }
+            if project.expired() {
+                break;
+            }
             project.modules.push(Module::new(source));
         }
         project
     }
     pub(crate) fn expired(&self) -> bool {
-        self.deadline.is_some_and(|end| std::time::Instant::now() >= end)
+        self.deadline
+            .is_some_and(|end| std::time::Instant::now() >= end)
     }
 
     pub(crate) fn module(&self, index: usize) -> Option<&Module<'a>> {

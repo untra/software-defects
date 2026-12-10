@@ -58,12 +58,13 @@ jobs:
       - name: Build release server
         run: cargo +1.95.0 build --release --locked --manifest-path tooling/state-lens/Cargo.toml
       - name: Protocol smoke
+        id: protocol-smoke
         run: python3 tooling/state-lens/scripts/smoke.py --report build/smoke/protocol
       - name: Protocol summary
-        if: always()
+        if: always() && steps.protocol-smoke.outcome != 'skipped'
         run: cat build/smoke/protocol/smoke-report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
+        if: always() && steps.protocol-smoke.outcome != 'skipped'
         with:
           name: smoke-protocol
           path: build/smoke/protocol/smoke-report.*
@@ -94,13 +95,14 @@ jobs:
           path: extensions/vscode/.vscode-test
           key: vscode-${{ runner.os }}-${{ runner.arch }}-1.142.0
       - name: Editor smoke
+        id: editor-smoke
         working-directory: extensions/vscode
         run: xvfb-run -a npm run test:e2e -- --language '${{ matrix.language }}' --shard '${{ matrix.shard }}' --report ../../build/smoke/editor
       - name: Editor summary
-        if: always()
+        if: always() && steps.editor-smoke.outcome != 'skipped'
         run: cat build/smoke/editor/smoke-report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
+        if: always() && steps.editor-smoke.outcome != 'skipped'
         with:
           name: smoke-editor-${{ strategy.job-index }}
           path: build/smoke/editor/smoke-report.*

@@ -24,14 +24,14 @@ mod unstructured;
 
 pub mod mutex;
 
+mod cache;
+mod compounds;
+mod contention;
 mod defect_support;
 mod deserialization;
-mod contention;
-mod cache;
-mod indexing;
-mod type_errors;
-mod compounds;
 mod hermetic;
+mod indexing;
 mod project;
-mod volatile;
 mod replay;
+mod type_errors;
+mod volatile;

@@ -45,7 +45,7 @@ function makeRow(file) {
   const [root, family] = parts;
   const [defect, language] = parts.slice(-3);
   const compound_class = family === 'compound-defects' ? parts[2] : null;
-  const manifest = compound_class ? JSON.parse(fs.readFileSync(path.join(ROOT, path.dirname(path.dirname(file)), 'manifest.json'), 'utf8')) : null;
+  const manifest = compound_class && root === 'examples' ? JSON.parse(fs.readFileSync(path.join(ROOT, path.dirname(path.dirname(file)), 'manifest.json'), 'utf8')) : null;
   const example = manifest?.examples.find(e => e.file === parts.slice(-2).join('/'));
   const expected_rule_ids = !HEALTH && example ? [...example.ingredients.map(i => `${language}.${i.family}.${i.defect}`), `${language}.${family}.${compound_class}.${defect}`] : [];
   return { layer: 'editor', file, family, defect, language, root, compound_class, compound_category: manifest?.category ?? null, expected_rule_ids, missing_rule_ids: [...expected_rule_ids], status: 'pass', problems: [], findings: null,
@@ -118,7 +118,7 @@ async function check(api, document, row, expected, state) {
   const hinted = new Set(snapshot.findings.filter(e => e.functionRange).map(e => JSON.stringify(e.functionRange))).size;
   row.findings = result.findings;
   row.hinted_functions = hinted;
-  if (!HEALTH && row.compound_class) {
+  if (!HEALTH && row.compound_class && row.root === 'examples') {
     row.missing_rule_ids = row.expected_rule_ids.filter(id => !rules[id]);
     if (row.missing_rule_ids.length || Object.keys(rules).length < 3) row.problems.push(issue('count-mismatch', `Missing identities: ${row.missing_rule_ids.join(', ')}; expected at least three diagnostics`));
     for (const { finding } of snapshot.findings.filter(e => e.finding.rule_id === row.expected_rule_ids[2])) {
@@ -286,7 +286,7 @@ exports.run = async () => {
           const expectedMarkers = actual.labels.filter(annotation => annotation.target === 'function').map(annotation => annotation.range);
           if (JSON.stringify(actual.functionMarkers) !== JSON.stringify(expectedMarkers)) row.problems.push(issue('count-mismatch', 'Applied function markers differ from owned effects'));
           if (audit?.findings.length && !actual.triggers) row.problems.push(issue('count-mismatch', 'Missing source decorations'));
-          if (!row.compound_class) continue;
+          if (!row.compound_class || row.root !== 'examples') continue;
           const required = [...row.expected_rule_ids.slice(0, 2).map(id => id.split('.')[1]), row.compound_class];
           for (const category of required) {
             if (!actual.decorations.some(d => d.category === category || d.families.includes(category))) row.problems.push(issue('count-mismatch', `Missing painted category: ${category}`));

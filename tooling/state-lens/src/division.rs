@@ -394,8 +394,8 @@ pub fn analyze(operations: &[Node<'_>], s: &str, report: &mut DocumentReport) {
             "May panic for integers or produce a non-finite floating-point result."
         };
         report.findings.push(Finding {
-        assessment: FindingAssessment::Candidate,
-        shared_state: None,
+            assessment: FindingAssessment::Candidate,
+            shared_state: None,
             state_trace: None,
             division_risk: Some(DivisionRisk {
                 confidence: confidence.into(),

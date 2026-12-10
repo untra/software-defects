@@ -191,7 +191,10 @@ fn membership_suspend_insert_and_outer_await_result() {
     assert!(has(&bad, "read-suspend-write"));
     let fixed = analyze("javascript", "const users = new Map(); async function add(key) { await fetch(key); if (users.has(key)) return; users.set(key, true); }");
     assert!(!has(&fixed, "read-suspend-write"));
-    let bad = analyze("javascript", "let visible; async function update(key) { visible = await fetch(key); }");
+    let bad = analyze(
+        "javascript",
+        "let visible; async function update(key) { visible = await fetch(key); }",
+    );
     assert!(has(&bad, "out-of-order-response"));
 }
 

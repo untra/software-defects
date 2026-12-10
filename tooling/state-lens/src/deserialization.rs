@@ -326,16 +326,46 @@ fn validated_result(
     source: &str,
     resolve: &impl Fn(&str, Span) -> Option<Span>,
 ) -> bool {
-    if !calls(node) { return false; }
-    let validation = if matches!(method(node, source), "model_dump" | "dict") {
-        receiver(node).and_then(|n| value(n, all, source, resolve)).unwrap_or(node)
-    } else { node };
-    if matches!(method(validation, source), "model_validate" | "parse_obj") {
-        let Some(model) = receiver(validation) else { return false; };
-        let imported = all.iter().any(|n| n.kind() == "import_from_statement" && field(*n, &["module_name"]).is_some_and(|m| text(m, source) == "pydantic") && identifiers(*n).iter().any(|i| text(*i, source) == "BaseModel"));
-        return imported && all.iter().any(|n| n.kind() == "class_definition" && field(*n, &["name"]).is_some_and(|name| text(name, source) == text(model, source)) && field(*n, &["superclasses"]).is_some_and(|bases| identifiers(bases).iter().any(|base| text(*base, source) == "BaseModel" && resolve("BaseModel", Span::of(*base)).is_none())) && !(text(*n, source).contains("extra") && (text(*n, source).contains("'allow'") || text(*n, source).contains("\"allow\""))));
+    if !calls(node) {
+        return false;
     }
-    if method(node, source) != "parse" { return false; }
+    let validation = if matches!(method(node, source), "model_dump" | "dict") {
+        receiver(node)
+            .and_then(|n| value(n, all, source, resolve))
+            .unwrap_or(node)
+    } else {
+        node
+    };
+    if matches!(method(validation, source), "model_validate" | "parse_obj") {
+        let Some(model) = receiver(validation) else {
+            return false;
+        };
+        let imported = all.iter().any(|n| {
+            n.kind() == "import_from_statement"
+                && field(*n, &["module_name"]).is_some_and(|m| text(m, source) == "pydantic")
+                && identifiers(*n)
+                    .iter()
+                    .any(|i| text(*i, source) == "BaseModel")
+        });
+        return imported
+            && all.iter().any(|n| {
+                n.kind() == "class_definition"
+                    && field(*n, &["name"])
+                        .is_some_and(|name| text(name, source) == text(model, source))
+                    && field(*n, &["superclasses"]).is_some_and(|bases| {
+                        identifiers(bases).iter().any(|base| {
+                            text(*base, source) == "BaseModel"
+                                && resolve("BaseModel", Span::of(*base)).is_none()
+                        })
+                    })
+                    && !(text(*n, source).contains("extra")
+                        && (text(*n, source).contains("'allow'")
+                            || text(*n, source).contains("\"allow\"")))
+            });
+    }
+    if method(node, source) != "parse" {
+        return false;
+    }
     let Some(schema) = receiver(node).and_then(|n| value(n, all, source, resolve)) else {
         return false;
     };
@@ -345,7 +375,9 @@ fn validated_result(
     let Some(library) = receiver(schema) else {
         return false;
     };
-    if resolve(text(library, source), Span::of(library)).is_some() { return false; }
+    if resolve(text(library, source), Span::of(library)).is_some() {
+        return false;
+    }
     all.iter().any(|n| {
         n.kind() == "import_statement"
             && field(*n, &["source"])
@@ -376,7 +408,10 @@ fn has_input_flow(
             .filter(|v| v.id() != node.id())
             .is_some_and(|v| has_input_flow(v, all, source, resolve, depth - 1));
     }
-    args(node).iter().any(|n| has_input_flow(*n, all, source, resolve, depth - 1)) || receiver(node).is_some_and(|n| has_input_flow(n, all, source, resolve, depth - 1))
+    args(node)
+        .iter()
+        .any(|n| has_input_flow(*n, all, source, resolve, depth - 1))
+        || receiver(node).is_some_and(|n| has_input_flow(n, all, source, resolve, depth - 1))
 }
 
 fn exposed_boolean(ty: Node<'_>, all: &[Node<'_>], source: &str, depth: usize) -> bool {

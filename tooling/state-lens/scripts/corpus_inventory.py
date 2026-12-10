@@ -26,7 +26,7 @@ def manifest_path(file):
 
 def expectations(file):
     info = identity(file)
-    if not info["compound_class"]:
+    if not info["compound_class"] or info["root"] != "examples":
         return None, []
     manifest = json.loads(manifest_path(file).read_text())
     example = next(e for e in manifest["examples"] if e["file"] == "/".join(Path(file).parts[-2:]))

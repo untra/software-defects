@@ -191,7 +191,9 @@ impl<'p, 'a> Analysis<'p, 'a> {
             }
         };
         for &node in nodes {
-            if self.project.expired() { break; }
+            if self.project.expired() {
+                break;
+            }
             match node.kind() {
                 k if module.lang.calls().contains(&k) => {
                     let Some(callee) = node.child_by_field_name("function") else {
@@ -348,7 +350,9 @@ impl<'p, 'a> Analysis<'p, 'a> {
     fn summarize(&mut self) {
         let functions = self.functions();
         for &(index, function) in &functions {
-            if self.project.expired() { return; }
+            if self.project.expired() {
+                return;
+            }
             let module = self.project.module(index).unwrap();
             let names: Vec<String> = parameters(function)
                 .iter()
@@ -386,10 +390,14 @@ impl<'p, 'a> Analysis<'p, 'a> {
             self.summaries.insert((index, Span::of(function)), summary);
         }
         for _ in 0..MAX_SUMMARY_ROUNDS {
-            if self.project.expired() { return; }
+            if self.project.expired() {
+                return;
+            }
             let mut changed = false;
             for &(index, function) in &functions {
-                if self.project.expired() { return; }
+                if self.project.expired() {
+                    return;
+                }
                 let module = self.project.module(index).unwrap();
                 let names: Vec<String> = parameters(function)
                     .iter()
@@ -553,13 +561,17 @@ fn finding(
 fn caller_observes_mutation(analysis: &Analysis<'_, '_>, found: &mut Vec<(usize, Finding)>) {
     let project = analysis.project;
     for (index, module) in project.modules.iter().enumerate() {
-        if project.expired() { return; }
+        if project.expired() {
+            return;
+        }
         let Some(module) = module else { continue };
         if module.lang == Lang::Rust {
             continue;
         }
         for call in module.calls_in(&module.all) {
-            if project.expired() { return; }
+            if project.expired() {
+                return;
+            }
             let Some(call_node) = call.at.parent() else {
                 continue;
             };
@@ -675,10 +687,14 @@ fn guards<'a>(
 fn stale_bounds_check(analysis: &Analysis<'_, '_>, found: &mut Vec<(usize, Finding)>) {
     let project = analysis.project;
     for (index, module) in project.modules.iter().enumerate() {
-        if project.expired() { return; }
+        if project.expired() {
+            return;
+        }
         let Some(module) = module else { continue };
         for &access in module.all.iter().filter(|n| INDEXES.contains(&n.kind())) {
-            if project.expired() { return; }
+            if project.expired() {
+                return;
+            }
             if access.parent().is_some_and(|p| {
                 ASSIGNMENTS.contains(&p.kind()) && field(p, &["left"]) == Some(access)
             }) {
@@ -953,7 +969,9 @@ fn writable_security_state(analysis: &Analysis<'_, '_>, found: &mut Vec<(usize, 
     let project = analysis.project;
     let mut owners: BTreeMap<(usize, String), Option<(usize, Span)>> = BTreeMap::new();
     for (index, module) in project.modules.iter().enumerate() {
-        if project.expired() { return; }
+        if project.expired() {
+            return;
+        }
         let Some(module) = module else { continue };
         for name in shared_collections(module) {
             owners.insert((index, name), None);
@@ -976,7 +994,9 @@ fn writable_security_state(analysis: &Analysis<'_, '_>, found: &mut Vec<(usize, 
         };
     let mut decisions: BTreeMap<(usize, String), (usize, Span)> = BTreeMap::new();
     for (index, module) in project.modules.iter().enumerate() {
-        if project.expired() { return; }
+        if project.expired() {
+            return;
+        }
         let Some(module) = module else { continue };
         for &node in &module.all {
             let Some(name) = membership(module, node) else {
@@ -991,7 +1011,9 @@ fn writable_security_state(analysis: &Analysis<'_, '_>, found: &mut Vec<(usize, 
         }
     }
     for (index, module) in project.modules.iter().enumerate() {
-        if project.expired() { return; }
+        if project.expired() {
+            return;
+        }
         let Some(module) = module else { continue };
         let nodes: Vec<_> = module.all.clone();
         for event in analysis.events(index, &nodes) {
@@ -1059,9 +1081,14 @@ fn writable_security_state(analysis: &Analysis<'_, '_>, found: &mut Vec<(usize, 
     }
 }
 
-pub(crate) fn analyze(sources: &[Source<'_>], deadline: Option<std::time::Instant>) -> Vec<(usize, Finding)> {
+pub(crate) fn analyze(
+    sources: &[Source<'_>],
+    deadline: Option<std::time::Instant>,
+) -> Vec<(usize, Finding)> {
     let project = Project::new(sources, deadline);
-    if project.expired() { return vec![]; }
+    if project.expired() {
+        return vec![];
+    }
     let mut analysis = Analysis {
         project: &project,
         summaries: BTreeMap::new(),

@@ -69,12 +69,22 @@ fn ranges(document: &crate::model::DocumentReport, source: &str, generation: u64
     json!({"schemaVersion":crate::model::SCHEMA_VERSION,"generation":generation,"uri":document.uri,"version":document.version,"sourceHash":document.source_hash,"findings":findings,"annotations":annotations,"functions":functions,"unresolved":document.unresolved,"parseErrors":document.parse_errors})
 }
 
-fn report_for_client(engine: &mut Engine, enabled: bool, partial: bool, incoming: &AtomicU64, processed: u64) -> std::sync::Arc<crate::model::Report> {
-    if !enabled { return engine.report(); }
+fn report_for_client(
+    engine: &mut Engine,
+    enabled: bool,
+    partial: bool,
+    incoming: &AtomicU64,
+    processed: u64,
+) -> std::sync::Arc<crate::model::Report> {
+    if !enabled {
+        return engine.report();
+    }
     let run = engine.generation;
     let mut checkpoint = |document: &crate::model::DocumentReport, source: &str| {
         if incoming.load(Ordering::SeqCst) == processed {
-            let _ = send(json!({"jsonrpc":"2.0","method":"stateLens/localBatch","params":ranges(document, source, run)}));
+            let _ = send(
+                json!({"jsonrpc":"2.0","method":"stateLens/localBatch","params":ranges(document, source, run)}),
+            );
         }
     };
     engine.report_with_batches(&mut |uri, version, completed, total, rule, steps| {
@@ -153,13 +163,22 @@ fn object_identity(finding: &Finding) -> bool {
 }
 fn warning(finding: &Finding) -> bool {
     if finding.origin == "direct"
-        && finding.shared_state.as_ref().and_then(|s| s.synchronization.as_ref())
+        && finding
+            .shared_state
+            .as_ref()
+            .and_then(|s| s.synchronization.as_ref())
             .is_some_and(|s| s.assessment == crate::mutex::Assessment::Misuse)
     {
         return true;
     }
     if finding.family == "unstructured-state" && finding.defect == "missing-undefined-returns" {
-        return finding.state_trace.as_ref().is_some_and(|trace| trace.evidence_level == crate::state::EvidenceLevel::FeasibleUnderModel && trace.requirement.as_ref().is_some_and(|r| r.kind == "producer-result"));
+        return finding.state_trace.as_ref().is_some_and(|trace| {
+            trace.evidence_level == crate::state::EvidenceLevel::FeasibleUnderModel
+                && trace
+                    .requirement
+                    .as_ref()
+                    .is_some_and(|r| r.kind == "producer-result")
+        });
     }
     if object_identity(finding) {
         return finding.state_trace.as_ref().is_some_and(|t| {
@@ -362,7 +381,13 @@ pub fn serve() -> Result<()> {
             Err(mpsc::RecvTimeoutError::Timeout) => {
                 if dirty && publish_diagnostics {
                     let before = incoming.load(Ordering::SeqCst);
-                    let report = report_for_client(&mut engine, progress_enabled, partial_results, &incoming, processed);
+                    let report = report_for_client(
+                        &mut engine,
+                        progress_enabled,
+                        partial_results,
+                        &incoming,
+                        processed,
+                    );
                     if before == processed && incoming.load(Ordering::SeqCst) == before {
                         dirty = false;
                         for uri in open.keys() {
@@ -405,8 +430,12 @@ pub fn serve() -> Result<()> {
         }
         let result: Result<Value> = (|| match method {
             "initialize" => {
-                partial_results = p["initializationOptions"]["partialResults"].as_bool().unwrap_or(false);
-                progress_enabled = p["initializationOptions"]["analysisProgress"].as_bool().unwrap_or(false);
+                partial_results = p["initializationOptions"]["partialResults"]
+                    .as_bool()
+                    .unwrap_or(false);
+                progress_enabled = p["initializationOptions"]["analysisProgress"]
+                    .as_bool()
+                    .unwrap_or(false);
                 markdown_hover = p["capabilities"]["textDocument"]["hover"]["contentFormat"]
                     .as_array()
                     .is_some_and(|formats| formats.iter().any(|format| format == "markdown"));
@@ -541,7 +570,13 @@ pub fn serve() -> Result<()> {
             "stateLens/rules" => Ok(crate::catalog::cells(crate::analysis::SUPPORTED_LANGUAGES)),
             "stateLens/ranges" | "textDocument/hover" | "textDocument/inlayHint" => {
                 let before = incoming.load(Ordering::SeqCst);
-                let report = report_for_client(&mut engine, progress_enabled, partial_results, &incoming, processed);
+                let report = report_for_client(
+                    &mut engine,
+                    progress_enabled,
+                    partial_results,
+                    &incoming,
+                    processed,
+                );
                 if incoming.load(Ordering::SeqCst) != before || before != processed {
                     bail!(SUPERSEDED);
                 }
@@ -644,8 +679,14 @@ mod tests {
         engine.set("file:///locks.py".into(), "python", "import threading\nm = threading.Lock()\ndef f():\n    m.acquire()\n    m.acquire()\ndef caller():\n    f()\n".into(), Some(1)).unwrap();
         let report = engine.analyze();
         let findings = &report.documents[0].findings;
-        assert!(findings.iter().any(|f| f.defect == crate::mutex::DEFECT && warning(f)));
-        for finding in findings.iter().filter(|f| f.defect == crate::mutex::DEFECT && (f.origin == "propagated" || f.mechanism.as_deref() == Some(crate::mutex::CRITICAL_SECTION))) {
+        assert!(findings
+            .iter()
+            .any(|f| f.defect == crate::mutex::DEFECT && warning(f)));
+        for finding in findings.iter().filter(|f| {
+            f.defect == crate::mutex::DEFECT
+                && (f.origin == "propagated"
+                    || f.mechanism.as_deref() == Some(crate::mutex::CRITICAL_SECTION))
+        }) {
             assert!(!warning(finding));
         }
     }

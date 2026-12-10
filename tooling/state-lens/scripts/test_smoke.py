@@ -26,7 +26,7 @@ class SmokeAuditTests(unittest.TestCase):
         self.assertCountEqual(flattened, files)
         self.assertEqual(len(flattened), len(set(flattened)))
         from corpus_inventory import shards
-        self.assertEqual(len(shards()), 9)
+        self.assertEqual(len(shards()), 10)
         for folder, group in grouped.items():
             self.assertTrue(all(file.parent == folder for file in group))
 
@@ -178,12 +178,12 @@ class CompoundContractTests(unittest.TestCase):
         compounds = [p for p in files() if identity(p.relative_to(smoke.ROOT))['compound_class']]
         self.assertTrue(compounds)
         self.assertEqual({identity(p.relative_to(smoke.ROOT))["language"] for p in compounds}, set(smoke.EXTENSIONS.values()))
-        self.assertEqual(len({p.parent.parent for p in compounds}), 44)
+        self.assertEqual(len({p.parent.parent for p in compounds}), 46)
         for source in files():
             if source.parent.name == "typescript":
                 counterpart = str(source).replace("/typescript/", "/javascript/").removesuffix(".ts") + ".js"
                 self.assertTrue(smoke.Path(counterpart).is_file(), counterpart)
-        self.assertEqual(len(shards()), 9)
+        self.assertEqual(len(shards()), 10)
 
     def test_absent_ingredients_fail_without_strict_gaps_or_baseline(self):
         import smoke_report as audit

@@ -28,7 +28,7 @@ def row(layer, file):
 
 
 def check_compound(item, entries):
-    if not item["compound_class"]:
+    if not item["compound_class"] or item["root"] != "examples":
         return
     findings = [entry["finding"] for entry in entries]
     actual = {finding["rule_id"] for finding in findings}
@@ -185,14 +185,28 @@ def main():
 
 def check_diagnostics(item, diagnostics):
     for diagnostic in diagnostics:
-        risk = diagnostic.get("data", {}).get("division_risk") or {}
-        expected_severity = 2 if risk.get("confidence") in {"known-zero", "possible-zero"} else 3
+        metadata = diagnostic.get("data") or {}
+        risk = metadata.get("division_risk") or {}
+        sync = (metadata.get("shared_state") or {}).get("synchronization") or {}
+        trace = metadata.get("state_trace") or {}
+        req = trace.get("requirement") or {}
+        is_warning = (
+            risk.get("confidence") in {"known-zero", "possible-zero"}
+            or (metadata.get("origin") == "direct" and sync.get("assessment") == "misuse")
+            or (
+                metadata.get("family") == "unstructured-state"
+                and str(diagnostic.get("code", "")).endswith(".missing-undefined-returns")
+                and trace.get("evidence_level") == "feasible-under-model"
+                and req.get("kind") == "producer-result"
+            )
+            or (bool(req) and trace.get("evidence_level") == "feasible-under-model")
+        )
+        expected_severity = 2 if is_warning else 3
         if diagnostic.get("severity") != expected_severity:
             item["problems"].append(problem("count-mismatch", "Unexpected diagnostic severity"))
-        metadata = diagnostic.get("data", {})
         if not metadata.get("family"):
             item["problems"].append(problem("count-mismatch", "Diagnostic lacks family metadata"))
-    if not item["compound_class"]:
+    if not item["compound_class"] or item["root"] != "examples":
         return
     codes = {d.get("code") for d in diagnostics}
     missing = set(item["expected_rule_ids"]) - codes

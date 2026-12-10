@@ -20,8 +20,8 @@ fn guarded(node: Node<'_>, source: &str) -> bool {
     }
     let mut parent = node.parent();
     while let Some(p) = parent {
-        if matches!(p.kind(), "ternary_expression" | "conditional_expression") {
-            if field(p, &["condition"])
+        if matches!(p.kind(), "ternary_expression" | "conditional_expression")
+            && field(p, &["condition"])
                 .or_else(|| {
                     if p.kind() == "conditional_expression" {
                         p.named_child(1)
@@ -37,9 +37,8 @@ fn guarded(node: Node<'_>, source: &str) -> bool {
                                 && node.named_child(1).is_some_and(|i| text(i, source) == "0")
                         })
                 })
-            {
-                return true;
-            }
+        {
+            return true;
         }
         if matches!(
             p.kind(),

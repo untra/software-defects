@@ -94,13 +94,12 @@ pub(crate) fn analyze(
         }
         if matches!(node.kind(), "if_statement")
             && matches!(report.language.as_str(), "javascript" | "typescript")
-        {
-            if field(node, &["condition"]).is_some_and(|n| {
+            && field(node, &["condition"]).is_some_and(|n| {
                 let t = text(n, source).trim_matches(['(', ')', ' ']);
                 t.starts_with('!') && !t.starts_with("!!") && !t.contains(['=', '.', '('])
-            }) {
-                mechanism = Some(FALSY);
-            }
+            })
+        {
+            mechanism = Some(FALSY);
         }
         if calls(node) {
             let name = callee(node).map(|n| text(n, source)).unwrap_or("");

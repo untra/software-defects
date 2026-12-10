@@ -71,7 +71,12 @@ fn authored_compound_examples_gain_expected_family_intersections() {
             "insecure-deserialization",
             "01_account_profile.js",
         ),
-        ("runtime-errors", "off-by-one-crash", "index-out-of-bounds", "01_stock_labels.js"),
+        (
+            "runtime-errors",
+            "off-by-one-crash",
+            "index-out-of-bounds",
+            "01_stock_labels.js",
+        ),
         (
             "nondeterminism",
             "pool-exhaustion-heisenbug",
@@ -92,9 +97,13 @@ fn authored_compound_examples_gain_expected_family_intersections() {
             engine.analyze().documents[0]
                 .findings
                 .iter()
-                .any(|f| f.resolution == "potential-overlap" && f.compound.as_ref().is_some_and(|c| {
-                    c.class == class && c.ingredients.iter().any(|e| e.rule_id.ends_with(&format!(".{ingredient}")))
-                })),
+                .any(|f| f.resolution == "potential-overlap"
+                    && f.compound.as_ref().is_some_and(|c| {
+                        c.class == class
+                            && c.ingredients
+                                .iter()
+                                .any(|e| e.rule_id.ends_with(&format!(".{ingredient}")))
+                    })),
             "{defect}"
         );
     }

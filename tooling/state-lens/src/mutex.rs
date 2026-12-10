@@ -721,6 +721,7 @@ impl<F: Fn(&str, Span) -> Option<Span>> Resolver<'_, F> {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn emit(
     report: &mut DocumentReport,
     op: &Operation<'_>,
@@ -765,7 +766,11 @@ fn emit(
         },
     });
     report.findings.push(Finding {
-        assessment: match assessment { Assessment::Usage => FindingAssessment::Usage, Assessment::Candidate => FindingAssessment::Candidate, Assessment::Misuse => FindingAssessment::Misuse },
+        assessment: match assessment {
+            Assessment::Usage => FindingAssessment::Usage,
+            Assessment::Candidate => FindingAssessment::Candidate,
+            Assessment::Misuse => FindingAssessment::Misuse,
+        },
         shared_state: Some(SharedState {
             source_uri: report.uri.clone(),
             source_hash: report.source_hash.clone(),
