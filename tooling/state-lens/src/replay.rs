@@ -349,7 +349,7 @@ pub(crate) fn detect(root: Node<'_>, source: &str, report: &mut DocumentReport) 
         if bindings["args"] != formals["args"]
             || (lang == Lang::Python && bindings["r"] != formals["r"])
             || (lang == Lang::Go
-                && !go_receiver(method, source).is_some_and(|r| r["r"] == bindings["r"]))
+                && go_receiver(method, source).is_none_or(|r| r["r"] != bindings["r"]))
         {
             continue;
         }
@@ -538,6 +538,7 @@ pub(crate) fn detect(root: Node<'_>, source: &str, report: &mut DocumentReport) 
             ];
             for (ev, family, defect, func, explanation, cwes) in ingredient_specs {
                 report.findings.push(Finding {
+                    tier: SignalTier::CompoundOrConfirmed,
                     assessment: FindingAssessment::Candidate,
                     state_trace: None,
                     shared_state: None,
@@ -560,6 +561,7 @@ pub(crate) fn detect(root: Node<'_>, source: &str, report: &mut DocumentReport) 
                 });
             }
             report.findings.push(Finding {
+                tier: SignalTier::CompoundOrConfirmed,
                 assessment: FindingAssessment::Candidate,
                 state_trace: None,
                 shared_state: None,
@@ -633,9 +635,9 @@ pub(crate) fn javascript_map_argument(
         .copied()
         .filter(|n| n.kind() == "call_expression")
     {
-        if !call
+        if call
             .child_by_field_name("function")
-            .is_some_and(|f| text(f, source) == name)
+            .is_none_or(|f| text(f, source) != name)
         {
             continue;
         }

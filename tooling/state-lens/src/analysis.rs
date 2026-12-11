@@ -1,35 +1,67 @@
+use crate::fact_index::{owner_index, walk_iterative, FactIndex};
 use crate::model::*;
 use anyhow::{bail, Context, Result};
 use std::sync::{Arc, OnceLock};
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     path::{Path, PathBuf},
 };
 use tree_sitter::{
     InputEdit, Language, Node, Parser, Point, Query, QueryCursor, StreamingIterator, Tree,
 };
 use url::Url;
-fn rule_metadata() -> &'static serde_json::Value {
-    static METADATA: OnceLock<serde_json::Value> = OnceLock::new();
-    METADATA.get_or_init(|| {
-        serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/rules.json")))
-            .expect("rule metadata")
+struct RuleMetadataIndex {
+    cwes_by_id: HashMap<String, Vec<String>>,
+    family_by_defect: HashMap<String, String>,
+}
+fn rule_metadata_index() -> &'static RuleMetadataIndex {
+    static INDEX: OnceLock<RuleMetadataIndex> = OnceLock::new();
+    INDEX.get_or_init(|| {
+        let value: serde_json::Value =
+            serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/rules.json")))
+                .expect("rule metadata");
+        let mut cwes_by_id = HashMap::new();
+        let mut family_by_defect = HashMap::new();
+        if let Some(rules) = value["rules"].as_array() {
+            for r in rules {
+                if let (Some(defect), Some(family)) = (r["defect"].as_str(), r["family"].as_str()) {
+                    family_by_defect
+                        .entry(defect.to_owned())
+                        .or_insert_with(|| family.to_owned());
+                }
+                if let Some(id) = r["id"].as_str() {
+                    let cwes = r["related_cwes"]
+                        .as_array()
+                        .map(|values| {
+                            values
+                                .iter()
+                                .filter_map(|v| v.as_str().map(str::to_owned))
+                                .collect()
+                        })
+                        .unwrap_or_default();
+                    cwes_by_id.insert(id.to_owned(), cwes);
+                }
+            }
+        }
+        RuleMetadataIndex {
+            cwes_by_id,
+            family_by_defect,
+        }
     })
 }
 pub(crate) fn related_cwes(rule_id: &str) -> Vec<String> {
-    rule_metadata()["rules"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|r| r["id"] == rule_id)
-        .and_then(|r| r["related_cwes"].as_array())
-        .map(|values| {
-            values
-                .iter()
-                .filter_map(|v| v.as_str().map(str::to_owned))
-                .collect()
-        })
+    rule_metadata_index()
+        .cwes_by_id
+        .get(rule_id)
+        .cloned()
         .unwrap_or_default()
+}
+fn rule_family(defect: &str) -> &'static str {
+    rule_metadata_index()
+        .family_by_defect
+        .get(defect)
+        .map(String::as_str)
+        .unwrap_or("mutated-state")
 }
 include!(concat!(env!("OUT_DIR"), "/queries.rs"));
 
@@ -96,15 +128,7 @@ fn text<'a>(node: Node<'_>, source: &'a str) -> &'a str {
     &source[node.byte_range()]
 }
 fn nodes(node: Node<'_>) -> Vec<Node<'_>> {
-    let mut result = vec![];
-    let mut stack = vec![node];
-    while let Some(n) = stack.pop() {
-        result.push(n);
-        let mut cursor = n.walk();
-        let children: Vec<_> = n.named_children(&mut cursor).collect();
-        stack.extend(children.into_iter().rev());
-    }
-    result
+    walk_iterative(node)
 }
 fn point(source: &str, offset: usize) -> Point {
     let prefix = &source[..offset];
@@ -156,12 +180,7 @@ fn scope(node: Node<'_>, root: Span) -> Span {
     root
 }
 fn owner(functions: &[Function], span: Span) -> Option<usize> {
-    functions
-        .iter()
-        .enumerate()
-        .filter(|(_, f)| f.range.contains(span))
-        .min_by_key(|(_, f)| f.range.len())
-        .map(|(i, _)| i)
+    owner_index(functions, span)
 }
 
 #[derive(Clone)]
@@ -201,10 +220,49 @@ struct Parsed {
 struct Facts {
     report: DocumentReport,
     bindings: Vec<Binding>,
+    bindings_by_name: HashMap<String, Vec<usize>>,
     calls: Vec<Call>,
     imports: Vec<Import>,
     source: String,
     resolvable: Vec<bool>,
+    fact_index: FactIndex,
+    base_graph: Option<crate::state::StateGraph>,
+    seen_findings: HashSet<(Span, String, String)>,
+    seen_unresolved: HashSet<(Span, String)>,
+}
+fn resolve_binding_indexed<'a>(
+    bindings: &'a [Binding],
+    by_name: &HashMap<String, Vec<usize>>,
+    name: &str,
+    at: Span,
+) -> Option<&'a Binding> {
+    let indices = by_name.get(name)?;
+    indices
+        .iter()
+        .map(|&i| &bindings[i])
+        .filter(|b| {
+            b.scope.contains(at)
+                && (b.parameter.is_some()
+                    || b.function.is_none()
+                    || matches!(b.language.as_str(), "typescript" | "javascript")
+                    || b.language == "python"
+                    || b.range.start <= at.start)
+        })
+        .min_by_key(|b| (b.scope.len(), usize::MAX - b.range.start))
+}
+
+impl Facts {
+    fn push_binding(&mut self, binding: Binding) {
+        let idx = self.bindings.len();
+        self.bindings_by_name
+            .entry(binding.name.clone())
+            .or_default()
+            .push(idx);
+        self.bindings.push(binding);
+    }
+    fn resolve_binding(&self, name: &str, at: Span) -> Option<&Binding> {
+        resolve_binding_indexed(&self.bindings, &self.bindings_by_name, name, at)
+    }
 }
 
 pub struct Engine {
@@ -462,10 +520,12 @@ impl Engine {
             }
             if let Some(version) = p.version {
                 if let Some(emit) = checkpoint.as_mut() {
-                    let mut local = self.cache[uri].report.clone();
+                    let cached = &self.cache[uri];
+                    let mut local = cached.report.clone();
                     local.findings.retain(enabled_finding);
                     crate::annotations::build_annotations(
-                        &crate::annotations::nodes(p.tree.root_node()),
+                        &walk_iterative(p.tree.root_node()),
+                        &cached.fact_index,
                         &p.source,
                         &mut local,
                     );
@@ -545,13 +605,15 @@ impl Engine {
             }
             f.report.findings.sort_by_key(|x| (x.trigger.start,x.rule_id.clone(),x.origin.clone()));
             let parsed = &self.parsed[&f.report.uri];
-            crate::unstructured::returned_bindings(parsed.tree.root_node(), &f.source, &mut f.report, |name, at| binding(&f.bindings, name, at).map(|b| b.range));
+            crate::unstructured::returned_bindings(parsed.tree.root_node(), &f.source, &mut f.report, |name, at| resolve_binding_indexed(&f.bindings, &f.bindings_by_name, name, at).map(|b| b.range));
             let imports: Vec<_> = f.imports.iter().map(|i| (i.local.clone(), i.module.clone(), i.symbol.clone())).collect();
-            crate::annotations::analyze(parsed.tree.root_node(), &f.source, &mut f.report, &imports, |name, at| binding(&f.bindings, name, at).is_some());
+            crate::annotations::analyze(parsed.tree.root_node(), &f.source, &mut f.report, &imports, |name, at| resolve_binding_indexed(&f.bindings, &f.bindings_by_name, name, at).is_some());
             crate::replay::detect(parsed.tree.root_node(), &f.source, &mut f.report);
             f.report.findings.retain(enabled_finding);
             crate::annotations::resolve_regions(parsed.tree.root_node(), &mut f.report);
-            let mut graph = crate::state::extract_for(&f.report.language, parsed.tree.root_node(), &f.report.uri, &f.source, |name, at| binding(&f.bindings, name, at).map(|b| b.range));
+            let mut graph = f.base_graph.take().unwrap_or_else(|| {
+                crate::state::extract_for(&f.report.language, parsed.tree.root_node(), &f.report.uri, &f.source, |name, at| resolve_binding_indexed(&f.bindings, &f.bindings_by_name, name, at).map(|b| b.range))
+            });
             graph.qualify_snapshot(self.generation, documents.clone(), snapshot_id.clone());
             crate::unstructured::qualify(&mut f.report, &mut graph);
             graph.explain(&mut f.report);
@@ -561,10 +623,16 @@ impl Engine {
             }
             f.report.state_graph = Some(graph);
             let compound_complete = crate::compounds::analyze(&mut f.report, deadline());
+            for finding in &mut f.report.findings {
+                let classified = crate::rules::classify_tier(finding);
+                if classified > finding.tier {
+                    finding.tier = classified;
+                }
+            }
             for batch in skipped_batches.iter().copied().chain((!compound_complete).then_some("Compound overlap checks")) {
                 f.report.unresolved.push(Unresolved { range: Span { start: 0, end: 0 }, reason: format!("{batch} timed out; completed findings are available.") });
             }
-            crate::annotations::build_annotations(&crate::annotations::nodes(parsed.tree.root_node()), &f.source, &mut f.report);
+            crate::annotations::build_annotations(&walk_iterative(parsed.tree.root_node()), &f.fact_index, &f.source, &mut f.report);
             f.report
         }).collect(), limitations: std::iter::once("Susceptibility is not a bug diagnosis. Dynamic dispatch, general alias escape, macro expansion, type inference and domain invariants are not resolved.".into()).chain(self.skipped.clone()).collect() };
         for (uri, (version, total)) in totals {
@@ -574,20 +642,6 @@ impl Engine {
     }
 }
 
-fn binding<'a>(bindings: &'a [Binding], name: &str, at: Span) -> Option<&'a Binding> {
-    bindings
-        .iter()
-        .filter(|b| {
-            b.name == name
-                && b.scope.contains(at)
-                && (b.parameter.is_some()
-                    || b.function.is_none()
-                    || matches!(b.language.as_str(), "typescript" | "javascript")
-                    || b.language == "python"
-                    || b.range.start <= at.start)
-        })
-        .min_by_key(|b| (b.scope.len(), usize::MAX - b.range.start))
-}
 fn base_name(expression: &str) -> &str {
     expression
         .trim()
@@ -600,8 +654,7 @@ fn base_name(expression: &str) -> &str {
         .trim()
 }
 fn mutation(
-    bindings: &[Binding],
-    functions: &[Function],
+    facts: &Facts,
     target: &str,
     at: Span,
     indirect: bool,
@@ -610,10 +663,10 @@ fn mutation(
     if name == "this" || name == "self" {
         return Effect::ReceiverMutation;
     }
-    let Some(b) = binding(bindings, name, at) else {
+    let Some(b) = facts.resolve_binding(name, at) else {
         return Effect::StructuralSignal;
     };
-    if b.function.is_some() && b.function != owner(functions, at) {
+    if b.function.is_some() && b.function != owner(&facts.report.functions, at) {
         return Effect::GlobalMutation;
     }
     if indirect {
@@ -635,7 +688,7 @@ fn mutation(
         }
         if let Some(alias) = &b.alias {
             if alias != name {
-                if let Some(original) = binding(bindings, alias, b.range) {
+                if let Some(original) = facts.resolve_binding(alias, b.range) {
                     if let Some(index) = original.parameter {
                         return Effect::ArgumentMutation(index);
                     }
@@ -646,7 +699,7 @@ fn mutation(
             }
         }
     }
-    if b.function.is_none() || b.function != owner(functions, at) {
+    if b.function.is_none() || b.function != owner(&facts.report.functions, at) {
         Effect::GlobalMutation
     } else {
         Effect::LocalMutation
@@ -661,39 +714,26 @@ fn add(
     resolution: &str,
 ) {
     let trigger = Span::of(node);
-    let family = rule_metadata()["rules"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|rule| rule["defect"] == defect)
-        .and_then(|rule| rule["family"].as_str())
-        .expect("finding must have registered rule metadata");
+    let family = rule_family(defect);
     let rule_id = format!("{}.{}.{}", facts.report.language, family, defect);
-    if facts
-        .report
-        .findings
-        .iter()
-        .any(|f| f.trigger == trigger && f.rule_id == rule_id && f.effect == effect)
+    if !facts
+        .seen_findings
+        .insert((trigger, rule_id.clone(), format!("{effect:?}")))
     {
         return;
     }
     if matches!(resolution, "candidate")
         || effect == Effect::StructuralSignal && resolution == "binding-analysis"
     {
-        let unresolved = Unresolved {
-            range: trigger,
-            reason: explanation.into(),
-        };
-        if !facts
-            .report
-            .unresolved
-            .iter()
-            .any(|u| u.range == unresolved.range && u.reason == unresolved.reason)
-        {
-            facts.report.unresolved.push(unresolved);
+        if facts.seen_unresolved.insert((trigger, explanation.into())) {
+            facts.report.unresolved.push(Unresolved {
+                range: trigger,
+                reason: explanation.into(),
+            });
         }
     }
-    facts.report.findings.push(Finding {
+    let mut finding = Finding {
+        tier: SignalTier::LocalSignal,
         assessment: FindingAssessment::Usage,
         shared_state: None,
         state_trace: None,
@@ -717,7 +757,9 @@ fn add(
             rule_id,
         }],
         call_path: vec![],
-    });
+    };
+    finding.tier = crate::rules::classify_tier(&finding);
+    facts.report.findings.push(finding);
 }
 
 const LOCAL_SEMANTIC_STEP: &str = "Local semantic checks";
@@ -736,11 +778,17 @@ fn extract(
 ) -> Facts {
     let source = &parsed.source;
     let root = parsed.tree.root_node();
+    let fact_index = FactIndex::build(root);
     let all = nodes(root);
     let mut captures = vec![];
     for (path, query) in queries {
         if let Some(rule) = query_rule(path) {
             on_check(rule);
+            if let Some(spec) = crate::rules::rule_spec(rule) {
+                if !spec.has_candidates(&fact_index) {
+                    continue;
+                }
+            }
         }
         let mut cursor = QueryCursor::new();
         let mut matches = cursor.matches(query, root, source.as_bytes());
@@ -797,32 +845,38 @@ fn extract(
             parse_errors: root.has_error(),
         },
         bindings: vec![],
+        bindings_by_name: HashMap::new(),
         calls: vec![],
         imports: vec![],
         source: source.clone(),
         resolvable: vec![],
+        fact_index,
+        base_graph: None,
+        seen_findings: HashSet::new(),
+        seen_unresolved: HashSet::new(),
     };
+    let mut function_nodes: HashMap<Span, Node<'_>> = HashMap::new();
+    for &n in &all {
+        if n.child_by_field_name("body").is_some() {
+            function_nodes.entry(Span::of(n)).or_insert(n);
+        }
+    }
     for function in &facts.report.functions {
-        let node = all
-            .iter()
-            .find(|n| Span::of(**n) == function.range && n.child_by_field_name("body").is_some())
-            .unwrap();
-        facts.resolvable.push(
+        let resolvable = function_nodes.get(&function.range).is_some_and(|node| {
             !(matches!(node.kind(), "method_declaration" | "method_definition")
                 || (node.kind() == "function_item"
                     && node
                         .parent()
-                        .is_some_and(|p| p.kind() == "declaration_list"))),
-        );
+                        .is_some_and(|p| p.kind() == "declaration_list")))
+        });
+        facts.resolvable.push(resolvable);
     }
     if matches!(parsed.language.as_str(), "python" | "javascript") {
+        let mut param_bindings = Vec::new();
         for (index, function) in facts.report.functions.iter_mut().enumerate() {
-            let node = all
-                .iter()
-                .find(|n| {
-                    Span::of(**n) == function.range && n.child_by_field_name("body").is_some()
-                })
-                .unwrap();
+            let Some(&node) = function_nodes.get(&function.range) else {
+                continue;
+            };
             if let Some(parameters) = node
                 .child_by_field_name("parameters")
                 .or_else(|| node.child_by_field_name("parameter"))
@@ -848,7 +902,7 @@ fn extract(
                     };
                     if let Some(name) = name {
                         let value = text(name, source).to_string();
-                        facts.bindings.push(Binding {
+                        param_bindings.push(Binding {
                             name: value.clone(),
                             range: Span::of(name),
                             scope: function.range,
@@ -865,6 +919,9 @@ fn extract(
                     }
                 }
             }
+        }
+        for b in param_bindings {
+            facts.push_binding(b);
         }
     }
     for n in &all {
@@ -903,7 +960,7 @@ fn extract(
                 let parameter = facts.report.functions[index].parameters.len();
                 let value = text(name, source).to_string();
                 facts.report.functions[index].parameters.push(value.clone());
-                facts.bindings.push(Binding {
+                facts.push_binding(Binding {
                     name: value,
                     range: Span::of(name),
                     scope: facts.report.functions[index].range,
@@ -1003,7 +1060,7 @@ fn extract(
                         }
                         _ => n.kind() != "const_spec",
                     };
-                    facts.bindings.push(Binding {
+                    facts.push_binding(Binding {
                         name: text(name, source).into(),
                         range: Span::of(name),
                         scope: scope(*n, Span::of(root)),
@@ -1041,7 +1098,7 @@ fn extract(
                 | "struct_item"
         ) {
             if let Some(name) = n.child_by_field_name("name") {
-                facts.bindings.push(Binding {
+                facts.push_binding(Binding {
                     name: text(name, source).into(),
                     range: Span::of(name),
                     scope: scope(*n, Span::of(root)),
@@ -1068,6 +1125,28 @@ fn extract(
         .filter(|(_, capture, _)| *capture == "division")
         .map(|(_, _, node)| *node)
         .collect::<Vec<_>>();
+    let mut write_spans: Vec<(Span, Option<usize>)> = all
+        .iter()
+        .filter(|n| {
+            matches!(
+                n.kind(),
+                "assignment_expression"
+                    | "augmented_assignment_expression"
+                    | "assignment_statement"
+                    | "compound_assignment_expr"
+                    | "update_expression"
+                    | "inc_statement"
+                    | "dec_statement"
+                    | "assignment"
+                    | "augmented_assignment"
+            )
+        })
+        .map(|n| {
+            let s = Span::of(*n);
+            (s, owner(&facts.report.functions, s))
+        })
+        .collect();
+    write_spans.sort_by_key(|(s, _)| s.start);
     for (path, capture, node) in captures.iter().copied() {
         if node.has_error() || node.is_missing() {
             continue;
@@ -1081,26 +1160,31 @@ fn extract(
                 if let Some(target)=target {
                     let value=text(target,source);
                     let indirect=value.contains('.') || value.contains('[') || value.starts_with('*');
-                    let effect=mutation(&facts.bindings,&facts.report.functions,value,at,indirect);
+                    let effect=mutation(&facts,value,at,indirect);
                     add(&mut facts,node,defect,effect,"Write to a binding or referenced value.","binding-analysis");
                 }
             }
             "alias" => add(&mut facts,node,defect,Effect::StructuralSignal,"Copy or clone may retain aliases; type and escape behavior are not proven.","candidate"),
             "loop" => {
-                let has_write=all.iter().any(|n| at.contains(Span::of(*n)) && owner(&facts.report.functions,Span::of(*n))==owner(&facts.report.functions,at) && matches!(n.kind(),"assignment_expression"|"augmented_assignment_expression"|"assignment_statement"|"compound_assignment_expr"|"update_expression"|"inc_statement"|"dec_statement"|"assignment"|"augmented_assignment"));
+                let loop_owner = owner(&facts.report.functions, at);
+                let start_idx = write_spans.partition_point(|(s, _)| s.start < at.start);
+                let has_write = write_spans[start_idx..]
+                    .iter()
+                    .take_while(|(s, _)| s.start < at.end)
+                    .any(|(s, w_owner)| at.contains(*s) && *w_owner == loop_owner);
                 if has_write {add(&mut facts,node,defect,Effect::StructuralSignal,"Loop contains state updates; ordering and iteration boundaries require review.","syntax");}
             }
             "receiver_signature" => add(&mut facts,node,defect,Effect::StructuralSignal,"Receiver permits mutation; signature alone does not prove a write.","syntax"),
             "numeric_cast" => {
                 if let Some(callee)=node.child_by_field_name("function") {
-                    if binding(&facts.bindings,text(callee,source),at).is_none(){add(&mut facts,node,defect,Effect::StructuralSignal,"Numeric conversion may narrow or reinterpret a value.","syntax");}
+                    if facts.resolve_binding(text(callee,source),at).is_none(){add(&mut facts,node,defect,Effect::StructuralSignal,"Numeric conversion may narrow or reinterpret a value.","syntax");}
                 }
             }
             "interior" => add(&mut facts,node,defect,Effect::StructuralSignal,"Receiver field uses a potential interior-mutation method; field type is unresolved.","candidate"),
             "numeric" => add(&mut facts,node,defect,Effect::StructuralSignal,"Explicit narrowing, wrapping, or fixed-width arithmetic mechanism.","syntax"),
             "initialization" => add(&mut facts,node,defect,Effect::StructuralSignal,"Default or asserted initialization may require a domain invariant.","candidate"),
             "macro"|"embedding" => add(&mut facts,node,defect,Effect::StructuralSignal,"Macro or embedding mechanism; expansion and dispatch behavior are not resolved.","candidate"),
-            "mixin" if binding(&facts.bindings,"Object",at).is_none() => {
+            "mixin" if facts.resolve_binding("Object",at).is_none() => {
                 add(&mut facts,node,defect,Effect::StructuralSignal,"Object.assign mutates its target and may overwrite existing properties.","syntax");
             }
             "call" => {
@@ -1116,7 +1200,7 @@ fn extract(
                         || parent.kind() == "assignment" && parent.child_by_field_name("left") == Some(node)
                         || parent.kind() == "function_definition" && parent.child_by_field_name("name") == Some(node)
                 }) { continue; }
-                if let Some(b)=binding(&facts.bindings,text(node,source),at) {
+                if let Some(b)=facts.resolve_binding(text(node,source),at) {
                     if b.mutable && b.range != at && b.function != owner(&facts.report.functions,at) {
                         add(&mut facts,node,"impure-functions",Effect::ExternalRead,"Read of mutable state outside this executable scope.","binding-analysis");
                     }
@@ -1130,13 +1214,30 @@ fn extract(
         .iter()
         .map(|i| (i.local.clone(), i.module.clone(), i.symbol.clone()))
         .collect();
+    let resolve_ref = |name: &str, at: Span| {
+        facts.bindings_by_name.get(name).and_then(|indices| {
+            indices
+                .iter()
+                .map(|&i| &facts.bindings[i])
+                .filter(|b| {
+                    b.scope.contains(at)
+                        && (b.parameter.is_some()
+                            || b.function.is_none()
+                            || matches!(b.language.as_str(), "typescript" | "javascript")
+                            || b.language == "python"
+                            || b.range.start <= at.start)
+                })
+                .min_by_key(|b| (b.scope.len(), usize::MAX - b.range.start))
+                .map(|b| b.range)
+        })
+    };
     crate::mutex::analyze(
         &captures,
         root,
         source,
         &mut facts.report,
         &imports,
-        |name, at| binding(&facts.bindings, name, at).map(|b| b.range),
+        &resolve_ref,
     );
     crate::shared::analyze(
         &captures,
@@ -1144,14 +1245,10 @@ fn extract(
         source,
         &mut facts.report,
         &imports,
-        |name, at| binding(&facts.bindings, name, at).map(|b| b.range),
+        &resolve_ref,
     );
-    crate::contention::analyze(&captures, root, source, &mut facts.report, |name, at| {
-        binding(&facts.bindings, name, at).map(|b| b.range)
-    });
-    crate::cache::analyze(&captures, root, source, &mut facts.report, |name, at| {
-        binding(&facts.bindings, name, at).map(|b| b.range)
-    });
+    crate::contention::analyze(&captures, root, source, &mut facts.report, &resolve_ref);
+    crate::cache::analyze(&captures, root, source, &mut facts.report, &resolve_ref);
     if let Some(lang) = crate::project::Lang::of(&parsed.language) {
         for function in all.iter().filter(|n| lang.functions().contains(&n.kind())) {
             let Some(body) = function.child_by_field_name("body") else {
@@ -1161,7 +1258,7 @@ fn extract(
             else {
                 continue;
             };
-            let Some(collection) = binding(&facts.bindings, &parameter, Span::of(write)) else {
+            let Some(collection) = facts.resolve_binding(&parameter, Span::of(write)) else {
                 continue;
             };
             let Some(index) = collection.parameter else {
@@ -1176,7 +1273,7 @@ fn extract(
                     index,
                     &all,
                     source,
-                    |name, at| binding(&facts.bindings, name, at).map(|b| b.range),
+                    |name, at| facts.resolve_binding(name, at).map(|b| b.range),
                 ),
                 _ => false,
             };
@@ -1199,8 +1296,31 @@ fn extract(
         source,
         &mut facts.report,
         &imports,
-        |name, at| binding(&facts.bindings, name, at).map(|b| b.range),
+        |name, at| {
+            facts.bindings_by_name.get(name).and_then(|indices| {
+                indices
+                    .iter()
+                    .map(|&i| &facts.bindings[i])
+                    .filter(|b| {
+                        b.scope.contains(at)
+                            && (b.parameter.is_some()
+                                || b.function.is_none()
+                                || matches!(b.language.as_str(), "typescript" | "javascript")
+                                || b.language == "python"
+                                || b.range.start <= at.start)
+                    })
+                    .min_by_key(|b| (b.scope.len(), usize::MAX - b.range.start))
+                    .map(|b| b.range)
+            })
+        },
     );
+    facts.base_graph = Some(crate::state::extract_for(
+        &facts.report.language,
+        root,
+        &facts.report.uri,
+        &facts.source,
+        |name, at| facts.resolve_binding(name, at).map(|b| b.range),
+    ));
     if root.has_error() {
         facts.report.unresolved.push(Unresolved {
             range: Span::of(root),
@@ -1274,13 +1394,13 @@ fn model_call(facts: &mut Facts, node: Node<'_>, callee: Node<'_>, source: &str)
         facts
             .imports
             .iter()
-            .find(|i| i.local == base && binding(&facts.bindings, base, at).is_none())
+            .find(|i| i.local == base && facts.resolve_binding(base, at).is_none())
             .map(|i| i.module.as_str())
     };
     let nondeterministic = match facts.report.language.as_str() {
         "typescript" | "javascript" => {
             matches!(name, "Date.now" | "Math.random")
-                && binding(&facts.bindings, base_name(name), at).is_none()
+                && facts.resolve_binding(base_name(name), at).is_none()
         }
         "go" => name.split_once('.').is_some_and(|(base, method)| {
             matches!(
@@ -1303,7 +1423,7 @@ fn model_call(facts: &mut Facts, node: Node<'_>, callee: Node<'_>, source: &str)
                             && i.module == "std::time"
                             && matches!(i.symbol.as_deref(), Some("SystemTime" | "Instant"))
                     })
-                    && binding(&facts.bindings, base, at).is_none()
+                    && facts.resolve_binding(base, at).is_none()
             })
         }
         _ => false,
@@ -1330,13 +1450,7 @@ fn model_call(facts: &mut Facts, node: Node<'_>, callee: Node<'_>, source: &str)
         })
     {
         if let Some(target) = args.and_then(|a| a.named_child(0)) {
-            let effect = mutation(
-                &facts.bindings,
-                &facts.report.functions,
-                text(target, source),
-                at,
-                true,
-            );
+            let effect = mutation(facts, text(target, source), at, true);
             add(
                 facts,
                 node,
@@ -1356,15 +1470,9 @@ fn model_call(facts: &mut Facts, node: Node<'_>, callee: Node<'_>, source: &str)
         .or_else(|| callee.child_by_field_name("field"));
     if let (Some(object), Some(method)) = (object, method) {
         if MUTATING_METHODS.contains(&text(method, source)) {
-            let effect = mutation(
-                &facts.bindings,
-                &facts.report.functions,
-                text(object, source),
-                at,
-                true,
-            );
+            let effect = mutation(facts, text(object, source), at, true);
             // Receiver methods need types; retain a candidate without propagating a guessed effect.
-            let known = binding(&facts.bindings, text(object, source), at).is_some_and(|b| {
+            let known = facts.resolve_binding(text(object, source), at).is_some_and(|b| {
                 let ty = b.type_name.replace(' ', "");
                 match facts.report.language.as_str() {
                     "typescript" | "javascript" => {
@@ -1455,7 +1563,7 @@ fn resolve(
 ) -> Option<(usize, usize)> {
     let local = &facts[document];
     if !call.name.contains(['.', ':', '(', '[']) {
-        if let Some(b) = binding(&local.bindings, &call.name, call.range) {
+        if let Some(b) = local.resolve_binding(&call.name, call.range) {
             let range = b.callable?;
             let index = local
                 .report
@@ -1469,7 +1577,7 @@ fn resolve(
     let mut target_module = None;
     let mut target_symbol = call.name.as_str();
     for import in &local.imports {
-        if binding(&local.bindings, &import.local, call.range).is_some() {
+        if local.resolve_binding(&import.local, call.range).is_some() {
             continue;
         }
         if import.symbol.is_some() && call.name == import.local {
@@ -1622,7 +1730,8 @@ fn propagate(facts: &mut [Facts], deadline: Option<std::time::Instant>) -> bool 
             }
         }
     }
-    loop {
+    const MAX_PROPAGATION_PASSES: usize = 64;
+    for _ in 0..MAX_PROPAGATION_PASSES {
         let mut unknown = Vec::new();
         for (d, call, (target_doc, target_func)) in &edges {
             if expired() {
@@ -1662,7 +1771,22 @@ fn propagate(facts: &mut [Facts], deadline: Option<std::time::Instant>) -> bool 
             facts[d].report.unresolved.push(unknown);
         }
     }
-    loop {
+    let mut seen_effects: HashSet<(usize, Span, Option<Span>, String, Vec<(String, Span)>)> =
+        HashSet::new();
+    for (d, doc) in facts.iter().enumerate() {
+        for f in &doc.report.findings {
+            let ev_key: Vec<(String, Span)> =
+                f.evidence.iter().map(|e| (e.uri.clone(), e.range)).collect();
+            seen_effects.insert((
+                d,
+                f.trigger,
+                f.function,
+                format!("{:?}:{}", f.effect, f.origin),
+                ev_key,
+            ));
+        }
+    }
+    for _ in 0..MAX_PROPAGATION_PASSES {
         let mut pending = vec![];
         for (d, call, (target_doc, target_func)) in &edges {
             if expired() {
@@ -1690,17 +1814,11 @@ fn propagate(facts: &mut [Facts], deadline: Option<std::time::Instant>) -> bool 
                     let Some(argument) = call.arguments.get(parameter) else {
                         continue;
                     };
-                    let b = binding(&local.bindings, base_name(argument), call.range);
+                    let b = local.resolve_binding(base_name(argument), call.range);
                     if b.is_some_and(|b| b.fresh && b.function == call.owner) {
                         Effect::LocalMutation
                     } else {
-                        mutation(
-                            &local.bindings,
-                            &local.report.functions,
-                            argument,
-                            call.range,
-                            true,
-                        )
+                        mutation(local, argument, call.range, true)
                     }
                 } else if finding.effect == Effect::ReceiverMutation {
                     continue;
@@ -1735,15 +1853,20 @@ fn propagate(facts: &mut [Facts], deadline: Option<std::time::Instant>) -> bool 
                         rule_id: finding.rule_id.clone(),
                     },
                 );
-                if !local
-                    .report
-                    .findings
+                propagated.tier = crate::rules::classify_tier(&propagated);
+                let ev_key: Vec<(String, Span)> = propagated
+                    .evidence
                     .iter()
-                    .any(|f| same_effect(f, &propagated))
-                    && !pending
-                        .iter()
-                        .any(|(doc, f)| *doc == *d && same_effect(f, &propagated))
-                {
+                    .map(|e| (e.uri.clone(), e.range))
+                    .collect();
+                let key = (
+                    *d,
+                    propagated.trigger,
+                    propagated.function,
+                    format!("{:?}:{}", propagated.effect, propagated.origin),
+                    ev_key,
+                );
+                if seen_effects.insert(key) {
                     pending.push((*d, propagated));
                 }
             }
@@ -1756,14 +1879,6 @@ fn propagate(facts: &mut [Facts], deadline: Option<std::time::Instant>) -> bool 
         }
     }
     true
-}
-
-fn same_effect(a: &Finding, b: &Finding) -> bool {
-    a.trigger == b.trigger
-        && a.function == b.function
-        && a.effect == b.effect
-        && a.evidence == b.evidence
-        && a.origin == b.origin
 }
 
 pub const SUPPORTED_LANGUAGES: &[&str] = &[

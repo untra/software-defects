@@ -766,6 +766,11 @@ fn emit(
         },
     });
     report.findings.push(Finding {
+        tier: if assessment == Assessment::Misuse {
+            SignalTier::CompoundOrConfirmed
+        } else {
+            SignalTier::ObservableState
+        },
         assessment: match assessment {
             Assessment::Usage => FindingAssessment::Usage,
             Assessment::Candidate => FindingAssessment::Candidate,

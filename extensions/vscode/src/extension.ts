@@ -1,4 +1,4 @@
-import { AnalysisProgress, FOOTER_LABEL, StepLog, completeLog, nextLog, progressDetails, statusTooltip, updatePicker } from './status';
+import { AnalysisProgress, FOOTER_LABEL, LENS_LABELS, LensView, NOISE_LABELS, NoiseLevel, PickerItem, StepLog, completeLog, footerText, nextLog, progressDetails, statusTooltip, updatePicker } from './status';
 import { ServerLifecycle, ServerState } from './lifecycle';
 const languages: Record<string, { label: string }> = require('../languages.json');
 import { LANGUAGE, EXTENSIONS, CONFIG_SECTION, commandId } from './package';
@@ -166,11 +166,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
   const stepLogs = new Map<string, StepLog>();
   const localBatches = new Map<string, Snapshot>();
   const timedOut = new Map<string, string>();
-  let popup: vscode.QuickPick<vscode.QuickPickItem> | undefined;
+  let popup: vscode.QuickPick<PickerItem> | undefined;
   let popupUri: string | undefined;
   let serverStatus = 'idle';
   let analysisStatus = 'State Lens: idle';
   let failure: string | undefined;
+  const activeNoiseLevel = (): NoiseLevel => config().get<NoiseLevel>('noiseLevel', 'compounds');
+  const activeLensView = (): LensView => config().get<LensView>('lensView', 'all');
   function updateUi(): void {
     const active = vscode.window.activeTextEditor;
     const visible = !disposed && supports(active);
@@ -182,6 +184,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
     evidence.focus(statusVisible ? active?.document.uri.toString() : undefined);
     const uri = active?.document.uri.toString();
     const enabled = config().get<boolean>('enabled', true);
+    const noiseLevel = activeNoiseLevel();
+    const lensView = activeLensView();
+    status.text = enabled ? footerText(noiseLevel, lensView) : FOOTER_LABEL;
     const current = uri ? progress.get(uri) : undefined;
     const snapshot = uri ? evidence.snapshot(uri) : undefined;
     const reasons = snapshot ? [
@@ -203,6 +208,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
     const log = uri ? stepLogs.get(uri) : undefined;
     const tooltip = new vscode.MarkdownString(statusTooltip({
       filename: active ? path.basename(active.document.fileName) : '', language: languageName, state, detail, enabled, commands: tooltipCommands,
+      noiseLevel, lensView,
       log: log?.version === active?.document.version ? log : undefined
     }));
     tooltip.supportThemeIcons = true;
@@ -211,7 +217,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
     status.tooltip = tooltip;
     if (popup && (uri !== popupUri || !statusVisible)) popup.hide();
     else if (popup && active) {
-      updatePicker(popup, path.basename(active.document.fileName), languageName, enabled, state, detail);
+      updatePicker(popup, path.basename(active.document.fileName), languageName, enabled, state, detail, noiseLevel, lensView);
     }
   }
   const functionStyles = (['mutated-state', 'unstructured-state', 'shared-state'] as const).map(category => ({ category, type: vscode.window.createTextEditorDecorationType({
@@ -425,19 +431,40 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
     vscode.commands.registerCommand(commandId('details'), () => {
       if (!supports(vscode.window.activeTextEditor)) return;
       if (popup) { popup.show(); return; }
-      const picker = vscode.window.createQuickPick();
+      const picker = vscode.window.createQuickPick<PickerItem>();
       popup = picker;
       popupUri = vscode.window.activeTextEditor?.document.uri.toString();
       picker.onDidAccept(() => {
-        if (!picker.selectedItems.length || vscode.window.activeTextEditor?.document.uri.toString() !== popupUri) return;
+        const selected = picker.selectedItems[0];
+        if (!selected?.action || vscode.window.activeTextEditor?.document.uri.toString() !== popupUri) return;
         picker.hide();
-        void vscode.commands.executeCommand(commandId('toggle'));
+        if (selected.action.kind === 'toggle') {
+          void vscode.commands.executeCommand(commandId('toggle'));
+        } else if (selected.action.kind === 'noiseLevel') {
+          void config().update('noiseLevel', selected.action.value, vscode.ConfigurationTarget.Global);
+        } else if (selected.action.kind === 'lensView') {
+          void config().update('lensView', selected.action.value, vscode.ConfigurationTarget.Global);
+        }
       });
       picker.onDidHide(() => { popup = undefined; picker.dispose(); });
       updateUi();
       picker.show();
     }),
     vscode.commands.registerCommand(commandId('toggle'), async () => { await config().update('enabled', !config().get<boolean>('enabled', true), vscode.ConfigurationTarget.Global); }),
+    vscode.commands.registerCommand(commandId('setNoiseLevel'), async (level?: NoiseLevel) => {
+      const chosen = level ?? (await vscode.window.showQuickPick(
+        (['compounds', 'impure', 'all'] as const).map(value => ({ label: NOISE_LABELS[value], value })),
+        { placeHolder: 'Select State Lens noise level' }
+      ))?.value;
+      if (chosen) await config().update('noiseLevel', chosen, vscode.ConfigurationTarget.Global);
+    }),
+    vscode.commands.registerCommand(commandId('setLensView'), async (view?: LensView) => {
+      const chosen = view ?? (await vscode.window.showQuickPick(
+        (['all', 'compound-defects', 'mutated-state', 'unstructured-state', 'shared-state'] as const).map(value => ({ label: LENS_LABELS[value], value })),
+        { placeHolder: 'Select State Lens family view' }
+      ))?.value;
+      if (chosen) await config().update('lensView', chosen, vscode.ConfigurationTarget.Global);
+    }),
     vscode.commands.registerCommand(commandId('refresh'), () => reconcile(true)),
     vscode.commands.registerCommand(commandId('debug'), async () => {
       const command = serverCommand();
@@ -555,9 +582,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
         if (startingSession.stopping && value.includes(CLEAN_SERVER_EXIT)) return;
         output.appendLine(value);
       } };
+      const restartTimes: number[] = [];
       client = new LanguageClient(CONFIG_SECTION, 'State Lens', { command, args: ['serve'] }, {
         documentSelector: LANGUAGES.map(language => ({ scheme: 'file', language })),
-        initializationOptions: { analysisProgress: true, partialResults: true, disabledChecks: config().get<string[]>('disabledChecks', []), diagnostics: config().get<boolean>('diagnostics', true) },
+        initializationOptions: {
+          analysisProgress: true,
+          partialResults: true,
+          disabledChecks: config().get<string[]>('disabledChecks', []),
+          diagnostics: config().get<boolean>('diagnostics', true),
+          noiseLevel: activeNoiseLevel(),
+          lensView: activeLensView()
+        },
         middleware: {
           provideHover: () => null, provideInlayHints: () => [],
           workspace: {
@@ -568,7 +603,20 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateL
             }
           }
         },
-        errorHandler: { error: () => ({ action: ErrorAction.Continue }), closed: () => ({ action: CloseAction.DoNotRestart }) },
+        errorHandler: {
+          error: () => ({ action: ErrorAction.Continue }),
+          closed: () => {
+            if (startingSession.stopping || disposed) return { action: CloseAction.DoNotRestart };
+            const now = Date.now();
+            while (restartTimes.length && now - restartTimes[0] > 60_000) restartTimes.shift();
+            if (restartTimes.length < 3) {
+              restartTimes.push(now);
+              output.appendLine(`[Warn] State Lens server exited unexpectedly; restarting (${restartTimes.length}/3).`);
+              return { action: CloseAction.Restart };
+            }
+            return { action: CloseAction.DoNotRestart };
+          }
+        },
         synchronize: { fileEvents: watcher, configurationSection: CONFIG_SECTION }, outputChannel: sessionOutput
       });
       sessionSubscriptions.push(client.onNotification('stateLens/localBatch', (batch: Snapshot) => {

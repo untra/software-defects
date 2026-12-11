@@ -201,9 +201,9 @@ pub(crate) fn analyze(
         }
         if node.kind() == "type_assertion_expression"
             && report.language == "go"
-            && !ancestor(node, &["short_var_declaration", "assignment_statement"])
+            && ancestor(node, &["short_var_declaration", "assignment_statement"])
                 .and_then(left)
-                .is_some_and(|n| n.named_child_count() > 1)
+                .is_none_or(|n| n.named_child_count() <= 1)
         {
             mechanism = Some(ASSERTION);
         }

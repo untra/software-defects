@@ -530,6 +530,7 @@ fn finding(
 ) -> Finding {
     let rule_id = format!("{}.{FAMILY}.{DEFECT}", module.source.language);
     Finding {
+        tier: crate::model::SignalTier::ObservableState,
         assessment: FindingAssessment::Candidate,
         shared_state: None,
         state_trace: None,

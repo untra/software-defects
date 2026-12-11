@@ -170,6 +170,7 @@ pub(crate) fn emit(
             .collect();
     }
     report.findings.push(Finding {
+        tier: SignalTier::ObservableState,
         assessment: if candidate {
             FindingAssessment::Candidate
         } else {

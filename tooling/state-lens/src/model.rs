@@ -3,7 +3,7 @@ use sha2::{Digest, Sha256};
 
 pub const SCHEMA_VERSION: u32 = 1;
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Span {
     pub start: usize,
     pub end: usize,
@@ -69,8 +69,96 @@ pub enum FindingAssessment {
     Misuse,
 }
 
+#[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "kebab-case")]
+pub enum SignalTier {
+    /// Local mutable bindings, local writes, and syntax-only candidates.
+    /// Tracked internally for downstream rules; surfaced in LSP when noiseLevel == "all".
+    LocalSignal,
+    /// Observable mutated / unstructured / shared state actions that make functions
+    /// Impure, Unknown/Unstructured, Async, or Shared.
+    #[default]
+    ObservableState,
+    /// Compound defects, blast-radius intersections, and confirmed misuses/warnings.
+    CompoundOrConfirmed,
+}
+
+#[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub enum NoiseLevel {
+    Compounds,
+    Impure,
+    #[default]
+    All,
+}
+
+impl NoiseLevel {
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "compounds" => Some(Self::Compounds),
+            "impure" => Some(Self::Impure),
+            "all" => Some(Self::All),
+            _ => None,
+        }
+    }
+
+    pub fn includes(self, tier: SignalTier) -> bool {
+        match self {
+            Self::Compounds => tier >= SignalTier::CompoundOrConfirmed,
+            Self::Impure => tier >= SignalTier::ObservableState,
+            Self::All => true,
+        }
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub enum LensView {
+    #[default]
+    All,
+    CompoundDefects,
+    MutatedState,
+    UnstructuredState,
+    SharedState,
+}
+
+impl LensView {
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "all" => Some(Self::All),
+            "compound-defects" => Some(Self::CompoundDefects),
+            "mutated-state" => Some(Self::MutatedState),
+            "unstructured-state" => Some(Self::UnstructuredState),
+            "shared-state" => Some(Self::SharedState),
+            _ => None,
+        }
+    }
+
+    pub fn includes_family(self, family: &str) -> bool {
+        match self {
+            Self::All => true,
+            Self::CompoundDefects => family == "compound-defects",
+            Self::MutatedState => family == "mutated-state",
+            Self::UnstructuredState => family == "unstructured-state",
+            Self::SharedState => family == "shared-state",
+        }
+    }
+
+    pub fn includes_category(self, category: StateCategory) -> bool {
+        match self {
+            Self::All => true,
+            Self::CompoundDefects => category == StateCategory::CompoundDefects,
+            Self::MutatedState => category == StateCategory::MutatedState,
+            Self::UnstructuredState => category == StateCategory::UnstructuredState,
+            Self::SharedState => category == StateCategory::SharedState,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Finding {
+    #[serde(default)]
+    pub tier: SignalTier,
     #[serde(default)]
     pub assessment: FindingAssessment,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -148,8 +236,46 @@ pub struct Position {
     pub character: usize,
 }
 
+pub struct LineIndex {
+    starts: Vec<usize>,
+}
+
+impl LineIndex {
+    pub fn new(source: &str) -> Self {
+        let mut starts = vec![0];
+        for (i, b) in source.bytes().enumerate() {
+            if b == b'\n' {
+                starts.push(i + 1);
+            }
+        }
+        Self { starts }
+    }
+
+    pub fn position(&self, source: &str, byte: usize) -> Position {
+        let clamped = byte.min(source.len());
+        let line = self
+            .starts
+            .partition_point(|&start| start <= clamped)
+            .saturating_sub(1);
+        let start = self.starts[line];
+        let mut end = clamped;
+        while end > start && !source.is_char_boundary(end) {
+            end -= 1;
+        }
+        Position {
+            line,
+            character: source[start..end].encode_utf16().count(),
+        }
+    }
+}
+
 pub fn position(source: &str, byte: usize) -> Position {
-    let prefix = &source[..byte];
+    let clamped = byte.min(source.len());
+    let mut end = clamped;
+    while end > 0 && !source.is_char_boundary(end) {
+        end -= 1;
+    }
+    let prefix = &source[..end];
     let start = prefix.rfind('\n').map_or(0, |i| i + 1);
     Position {
         line: prefix.bytes().filter(|b| *b == b'\n').count(),
@@ -185,7 +311,7 @@ pub struct DivisionRisk {
     pub mutated: bool,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "kebab-case")]
 pub enum StateCategory {
     CompoundDefects,
@@ -193,14 +319,14 @@ pub enum StateCategory {
     UnstructuredState,
     SharedState,
 }
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "lowercase")]
 pub enum AnnotationTarget {
     Function,
     Property,
     Segment,
 }
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum AnnotationLabel {
     Impure,
     Mutacious,

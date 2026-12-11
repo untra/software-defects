@@ -54,3 +54,15 @@ test('the tooltip marks done, current, and pending steps and offers controls', (
   assert.doesNotMatch(off, /Steps|Refresh/);
   assert.match(off, /\[Enable\]/);
 });
+
+test('picker exposes noise level and state family lens controls and footer reflects active view', () => {
+  const { footerText } = require('../dist/status');
+  const picker = { items: [] };
+  updatePicker(picker, 'app.js', 'JavaScript', true, 'active', '4 findings', 'impure', 'mutated-state');
+  assert.ok(picker.items.some(item => item.action?.kind === 'noiseLevel' && item.action.value === 'compounds'));
+  assert.ok(picker.items.some(item => item.action?.kind === 'noiseLevel' && item.action.value === 'impure' && item.label.startsWith('$(check)')));
+  assert.ok(picker.items.some(item => item.action?.kind === 'lensView' && item.action.value === 'mutated-state' && item.label.startsWith('$(check)')));
+  assert.equal(footerText('compounds', 'all'), 'State Lens');
+  assert.equal(footerText('impure', 'mutated-state'), 'State Lens · Mutated / Impure');
+  assert.equal(footerText('all', 'shared-state'), 'State Lens · Shared / All');
+});

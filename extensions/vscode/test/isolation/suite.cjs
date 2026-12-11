@@ -34,7 +34,9 @@ exports.run = async () => {
     assert.equal(api.serverRunning(), false);
     const editor = await vscode.window.showTextDocument(document, { preview: false, viewColumn: vscode.ViewColumn.Beside });
     await until(() => api.serverRunning() && api.applied(document.uri.toString()));
-    const snapshot = (await api.snapshot(document.uri.toString())).audit;
+    let result;
+    await until(async () => (result = await api.snapshot(document.uri.toString())));
+    const snapshot = result.audit;
     const catalog = await api.rules();
     assert.deepEqual(catalog.languages, [language]);
     const expectedCells = ruleCatalog.rules.reduce((total, rule) => total + rule.mechanisms.length, 0);

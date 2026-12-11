@@ -1,6 +1,9 @@
 use crate::{
     analysis::{language_name, Engine},
-    model::{byte_offset, position, Evidence, Finding, Position, Report, Span},
+    model::{
+        byte_offset, position, DocumentReport, Evidence, Finding, LensView, LineIndex, NoiseLevel,
+        Position, Report, Span,
+    },
 };
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
@@ -62,17 +65,134 @@ pub fn read_message(reader: &mut impl BufRead) -> Result<Option<Value>> {
 }
 const INTERACTIVE_BATCH_BUDGET: Duration = Duration::from_secs(1);
 
-fn ranges(document: &crate::model::DocumentReport, source: &str, generation: u64) -> Value {
-    let findings:Vec<_>=document.findings.iter().map(|f|json!({"finding":f,"triggerRange":lsp_range(source,f.trigger),"blastRadius":f.blast_radius.iter().map(|s|lsp_range(source,*s)).collect::<Vec<_>>(),"functionRange":f.function.map(|s|lsp_range(source,s))})).collect();
-    let annotations:Vec<_> = document.annotations.iter().map(|a| json!({"depth":a.depth,"category":a.category,"target":a.target,"range":lsp_range(source,a.range),"position":position(source,a.position),"label":a.label,"functionRange":a.function.map(|f|lsp_range(source,f)),"findings":a.findings})).collect();
-    let functions:Vec<_>=document.functions.iter().map(|f|json!({"name":f.name,"range":lsp_range(source,f.range),"body":lsp_range(source,f.body)})).collect();
-    json!({"schemaVersion":crate::model::SCHEMA_VERSION,"generation":generation,"uri":document.uri,"version":document.version,"sourceHash":document.source_hash,"findings":findings,"annotations":annotations,"functions":functions,"unresolved":document.unresolved,"parseErrors":document.parse_errors})
+fn compact_finding(finding: &Finding, compact_trace: bool) -> Finding {
+    let mut out = finding.clone();
+    if compact_trace {
+        if let Some(trace) = &mut out.state_trace {
+            trace.operations.clear();
+            trace.edges.clear();
+        }
+    }
+    out
+}
+
+fn filter_document(
+    document: &DocumentReport,
+    noise: NoiseLevel,
+    lens: LensView,
+) -> DocumentReport {
+    let compact_trace = noise != NoiseLevel::All;
+    let mut index_map: Vec<Option<usize>> = vec![None; document.findings.len()];
+    let mut findings = Vec::new();
+    for (old_idx, finding) in document.findings.iter().enumerate() {
+        if noise.includes(finding.tier) && lens.includes_family(&finding.family) {
+            index_map[old_idx] = Some(findings.len());
+            findings.push(compact_finding(finding, compact_trace));
+        }
+    }
+    let mut annotations = Vec::new();
+    for annotation in &document.annotations {
+        if !lens.includes_category(annotation.category) {
+            continue;
+        }
+        let mapped: Vec<usize> = annotation
+            .findings
+            .iter()
+            .filter_map(|&idx| index_map.get(idx).copied().flatten())
+            .collect();
+        if mapped.is_empty() {
+            continue;
+        }
+        let mut copy = annotation.clone();
+        copy.findings = mapped;
+        annotations.push(copy);
+    }
+    DocumentReport {
+        state_graph: None,
+        annotations,
+        uri: document.uri.clone(),
+        language: document.language.clone(),
+        source_hash: document.source_hash.clone(),
+        version: document.version,
+        functions: document.functions.clone(),
+        findings,
+        unresolved: document.unresolved.clone(),
+        parse_errors: document.parse_errors,
+    }
+}
+
+fn lsp_range_indexed(index: &LineIndex, source: &str, range: Span) -> Value {
+    json!({"start":index.position(source,range.start),"end":index.position(source,range.end)})
+}
+
+fn ranges(
+    document: &DocumentReport,
+    source: &str,
+    generation: u64,
+    noise: NoiseLevel,
+    lens: LensView,
+) -> Value {
+    let filtered = filter_document(document, noise, lens);
+    let line_index = LineIndex::new(source);
+    let findings: Vec<_> = filtered
+        .findings
+        .iter()
+        .map(|f| {
+            json!({
+                "finding": f,
+                "triggerRange": lsp_range_indexed(&line_index, source, f.trigger),
+                "blastRadius": f.blast_radius.iter().map(|s| lsp_range_indexed(&line_index, source, *s)).collect::<Vec<_>>(),
+                "functionRange": f.function.map(|s| lsp_range_indexed(&line_index, source, s))
+            })
+        })
+        .collect();
+    let annotations: Vec<_> = filtered
+        .annotations
+        .iter()
+        .map(|a| {
+            json!({
+                "depth": a.depth,
+                "category": a.category,
+                "target": a.target,
+                "range": lsp_range_indexed(&line_index, source, a.range),
+                "position": line_index.position(source, a.position),
+                "label": a.label,
+                "functionRange": a.function.map(|f| lsp_range_indexed(&line_index, source, f)),
+                "findings": a.findings
+            })
+        })
+        .collect();
+    let functions: Vec<_> = filtered
+        .functions
+        .iter()
+        .map(|f| {
+            json!({
+                "name": f.name,
+                "range": lsp_range_indexed(&line_index, source, f.range),
+                "body": lsp_range_indexed(&line_index, source, f.body)
+            })
+        })
+        .collect();
+    json!({
+        "schemaVersion": crate::model::SCHEMA_VERSION,
+        "generation": generation,
+        "uri": filtered.uri,
+        "version": filtered.version,
+        "sourceHash": filtered.source_hash,
+        "findings": findings,
+        "annotations": annotations,
+        "functions": functions,
+        "unresolved": filtered.unresolved,
+        "parseErrors": filtered.parse_errors
+    })
 }
 
 fn report_for_client(
     engine: &mut Engine,
     enabled: bool,
     partial: bool,
+    noise: NoiseLevel,
+    lens: LensView,
     incoming: &AtomicU64,
     processed: u64,
 ) -> std::sync::Arc<crate::model::Report> {
@@ -83,7 +203,7 @@ fn report_for_client(
     let mut checkpoint = |document: &crate::model::DocumentReport, source: &str| {
         if incoming.load(Ordering::SeqCst) == processed {
             let _ = send(
-                json!({"jsonrpc":"2.0","method":"stateLens/localBatch","params":ranges(document, source, run)}),
+                json!({"jsonrpc":"2.0","method":"stateLens/localBatch","params":ranges(document, source, run, noise, lens)}),
             );
         }
     };
@@ -240,10 +360,18 @@ fn hover_description(finding: &Finding, markdown: bool) -> String {
         format!("{description}\n\n{GUIDE_LINK_LABEL}: {url}")
     }
 }
-fn diagnostics(engine: &Engine, report: &Report, uri: &str) -> Option<Value> {
+fn diagnostics(
+    engine: &Engine,
+    report: &Report,
+    uri: &str,
+    noise: NoiseLevel,
+    lens: LensView,
+) -> Option<Value> {
     let document = report.documents.iter().find(|d| d.uri == uri)?;
     let source = engine.source(uri)?;
-    let items: Vec<_> = document
+    let filtered = filter_document(document, noise, lens);
+    let line_index = LineIndex::new(source);
+    let items: Vec<_> = filtered
         .findings
         .iter()
         .map(|f| {
@@ -274,27 +402,37 @@ fn diagnostics(engine: &Engine, report: &Report, uri: &str) -> Option<Value> {
                 }))
                 .collect();
             json!({
-                "range":lsp_range(source,f.trigger),
+                "range":lsp_range_indexed(&line_index,source,f.trigger),
                 "severity":if warning(f) { SEVERITY_WARNING } else { SEVERITY_INFORMATION },
                 "source":SOURCE,
                 "code":f.rule_id,
                 "codeDescription":{"href":finding_guide_url(f)},
                 "message":format!("{}: {}", f.defect, short_explanation(f)),
                 "relatedInformation":related,
-                "data":{"shared_state":f.shared_state,"state_trace":f.state_trace,"division_risk":f.division_risk,"family":f.family,"origin":f.origin,"effect":f.effect,"compound":f.compound,"mechanism":f.mechanism}
+                "data":{"tier":f.tier,"shared_state":f.shared_state,"state_trace":f.state_trace,"division_risk":f.division_risk,"family":f.family,"origin":f.origin,"effect":f.effect,"compound":f.compound,"mechanism":f.mechanism}
             })
         })
         .collect();
-    Some(json!({"uri":uri,"version":document.version,"diagnostics":items}))
+    Some(json!({"uri":uri,"version":filtered.version,"diagnostics":items}))
 }
-fn inlay_hints(report: &Report, source: &str, uri: &str, start: Position, end: Position) -> Value {
+fn inlay_hints(
+    report: &Report,
+    source: &str,
+    uri: &str,
+    start: Position,
+    end: Position,
+    noise: NoiseLevel,
+    lens: LensView,
+) -> Value {
     let Some(document) = report.documents.iter().find(|d| d.uri == uri) else {
         return json!([]);
     };
-    let hints: Vec<_> = crate::annotations::coalesce(document, source).iter().filter(|a| { let pos = position(source, a.position); (start.line, start.character) <= (pos.line, pos.character) && (pos.line, pos.character) <= (end.line, end.character) }).map(|annotation| {
-        let label = serde_json::to_value(annotation.label).unwrap();
-        let evidence: Vec<_> = annotation.findings.iter().map(|&index| document.findings[index].explanation.as_str()).collect();
-        json!({ "position": position(source, annotation.position), "label": format!("{INLAY_MARKER} {}", label.as_str().unwrap()),
+    let filtered = filter_document(document, noise, lens);
+    let line_index = LineIndex::new(source);
+    let hints: Vec<_> = crate::annotations::coalesce(&filtered, source).iter().filter(|a| { let pos = line_index.position(source, a.position); (start.line, start.character) <= (pos.line, pos.character) && (pos.line, pos.character) <= (end.line, end.character) }).map(|annotation| {
+        let label = serde_json::to_value(annotation.label).unwrap_or(Value::String("State".into()));
+        let evidence: Vec<_> = annotation.findings.iter().filter_map(|&index| filtered.findings.get(index).map(|f| f.explanation.as_str())).collect();
+        json!({ "position": line_index.position(source, annotation.position), "label": format!("{INLAY_MARKER} {}", label.as_str().unwrap_or("State")),
             "paddingLeft":true, "paddingRight":true, "tooltip": evidence.join("\n"), "data": annotation })
     }).collect();
     json!(hints)
@@ -324,6 +462,18 @@ fn diagnostics_setting(settings: &Value) -> Option<bool> {
     selected["diagnostics"]
         .as_bool()
         .map(|diagnostics| diagnostics && selected["enabled"].as_bool().unwrap_or(true))
+}
+
+fn noise_level_setting(settings: &Value) -> Option<NoiseLevel> {
+    selected_settings(settings)["noiseLevel"]
+        .as_str()
+        .and_then(NoiseLevel::parse)
+}
+
+fn lens_view_setting(settings: &Value) -> Option<LensView> {
+    selected_settings(settings)["lensView"]
+        .as_str()
+        .and_then(LensView::parse)
 }
 
 fn disabled_checks(settings: &Value) -> std::collections::BTreeSet<String> {
@@ -369,6 +519,8 @@ pub fn serve() -> Result<()> {
     let mut indexed_paths = BTreeSet::new();
     let mut processed = 0;
     let mut publish_diagnostics = true;
+    let mut noise_level = NoiseLevel::All;
+    let mut lens_view = LensView::All;
     let mut markdown_hover = false;
     let mut progress_enabled = false;
     let mut partial_results = false;
@@ -385,13 +537,17 @@ pub fn serve() -> Result<()> {
                         &mut engine,
                         progress_enabled,
                         partial_results,
+                        noise_level,
+                        lens_view,
                         &incoming,
                         processed,
                     );
                     if before == processed && incoming.load(Ordering::SeqCst) == before {
                         dirty = false;
                         for uri in open.keys() {
-                            let Some(params) = diagnostics(&engine, &report, uri) else {
+                            let Some(params) =
+                                diagnostics(&engine, &report, uri, noise_level, lens_view)
+                            else {
                                 continue;
                             };
                             if published.get(uri) != Some(&params) {
@@ -404,14 +560,24 @@ pub fn serve() -> Result<()> {
                     }
                     continue;
                 }
-                if let Some(file) = queue.pop_front() {
-                    let uri = Url::from_file_path(&file).unwrap().to_string();
+                const INDEX_BATCH_SIZE: usize = 8;
+                let mut loaded_any = false;
+                for _ in 0..INDEX_BATCH_SIZE {
+                    let Some(file) = queue.pop_front() else {
+                        break;
+                    };
+                    loaded_any = true;
+                    let Ok(url) = Url::from_file_path(&file) else {
+                        continue;
+                    };
+                    let uri = url.to_string();
                     if !open.contains_key(&uri) {
                         if let Err(error) = engine.load_file(&file) {
                             engine.skipped.push(format!("{}: {error}", file.display()));
                         }
                     }
-                } else if indexing {
+                }
+                if !loaded_any && indexing {
                     indexing = false;
                     dirty = true;
                     send(
@@ -454,8 +620,11 @@ pub fn serve() -> Result<()> {
                 engine.set_disabled_checks(disabled_checks(&p["initializationOptions"]));
                 publish_diagnostics =
                     diagnostics_setting(&p["initializationOptions"]).unwrap_or(true);
+                noise_level =
+                    noise_level_setting(&p["initializationOptions"]).unwrap_or(NoiseLevel::All);
+                lens_view = lens_view_setting(&p["initializationOptions"]).unwrap_or(LensView::All);
                 Ok(
-                    json!({"capabilities":{"experimental":{"stateLens":{"analysisProgress":2,"sharedState":1,"divisionAnalysis":1,"stateTraces":2,"conditionContract":1,"stateAnnotations":2,"aliasAnalysis":1,"ruleCatalog":1,"languages":crate::analysis::SUPPORTED_LANGUAGES}},"positionEncoding":"utf-16","textDocumentSync":{"openClose":true,"change":2,"save":{"includeText":false}},"hoverProvider":true,"inlayHintProvider":true},"serverInfo":{"name":SOURCE,"version":env!("CARGO_PKG_VERSION")}}),
+                    json!({"capabilities":{"experimental":{"stateLens":{"analysisProgress":2,"sharedState":1,"divisionAnalysis":1,"stateTraces":2,"conditionContract":1,"stateAnnotations":2,"aliasAnalysis":1,"ruleCatalog":1,"noiseLevel":1,"lensView":1,"languages":crate::analysis::SUPPORTED_LANGUAGES}},"positionEncoding":"utf-16","textDocumentSync":{"openClose":true,"change":2,"save":{"includeText":false}},"hoverProvider":true,"inlayHintProvider":true},"serverInfo":{"name":SOURCE,"version":env!("CARGO_PKG_VERSION")}}),
                 )
             }
             "initialized" => {
@@ -574,6 +743,8 @@ pub fn serve() -> Result<()> {
                     &mut engine,
                     progress_enabled,
                     partial_results,
+                    noise_level,
+                    lens_view,
                     &incoming,
                     processed,
                 );
@@ -585,7 +756,15 @@ pub fn serve() -> Result<()> {
                     let source = engine.source(uri).context("source unavailable")?;
                     let start = serde_json::from_value(p["range"]["start"].clone())?;
                     let end = serde_json::from_value(p["range"]["end"].clone())?;
-                    return Ok(inlay_hints(&report, source, uri, start, end));
+                    return Ok(inlay_hints(
+                        &report,
+                        source,
+                        uri,
+                        start,
+                        end,
+                        noise_level,
+                        lens_view,
+                    ));
                 }
                 let document = report
                     .documents
@@ -600,7 +779,12 @@ pub fn serve() -> Result<()> {
                     let matches: Vec<_> = document
                         .findings
                         .iter()
-                        .filter(|f| f.trigger.start <= offset && offset < f.trigger.end)
+                        .filter(|f| {
+                            noise_level.includes(f.tier)
+                                && lens_view.includes_family(&f.family)
+                                && f.trigger.start <= offset
+                                && offset < f.trigger.end
+                        })
                         .map(|f| hover_description(f, markdown_hover))
                         .collect();
                     if matches.is_empty() {
@@ -611,7 +795,8 @@ pub fn serve() -> Result<()> {
                         )
                     }
                 } else {
-                    let mut snapshot = ranges(document, source, report.generation);
+                    let mut snapshot =
+                        ranges(document, source, report.generation, noise_level, lens_view);
                     snapshot["indexing"] = json!(indexing);
                     snapshot["limitations"] = json!(report.limitations);
                     Ok(snapshot)
@@ -619,6 +804,12 @@ pub fn serve() -> Result<()> {
             }
             "workspace/didChangeConfiguration" => {
                 engine.set_disabled_checks(disabled_checks(&p["settings"]));
+                if let Some(level) = noise_level_setting(&p["settings"]) {
+                    noise_level = level;
+                }
+                if let Some(view) = lens_view_setting(&p["settings"]) {
+                    lens_view = view;
+                }
                 dirty = true;
                 if let Some(enabled) = diagnostics_setting(&p["settings"]) {
                     publish_diagnostics = enabled;

@@ -39,6 +39,27 @@ function escapeMarkdown(value: string): string {
   return value.replace(/[\\`*_{}[\]()#+\-.!|<>]/g, character => `\\${character}`);
 }
 
+export type NoiseLevel = 'compounds' | 'impure' | 'all';
+export type LensView = 'all' | 'compound-defects' | 'mutated-state' | 'unstructured-state' | 'shared-state';
+
+export const NOISE_LABELS: Record<NoiseLevel, string> = {
+  compounds: 'Compounds & Intersections',
+  impure: 'Observable State (Impure / Unknown / Async)',
+  all: 'All Signals (Verbose)'
+};
+
+export const LENS_LABELS: Record<LensView, string> = {
+  all: 'All Families',
+  'compound-defects': 'Compounds Only (Gold)',
+  'mutated-state': 'Mutated State (Green)',
+  'unstructured-state': 'Unstructured State (Blue)',
+  'shared-state': 'Shared State (Red)'
+};
+
+export type PickerItem = QuickPickItem & {
+  action?: { kind: 'toggle' } | { kind: 'noiseLevel'; value: NoiseLevel } | { kind: 'lensView'; value: LensView };
+};
+
 export interface TooltipInput {
   filename: string;
   language: string;
@@ -47,10 +68,31 @@ export interface TooltipInput {
   log?: StepLog;
   commands: { toggle: string; refresh: string; coverage: string };
   enabled: boolean;
+  noiseLevel?: NoiseLevel;
+  lensView?: LensView;
 }
 
-export function statusTooltip({ filename, language, state, detail, log, commands, enabled }: TooltipInput): string {
+export function footerText(noiseLevel: NoiseLevel = 'compounds', lensView: LensView = 'all'): string {
+  const parts: string[] = [];
+  if (lensView !== 'all') {
+    const short: Record<Exclude<LensView, 'all'>, string> = {
+      'compound-defects': 'Compounds',
+      'mutated-state': 'Mutated',
+      'unstructured-state': 'Unstructured',
+      'shared-state': 'Shared'
+    };
+    parts.push(short[lensView]);
+  }
+  if (noiseLevel === 'impure') parts.push('Impure');
+  else if (noiseLevel === 'all') parts.push('All');
+  return parts.length ? `${FOOTER_LABEL} · ${parts.join(' / ')}` : FOOTER_LABEL;
+}
+
+export function statusTooltip({ filename, language, state, detail, log, commands, enabled, noiseLevel, lensView }: TooltipInput): string {
   const lines = [`**${FOOTER_LABEL}** · ${escapeMarkdown(filename)} (${escapeMarkdown(language)}) · ${escapeMarkdown(state)}`];
+  if (noiseLevel || lensView) {
+    lines.push('', `View: ${escapeMarkdown(NOISE_LABELS[noiseLevel ?? 'compounds'])} · ${escapeMarkdown(LENS_LABELS[lensView ?? 'all'])}`);
+  }
   if (detail) lines.push('', escapeMarkdown(detail));
   if (log && enabled) {
     const done = Math.min(log.current, log.steps.length);
@@ -78,10 +120,29 @@ export function progressDetails(progress: AnalysisProgress) {
   };
 }
 
-export function updatePicker(picker: QuickPick<QuickPickItem>, filename: string, language: string,
-  enabled: boolean, state: string, detail: string): void {
+const PICKER_KEY = Symbol('stateLensPickerKey');
+
+export function updatePicker(picker: QuickPick<PickerItem>, filename: string, language: string,
+  enabled: boolean, state: string, detail: string, noiseLevel: NoiseLevel = 'compounds', lensView: LensView = 'all'): void {
   picker.title = `${FOOTER_LABEL} · ${filename} (${language}) · ${state}`;
   picker.placeholder = detail || 'Language controls';
+  const key = `${enabled}:${language}:${noiseLevel}:${lensView}`;
+  const tagged = picker as QuickPick<PickerItem> & { [PICKER_KEY]?: string };
+  if (tagged[PICKER_KEY] === key) return;
+  tagged[PICKER_KEY] = key;
   const action = `${enabled ? 'Disable' : 'Enable'} for ${language}`;
-  if (picker.items[0]?.label !== action) picker.items = [{ label: action, alwaysShow: true }];
+  const mark = (active: boolean, label: string) => active ? `$(check) ${label}` : `$(circle-outline) ${label}`;
+  picker.items = [
+    { label: action, alwaysShow: true, action: { kind: 'toggle' } },
+    { label: 'Noise Level', kind: -1 as QuickPickItem['kind'] },
+    { label: mark(noiseLevel === 'compounds', NOISE_LABELS.compounds), description: 'Default · highest value', alwaysShow: true, action: { kind: 'noiseLevel', value: 'compounds' } },
+    { label: mark(noiseLevel === 'impure', NOISE_LABELS.impure), description: 'Observable state actions', alwaysShow: true, action: { kind: 'noiseLevel', value: 'impure' } },
+    { label: mark(noiseLevel === 'all', NOISE_LABELS.all), description: 'Includes local let/var signals', alwaysShow: true, action: { kind: 'noiseLevel', value: 'all' } },
+    { label: 'State Family Lens', kind: -1 as QuickPickItem['kind'] },
+    { label: mark(lensView === 'all', LENS_LABELS.all), alwaysShow: true, action: { kind: 'lensView', value: 'all' } },
+    { label: mark(lensView === 'compound-defects', LENS_LABELS['compound-defects']), alwaysShow: true, action: { kind: 'lensView', value: 'compound-defects' } },
+    { label: mark(lensView === 'mutated-state', LENS_LABELS['mutated-state']), alwaysShow: true, action: { kind: 'lensView', value: 'mutated-state' } },
+    { label: mark(lensView === 'unstructured-state', LENS_LABELS['unstructured-state']), alwaysShow: true, action: { kind: 'lensView', value: 'unstructured-state' } },
+    { label: mark(lensView === 'shared-state', LENS_LABELS['shared-state']), alwaysShow: true, action: { kind: 'lensView', value: 'shared-state' } }
+  ];
 }

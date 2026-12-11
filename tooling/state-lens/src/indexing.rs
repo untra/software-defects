@@ -131,9 +131,9 @@ pub(crate) fn analyze(
                     };
                     if !calls(a)
                         || method(a, source) != "len"
-                        || !args(a)
+                        || args(a)
                             .first()
-                            .is_some_and(|a| text(*a, source) == text(collection, source))
+                            .is_none_or(|a| text(*a, source) != text(collection, source))
                     {
                         return false;
                     }

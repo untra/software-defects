@@ -292,6 +292,13 @@ pub fn detect(graph: &mut StateGraph, report: &mut DocumentReport) {
         });
         let rule_id = format!("{}.{FAMILY}.{DEFECT}", report.language);
         report.findings.push(Finding {
+            tier: if trace.requirement.is_some()
+                && trace.evidence_level == EvidenceLevel::FeasibleUnderModel
+            {
+                crate::model::SignalTier::CompoundOrConfirmed
+            } else {
+                crate::model::SignalTier::ObservableState
+            },
             assessment: FindingAssessment::Candidate,
             shared_state: None,
             state_trace: Some(trace),

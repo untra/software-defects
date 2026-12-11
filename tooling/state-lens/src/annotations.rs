@@ -1,13 +1,10 @@
+use crate::fact_index::{walk_iterative, FactIndex};
 use crate::model::*;
+use std::collections::HashMap;
 use tree_sitter::Node;
 
 pub(crate) fn nodes(node: Node<'_>) -> Vec<Node<'_>> {
-    let mut result = vec![node];
-    let mut cursor = node.walk();
-    for child in node.named_children(&mut cursor) {
-        result.extend(nodes(child));
-    }
-    result
+    walk_iterative(node)
 }
 fn owner(report: &DocumentReport, span: Span) -> Option<Span> {
     report
@@ -42,7 +39,8 @@ fn add(
         _ => defect,
     };
     let rule_id = format!("{}.{family}.{defect}", report.language);
-    report.findings.push(Finding {
+    let mut finding = Finding {
+        tier: SignalTier::ObservableState,
         assessment: if mechanism == "unsafe-input-execution" {
             FindingAssessment::Candidate
         } else {
@@ -73,7 +71,9 @@ fn add(
             .collect(),
         call_path: vec![],
         related_cwes: vec![],
-    });
+    };
+    finding.tier = crate::rules::classify_tier(&finding);
+    report.findings.push(finding);
 }
 
 fn assigned_name(node: Node<'_>) -> Option<Node<'_>> {
@@ -174,52 +174,72 @@ pub fn analyze(
     let all = nodes(root);
     let text = |n: Node<'_>| &source[n.byte_range()];
     let language = report.language.clone();
+    let mut local_shadows: HashMap<&str, Vec<Span>> = HashMap::new();
+    let mut rust_imported: std::collections::HashSet<&str> = std::collections::HashSet::new();
+    if language == "rust" {
+        for (local, _, _) in imports {
+            rust_imported.insert(local.as_str());
+        }
+    }
+    for node in &all {
+        match (language.as_str(), node.kind()) {
+            ("python", "import_from_statement") => {
+                let scope = binding_scope(*node, &language);
+                let mut cursor = node.walk();
+                for import in node.children_by_field_name("name", &mut cursor) {
+                    let sym = import
+                        .child_by_field_name("alias")
+                        .map(text)
+                        .unwrap_or_else(|| text(import));
+                    local_shadows.entry(sym).or_default().push(scope);
+                }
+            }
+            ("python", "import_statement") => {
+                let scope = binding_scope(*node, &language);
+                for n in nodes(*node) {
+                    if n.kind() == "aliased_import" {
+                        if let Some(alias) = n.child_by_field_name("alias") {
+                            local_shadows.entry(text(alias)).or_default().push(scope);
+                        }
+                    }
+                }
+                let raw = text(*node);
+                for builtin in ["input", "open", "eval", "exec", "isinstance"] {
+                    if raw == format!("import {builtin}") {
+                        local_shadows.entry(builtin).or_default().push(scope);
+                    }
+                }
+            }
+            ("rust", "mod_item" | "use_declaration") => {
+                let scope = binding_scope(*node, &language);
+                if let Some(n) = node.child_by_field_name("name") {
+                    local_shadows.entry(text(n)).or_default().push(scope);
+                }
+            }
+            (
+                _,
+                "function_declaration"
+                | "function_definition"
+                | "function_item"
+                | "class_declaration"
+                | "class_definition",
+            ) => {
+                if let Some(n) = node.child_by_field_name("name") {
+                    local_shadows
+                        .entry(text(n))
+                        .or_default()
+                        .push(binding_scope(*node, &language));
+                }
+            }
+            _ => {}
+        }
+    }
     let shadowed = |name: &str, range: Span| {
         shadowed(name, range)
-            || all.iter().any(|node| {
-                if !binding_scope(*node, &language).contains(range) {
-                    return false;
-                }
-                match (language.as_str(), node.kind()) {
-                    ("python", "import_from_statement") => {
-                        let mut cursor = node.walk();
-                        let found =
-                            node.children_by_field_name("name", &mut cursor)
-                                .any(|import| {
-                                    import
-                                        .child_by_field_name("alias")
-                                        .map(text)
-                                        .unwrap_or_else(|| text(import))
-                                        == name
-                                });
-                        found
-                    }
-                    ("python", "import_statement") => {
-                        nodes(*node).iter().any(|n| {
-                            n.kind() == "aliased_import"
-                                && n.child_by_field_name("alias")
-                                    .is_some_and(|alias| text(alias) == name)
-                        }) || matches!(name, "input" | "open" | "eval" | "exec" | "isinstance")
-                            && text(*node) == format!("import {name}")
-                    }
-                    ("rust", "mod_item" | "use_declaration") => {
-                        node.child_by_field_name("name")
-                            .is_some_and(|n| text(n) == name)
-                            || imports.iter().any(|(local, _, _)| local == name)
-                    }
-                    (
-                        _,
-                        "function_declaration"
-                        | "function_definition"
-                        | "function_item"
-                        | "class_declaration"
-                        | "class_definition",
-                    ) => node
-                        .child_by_field_name("name")
-                        .is_some_and(|n| text(n) == name),
-                    _ => false,
-                }
-            })
+            || (language == "rust" && rust_imported.contains(name))
+            || local_shadows
+                .get(name)
+                .is_some_and(|scopes| scopes.iter().any(|s| s.contains(range)))
     };
     let mut resources = vec![];
     let mut inputs: Vec<(Node<'_>, Node<'_>)> = vec![];
@@ -535,11 +555,27 @@ pub fn analyze(
     }
 }
 
-pub(crate) fn build_annotations(all: &[Node<'_>], source: &str, report: &mut DocumentReport) {
+pub(crate) fn build_annotations(
+    all: &[Node<'_>],
+    fact_index: &FactIndex,
+    source: &str,
+    report: &mut DocumentReport,
+) {
     use AnnotationLabel as L;
     use AnnotationTarget as T;
     use StateCategory as C;
+    let mut node_by_span: HashMap<Span, Node<'_>> = HashMap::with_capacity(all.len());
+    for &n in all {
+        node_by_span.insert(Span::of(n), n);
+    }
+    let functions_by_range: HashMap<Span, &Function> = report
+        .functions
+        .iter()
+        .map(|f| (f.range, f))
+        .collect();
     let mut annotations: Vec<StateAnnotation> = vec![];
+    let mut ann_index: HashMap<(StateCategory, AnnotationTarget, Span, AnnotationLabel), usize> =
+        HashMap::new();
     for (index, finding) in report.findings.iter().enumerate() {
         if let Some(compound) = &finding.compound {
             let label = match compound.class.as_str() {
@@ -549,7 +585,7 @@ pub(crate) fn build_annotations(all: &[Node<'_>], source: &str, report: &mut Doc
             };
             for &range in &finding.blast_radius {
                 annotations.push(StateAnnotation {
-                    depth: all.iter().filter(|n| Span::of(**n).contains(range)).count(),
+                    depth: fact_index.depth_of(range),
                     category: C::CompoundDefects,
                     target: T::Segment,
                     range,
@@ -593,10 +629,9 @@ pub(crate) fn build_annotations(all: &[Node<'_>], source: &str, report: &mut Doc
             finding.trigger.start,
             segment_label,
         )];
-        if let Some(function) = report
-            .functions
-            .iter()
-            .find(|f| Some(f.range) == finding.function)
+        if let Some(function) = finding
+            .function
+            .and_then(|r| functions_by_range.get(&r).copied())
         {
             let label = match category {
                 C::CompoundDefects => None,
@@ -638,7 +673,7 @@ pub(crate) fn build_annotations(all: &[Node<'_>], source: &str, report: &mut Doc
                 ));
             }
         }
-        if let Some(node) = all.iter().rev().find(|n| Span::of(**n) == finding.trigger) {
+        if let Some(node) = node_by_span.get(&finding.trigger) {
             let target = match node.kind() {
                 "required_parameter"
                 | "optional_parameter"
@@ -720,13 +755,14 @@ pub(crate) fn build_annotations(all: &[Node<'_>], source: &str, report: &mut Doc
             if range.is_empty() || !source.is_char_boundary(position) {
                 continue;
             }
-            if let Some(existing) = annotations.iter_mut().find(|a| {
-                a.category == category && a.target == target && a.range == range && a.label == label
-            }) {
-                existing.findings.push(index);
+            let key = (category, target, range, label);
+            if let Some(&existing_idx) = ann_index.get(&key) {
+                annotations[existing_idx].findings.push(index);
             } else {
+                let next_idx = annotations.len();
+                ann_index.insert(key, next_idx);
                 annotations.push(StateAnnotation {
-                    depth: all.iter().filter(|n| Span::of(**n).contains(range)).count(),
+                    depth: fact_index.depth_of(range),
                     category,
                     target,
                     range,
@@ -887,6 +923,7 @@ pub(crate) fn resolve_regions(root: Node<'_>, report: &mut DocumentReport) {
             rule_id: mutation.rule_id.clone(),
         };
         let mut compound = division.clone();
+        compound.tier = SignalTier::CompoundOrConfirmed;
         compound.division_risk = None;
         compound.rule_id = format!("{}.compound-defects.mutable-denominator", report.language);
         compound.family = "compound-defects".into();

@@ -637,3 +637,78 @@ fn progress_reports_real_work_and_skips_cached_reports() {
         server.stop();
     }
 }
+
+#[test]
+fn noise_level_and_lens_view_filter_findings_and_annotations() {
+    let uri = "file:///state-lens-tests/noise_filter.js";
+    let source = "let globalCount = 0;\nfunction pureLocal(n) { let i = 0; i += 1; return i + n; }\nfunction mutateOuter() { globalCount += 1; return Date.now(); }\n";
+    let mut server = Server::start_with(json!({"noiseLevel": "impure", "lensView": "all"}));
+    server.notify(
+        "textDocument/didOpen",
+        json!({"textDocument":{"uri":uri,"languageId":"javascript","version":1,"text":source}}),
+    );
+    let impure = server.request("stateLens/ranges", json!({"textDocument":{"uri":uri}}));
+    let impure_findings = impure["result"]["findings"].as_array().unwrap();
+    assert!(
+        impure_findings
+            .iter()
+            .all(|f| f["finding"]["tier"] != "local-signal"),
+        "impure mode should omit local-signal findings"
+    );
+    assert!(
+        impure_findings
+            .iter()
+            .any(|f| f["finding"]["defect"] == "time-money-entropy"),
+        "impure mode should retain observable nondeterminism"
+    );
+
+    // Switch to compounds mode: omits non-compound observable findings
+    server.notify(
+        "workspace/didChangeConfiguration",
+        json!({"settings":{"stateLens":{"noiseLevel":"compounds","lensView":"all"}}}),
+    );
+    let compounds = server.request("stateLens/ranges", json!({"textDocument":{"uri":uri}}));
+    let compound_findings = compounds["result"]["findings"].as_array().unwrap();
+    assert!(
+        compound_findings
+            .iter()
+            .all(|f| f["finding"]["tier"] == "compound-or-confirmed"),
+        "compounds mode should only include compound-or-confirmed findings"
+    );
+
+    // Switch to all mode + mutated-state lens: includes local let i = 0 and only mutated-state family
+    server.notify(
+        "workspace/didChangeConfiguration",
+        json!({"settings":{"stateLens":{"noiseLevel":"all","lensView":"mutated-state"}}}),
+    );
+    let mutated = server.request("stateLens/ranges", json!({"textDocument":{"uri":uri}}));
+    let mutated_findings = mutated["result"]["findings"].as_array().unwrap();
+    assert!(
+        mutated_findings
+            .iter()
+            .any(|f| f["finding"]["tier"] == "local-signal" && f["finding"]["defect"] == "var-let-mut"),
+        "all mode should include local-signal var-let-mut findings"
+    );
+    assert!(
+        mutated_findings
+            .iter()
+            .all(|f| f["finding"]["family"] == "mutated-state"),
+        "mutated-state lensView should only emit mutated-state findings"
+    );
+    server.stop();
+}
+
+#[test]
+fn deeply_nested_javascript_does_not_stack_overflow() {
+    let mut expr = String::from("a");
+    for i in 0..400 {
+        expr.push_str(&format!(" && x{i}"));
+    }
+    let source = format!("function deep(a) {{ let r = {expr}; return r; }}\n");
+    let mut engine = state_lens::analysis::Engine::new().unwrap();
+    engine
+        .set("file:///deep.js".into(), "javascript", source, Some(1))
+        .unwrap();
+    let report = engine.analyze();
+    assert_eq!(report.documents.len(), 1);
+}

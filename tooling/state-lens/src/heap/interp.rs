@@ -7,10 +7,11 @@ use crate::model::Span;
 use crate::state::{
     Certainty, Edge, Location, Operation, OperationId, OperationKind, Relationship, StateGraph,
 };
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 use std::rc::Rc;
 
 pub const MAX_STEPS: usize = 50_000;
+const MAX_EVAL_DEPTH: usize = 96;
 pub const MAX_CALL_DEPTH: usize = 4;
 pub const MAX_UNROLL: u64 = 8;
 pub const MAX_OBSERVE_DEPTH: usize = 4;
@@ -200,10 +201,27 @@ pub struct Interp<'g> {
     throws: Vec<Vec<State>>,
     steps: usize,
     exhausted: bool,
+    eval_depth: usize,
+    edge_set: HashSet<(OperationId, OperationId, u8)>,
+}
+
+fn relationship_tag(r: Relationship) -> u8 {
+    match r {
+        Relationship::ReachingAssignment => 0,
+        Relationship::ValueDependency => 1,
+        Relationship::GovernedBy => 2,
+        Relationship::PointsTo => 3,
+        Relationship::HeapDependency => 4,
+    }
 }
 
 impl<'g> Interp<'g> {
     pub fn new(graph: &'g mut StateGraph, uri: &str, source: &str, lang: Lang) -> Self {
+        let edge_set = graph
+            .edges
+            .iter()
+            .map(|e| (e.from, e.to, relationship_tag(e.relationship)))
+            .collect();
         Self {
             graph,
             uri: uri.into(),
@@ -220,6 +238,8 @@ impl<'g> Interp<'g> {
             throws: vec![],
             steps: 0,
             exhausted: false,
+            eval_depth: 0,
+            edge_set,
         }
     }
 
@@ -331,11 +351,9 @@ impl<'g> Interp<'g> {
         relationship: Relationship,
         certainty: Option<Certainty>,
     ) {
-        if !self
-            .graph
-            .edges
-            .iter()
-            .any(|e| e.from == from && e.to == to && e.relationship == relationship)
+        if self
+            .edge_set
+            .insert((from, to, relationship_tag(relationship)))
         {
             self.graph.edges.push(Edge {
                 from,
@@ -956,9 +974,16 @@ impl<'g> Interp<'g> {
     }
 
     fn eval(&mut self, expr: &Expr, mode: Mode) -> Refs {
-        if !self.step() {
+        if !self.step() || self.eval_depth >= MAX_EVAL_DEPTH {
             return Refs::new();
         }
+        self.eval_depth += 1;
+        let out = self.eval_inner(expr, mode);
+        self.eval_depth -= 1;
+        out
+    }
+
+    fn eval_inner(&mut self, expr: &Expr, mode: Mode) -> Refs {
         match expr {
             Expr::Var { key, span, .. } => {
                 let Key::Binding(decl) = key else {
@@ -2508,9 +2533,15 @@ impl<'g> Interp<'g> {
     }
 
     fn exec(&mut self, stmt: &Stmt) {
-        if !self.step() {
+        if !self.step() || self.eval_depth >= MAX_EVAL_DEPTH {
             return;
         }
+        self.eval_depth += 1;
+        self.exec_inner(stmt);
+        self.eval_depth -= 1;
+    }
+
+    fn exec_inner(&mut self, stmt: &Stmt) {
         match stmt {
             Stmt::Bind {
                 key,

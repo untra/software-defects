@@ -27,7 +27,9 @@ export interface SharedState {
   contenders: number;
   assumptions: string[];
 }
+export type SignalTier = 'local-signal' | 'observable-state' | 'compound-or-confirmed';
 export interface Finding {
+  tier?: SignalTier;
   assessment?: 'usage' | 'candidate' | 'misuse';
   shared_state?: SharedState;
   state_trace?: StateTrace;

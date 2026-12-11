@@ -70,6 +70,8 @@ jobs:
           node-version: '22.20.0'
       - name: Install Rust
         run: rustup toolchain install 1.95.0 --profile minimal
+      - name: Fetch pinned Tokio runtime crates
+        run: cargo +1.95.0 fetch --locked --manifest-path tooling/query-lab/runtimes/tokio/Cargo.toml
       - name: Bounded isolated fixed-example checks
         run: python3 tooling/query-lab/query_lab.py verify-fixes > fixed-results.json
         env:

@@ -133,6 +133,9 @@ fn children(n: Node<'_>) -> Vec<Node<'_>> {
     n.named_children(&mut n.walk()).collect()
 }
 
+const MAX_VISIT_DEPTH: usize = 96;
+const MAX_STATE_OPS: usize = 25_000;
+
 struct Builder<'a, F> {
     graph: StateGraph,
     uri: &'a str,
@@ -140,6 +143,8 @@ struct Builder<'a, F> {
     resolve: F,
     terminated: bool,
     flow: Option<cfg::Flow>,
+    depth: usize,
+    truncated: bool,
 }
 
 impl<F: Fn(&str, Span) -> Option<Span>> Builder<'_, F> {
@@ -182,6 +187,28 @@ impl<F: Fn(&str, Span) -> Option<Span>> Builder<'_, F> {
     }
 
     fn visit(
+        &mut self,
+        n: Node<'_>,
+        defs: &mut Definitions,
+        guards: &[OperationId],
+    ) -> Vec<OperationId> {
+        if self.depth >= MAX_VISIT_DEPTH || self.graph.operations.len() >= MAX_STATE_OPS {
+            if !self.truncated {
+                self.truncated = true;
+                self.graph.limitations.push(
+                    "State graph traversal reached depth or operation budget; deeper nodes were omitted."
+                        .into(),
+                );
+            }
+            return vec![];
+        }
+        self.depth += 1;
+        let out = self.visit_inner(n, defs, guards);
+        self.depth -= 1;
+        out
+    }
+
+    fn visit_inner(
         &mut self,
         n: Node<'_>,
         defs: &mut Definitions,
@@ -442,6 +469,8 @@ fn extract_with_flow(
         resolve,
         terminated: false,
         flow: None,
+        depth: 0,
+        truncated: false,
     };
     if control_flow {
         builder.start_flow();
@@ -487,35 +516,71 @@ pub fn extract_for(
 }
 
 impl StateGraph {
+    fn build_adjacency(&self) -> (Vec<Vec<usize>>, Vec<Vec<usize>>) {
+        let n = self.operations.len();
+        let mut out_edges = vec![Vec::new(); n];
+        let mut in_edges = vec![Vec::new(); n];
+        for (idx, edge) in self.edges.iter().enumerate() {
+            if edge.from < n && edge.to < n {
+                out_edges[edge.from].push(idx);
+                in_edges[edge.to].push(idx);
+            }
+        }
+        (out_edges, in_edges)
+    }
+
+    fn candidate_region_indexed(
+        &self,
+        out_edges: &[Vec<usize>],
+        in_edges: &[Vec<usize>],
+        origin: OperationId,
+        affected_use: OperationId,
+    ) -> BTreeSet<OperationId> {
+        let forward = {
+            let mut seen = BTreeSet::from([origin]);
+            let mut work = vec![origin];
+            while let Some(at) = work.pop() {
+                if let Some(indices) = out_edges.get(at) {
+                    for &idx in indices {
+                        let to = self.edges[idx].to;
+                        if seen.insert(to) {
+                            work.push(to);
+                        }
+                    }
+                }
+            }
+            seen
+        };
+        let backward = {
+            let mut seen = BTreeSet::from([affected_use]);
+            let mut work = vec![affected_use];
+            while let Some(at) = work.pop() {
+                if let Some(indices) = in_edges.get(at) {
+                    for &idx in indices {
+                        let from = self.edges[idx].from;
+                        if seen.insert(from) {
+                            work.push(from);
+                        }
+                    }
+                }
+            }
+            seen
+        };
+        forward.intersection(&backward).copied().collect()
+    }
+
     pub fn candidate_region(
         &self,
         origin: OperationId,
         affected_use: OperationId,
     ) -> BTreeSet<OperationId> {
-        fn reachable(edges: &[Edge], start: usize, reverse: bool) -> BTreeSet<usize> {
-            let mut seen = BTreeSet::from([start]);
-            let mut work = vec![start];
-            while let Some(at) = work.pop() {
-                for edge in edges {
-                    let (from, to) = if reverse {
-                        (edge.to, edge.from)
-                    } else {
-                        (edge.from, edge.to)
-                    };
-                    if from == at && seen.insert(to) {
-                        work.push(to);
-                    }
-                }
-            }
-            seen
-        }
-        reachable(&self.edges, origin, false)
-            .intersection(&reachable(&self.edges, affected_use, true))
-            .copied()
-            .collect()
+        let (out_edges, in_edges) = self.build_adjacency();
+        self.candidate_region_indexed(&out_edges, &in_edges, origin, affected_use)
     }
 
     pub fn explain(&mut self, report: &mut DocumentReport) {
+        let mut condition_ids: std::collections::HashSet<String> =
+            self.conditions.iter().map(|c| c.id.clone()).collect();
         for finding in &report.findings {
             if finding.origin != "direct" || finding.defect != "divide-by-zero" {
                 continue;
@@ -528,7 +593,7 @@ impl StateGraph {
                     continue;
                 }
                 let id = format!("{}:condition:nonzero", op.identity);
-                if !self.conditions.iter().any(|condition| condition.id == id) {
+                if condition_ids.insert(id.clone()) {
                     self.conditions.push(Condition {
                         id: id.clone(),
                         predicate: Predicate::Nonzero {
@@ -545,18 +610,29 @@ impl StateGraph {
                 }
             }
         }
+        let (out_edges, in_edges) = self.build_adjacency();
+        let read_ops: Vec<usize> = self
+            .operations
+            .iter()
+            .filter(|op| op.kind == OperationKind::Read && !self.heap.ops.contains(&op.id))
+            .map(|op| op.id)
+            .collect();
+        let mut ops_by_location: std::collections::HashMap<(&str, Span), Vec<&str>> =
+            std::collections::HashMap::new();
+        for op in &self.operations {
+            ops_by_location
+                .entry((op.location.uri.as_str(), op.location.range))
+                .or_default()
+                .push(op.identity.as_str());
+        }
         for finding in &mut report.findings {
             if finding.origin != "direct" || finding.state_trace.is_some() {
                 continue;
             }
-            let uses: Vec<_> = self
-                .operations
+            let uses: Vec<&Operation> = read_ops
                 .iter()
-                .filter(|op| {
-                    op.kind == OperationKind::Read
-                        && finding.trigger.contains(op.location.range)
-                        && !self.heap.ops.contains(&op.id)
-                })
+                .map(|&id| &self.operations[id])
+                .filter(|op| finding.trigger.contains(op.location.range))
                 .collect();
             if uses.is_empty() {
                 continue;
@@ -564,35 +640,54 @@ impl StateGraph {
             let mut ids = BTreeSet::new();
             let mut origins = vec![];
             for affected in &uses {
-                for edge in self.edges.iter().filter(|edge| {
-                    edge.to == affected.id && edge.relationship == Relationship::ReachingAssignment
-                }) {
-                    origins.push(self.operations[edge.from].location.clone());
-                    ids.extend(self.candidate_region(edge.from, affected.id));
+                if let Some(incoming) = in_edges.get(affected.id) {
+                    for &idx in incoming {
+                        let edge = &self.edges[idx];
+                        if edge.relationship == Relationship::ReachingAssignment {
+                            origins.push(self.operations[edge.from].location.clone());
+                            ids.extend(self.candidate_region_indexed(
+                                &out_edges,
+                                &in_edges,
+                                edge.from,
+                                affected.id,
+                            ));
+                        }
+                    }
                 }
                 ids.insert(affected.id);
             }
             let mut pending: Vec<_> = ids.iter().copied().collect();
             while let Some(id) = pending.pop() {
-                for edge in self.edges.iter().filter(|edge| edge.to == id) {
-                    if ids.insert(edge.from) {
-                        pending.push(edge.from);
+                if let Some(incoming) = in_edges.get(id) {
+                    for &idx in incoming {
+                        let from = self.edges[idx].from;
+                        if ids.insert(from) {
+                            pending.push(from);
+                        }
                     }
                 }
             }
+            let mut origin_operations = Vec::new();
+            for loc in &origins {
+                if let Some(identities) = ops_by_location.get(&(loc.uri.as_str(), loc.range)) {
+                    for &identity in identities {
+                        if !origin_operations.iter().any(|s| s == identity) {
+                            origin_operations.push(identity.to_owned());
+                        }
+                    }
+                }
+            }
+            let trace_edges: Vec<Edge> = ids
+                .iter()
+                .flat_map(|&id| out_edges.get(id).into_iter().flatten())
+                .map(|&idx| &self.edges[idx])
+                .filter(|edge| ids.contains(&edge.to))
+                .cloned()
+                .collect();
             finding.state_trace = Some(StateTrace {
                 contract_version: CONTRACT_VERSION,
                 snapshot_id: self.snapshot_id.clone(),
-                origin_operations: self
-                    .operations
-                    .iter()
-                    .filter(|op| {
-                        origins
-                            .iter()
-                            .any(|loc| loc.uri == op.location.uri && loc.range == op.location.range)
-                    })
-                    .map(|op| op.identity.clone())
-                    .collect(),
+                origin_operations,
                 invalidation_status: InvalidationStatus::Unknown,
                 invalidating_operations: vec![],
                 affected_operations: uses.iter().map(|op| op.identity.clone()).collect(),
@@ -611,18 +706,8 @@ impl StateGraph {
                 affected_uses: uses.iter().map(|op| op.location.clone()).collect(),
                 required_condition: (finding.defect == "divide-by-zero")
                     .then(|| "Denominator must be nonzero at this operation.".into()),
-                operations: self
-                    .operations
-                    .iter()
-                    .filter(|op| ids.contains(&op.id))
-                    .cloned()
-                    .collect(),
-                edges: self
-                    .edges
-                    .iter()
-                    .filter(|edge| ids.contains(&edge.from) && ids.contains(&edge.to))
-                    .cloned()
-                    .collect(),
+                operations: ids.iter().map(|&id| self.operations[id].clone()).collect(),
+                edges: trace_edges,
                 assumptions: self.limitations.clone(),
                 requirement: None,
             });
@@ -692,9 +777,8 @@ impl StateGraph {
                     .documents
                     .iter()
                     .find(|d| d.uri == op.location.uri)
-                    .expect("operation document")
-                    .source_hash
-                    .clone(),
+                    .map(|d| d.source_hash.clone())
+                    .unwrap_or_else(|| self.source_hash.clone()),
                 range: op.location.range,
             });
             op.evidence = vec![id];

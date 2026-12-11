@@ -38,15 +38,7 @@ fn callable(n: Node<'_>) -> bool {
     )
 }
 fn local_nodes(n: Node<'_>) -> Vec<Node<'_>> {
-    let mut result = vec![];
-    for child in children(n) {
-        if callable(child) {
-            continue;
-        }
-        result.push(child);
-        result.extend(local_nodes(child));
-    }
-    result
+    crate::fact_index::local_nodes_iterative(n)
 }
 fn trace(
     report: &DocumentReport,
@@ -108,6 +100,11 @@ pub(crate) fn add(
     let mut evidence_trace = trace(report, origins, &[at], &[], explanation);
     evidence_trace.required_condition = None;
     report.findings.push(Finding {
+        tier: if matches!(mechanism, "boundary-input" | "boundary-output") {
+            SignalTier::LocalSignal
+        } else {
+            SignalTier::ObservableState
+        },
         assessment: if matches!(mechanism, "boundary-input" | "boundary-output") {
             FindingAssessment::Usage
         } else {

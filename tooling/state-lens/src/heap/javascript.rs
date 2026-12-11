@@ -1,7 +1,10 @@
 use super::ir::{Container, Entry, Expr, Func, Index, Key, Param, RequirementKind, Stmt};
 use crate::model::Span;
+use std::cell::Cell;
 use std::rc::Rc;
 use tree_sitter::Node;
+
+const MAX_LOWER_DEPTH: usize = 96;
 
 const READONLY_TYPE_PREFIXES: [&str; 3] = ["Readonly<", "ReadonlyArray<", "readonly "];
 const SCALAR_GLOBALS: [&str; 3] = ["undefined", "NaN", "Infinity"];
@@ -22,12 +25,18 @@ pub fn lower(
     source: &str,
     resolve: &dyn Fn(&str, Span) -> Option<Span>,
 ) -> Vec<Stmt> {
-    Lower { source, resolve }.block(&children(root))
+    Lower {
+        source,
+        resolve,
+        depth: Cell::new(0),
+    }
+    .block(&children(root))
 }
 
 struct Lower<'a> {
     source: &'a str,
     resolve: &'a dyn Fn(&str, Span) -> Option<Span>,
+    depth: Cell<usize>,
 }
 
 impl Lower<'_> {
@@ -95,6 +104,17 @@ impl Lower<'_> {
     }
 
     fn stmt(&self, n: Node<'_>) -> Vec<Stmt> {
+        let d = self.depth.get();
+        if d >= MAX_LOWER_DEPTH {
+            return vec![];
+        }
+        self.depth.set(d + 1);
+        let out = self.stmt_inner(n);
+        self.depth.set(d);
+        out
+    }
+
+    fn stmt_inner(&self, n: Node<'_>) -> Vec<Stmt> {
         match n.kind() {
             "expression_statement" => children(n)
                 .into_iter()
@@ -482,6 +502,21 @@ impl Lower<'_> {
     }
 
     fn expr(&self, n: Node<'_>) -> Expr {
+        let d = self.depth.get();
+        if d >= MAX_LOWER_DEPTH {
+            return Expr::Unknown {
+                reason: "Expression nesting exceeded analysis depth limit.",
+                inputs: vec![],
+                span: Span::of(n),
+            };
+        }
+        self.depth.set(d + 1);
+        let out = self.expr_inner(n);
+        self.depth.set(d);
+        out
+    }
+
+    fn expr_inner(&self, n: Node<'_>) -> Expr {
         let span = Span::of(n);
         match n.kind() {
             "identifier" => {

@@ -394,6 +394,11 @@ pub fn analyze(operations: &[Node<'_>], s: &str, report: &mut DocumentReport) {
             "May panic for integers or produce a non-finite floating-point result."
         };
         report.findings.push(Finding {
+            tier: if confidence != "candidate" {
+                crate::model::SignalTier::CompoundOrConfirmed
+            } else {
+                crate::model::SignalTier::LocalSignal
+            },
             assessment: FindingAssessment::Candidate,
             shared_state: None,
             state_trace: None,

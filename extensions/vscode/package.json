@@ -45,6 +45,14 @@
       {
         "command": "stateLens.showRuleCoverage",
         "title": "State Lens: Show Rule Coverage"
+      },
+      {
+        "command": "stateLens.setNoiseLevel",
+        "title": "State Lens: Set Noise Level"
+      },
+      {
+        "command": "stateLens.setLensView",
+        "title": "State Lens: Filter State Family Lens"
       }
     ],
     "views": {
@@ -97,6 +105,40 @@
           "uniqueItems": true,
           "default": [],
           "description": "Base defect IDs to disable in analysis, including dependent compounds."
+        },
+        "stateLens.noiseLevel": {
+          "type": "string",
+          "enum": [
+            "compounds",
+            "impure",
+            "all"
+          ],
+          "enumDescriptions": [
+            "Highest signal: compound defects, blast-radius intersections, and confirmed warnings/misuses (default).",
+            "Observable state actions that cause impure, unknown/unstructured, or async/shared functions.",
+            "All tracked signals including individual local mutable bindings (let/var) and syntax candidates."
+          ],
+          "default": "compounds",
+          "description": "Controls the level of detail surfaced by State Lens in diagnostics and editor decorations."
+        },
+        "stateLens.lensView": {
+          "type": "string",
+          "enum": [
+            "all",
+            "compound-defects",
+            "mutated-state",
+            "unstructured-state",
+            "shared-state"
+          ],
+          "enumDescriptions": [
+            "Show all state families permitted by the active noise level.",
+            "Show only compound defects and blast-radius intersections (gold).",
+            "Show only mutated / mutacious / impure state (green).",
+            "Show only unstructured / unknown / untyped state (blue).",
+            "Show only shared / async / lifecycle state (red)."
+          ],
+          "default": "all",
+          "description": "Isolate a single State Lens family color or view all families together."
         }
       }
     }

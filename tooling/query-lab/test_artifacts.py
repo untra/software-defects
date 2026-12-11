@@ -63,11 +63,13 @@ class CanonicalGraphTests(unittest.TestCase):
 
     def test_export_preserves_graph_and_trace(self):
         import task_runner
+        from urllib.parse import unquote, urlparse
         from unittest.mock import patch
         payload=self.payload();graph=payload['graphs'][0]
         report={'documents':[{'state_graph':graph,'findings':[{'state_trace':t} for t in payload['traces']]}]}
+        inputs=[{'path':unquote(urlparse(doc['uri']).path)} for doc in graph['documents']]
         with patch.object(task_runner.lab,'read_source',side_effect=lambda p: '😀'.encode() if p.name == 't01-evidence.ts' else b'let d = 0; let result = 1 / d;'):
-            result=task_runner.graph_payload(report,{'inputs':[{'path':'/tmp/t01-case.ts'},{'path':'/tmp/t01-evidence.ts'}]})
+            result=task_runner.graph_payload(report,{'inputs':inputs})
         self.assertEqual(result,payload)
 
     def test_typescript_contract_fixture(self):

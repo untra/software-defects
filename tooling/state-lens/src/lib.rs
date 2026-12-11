@@ -3,8 +3,10 @@ pub mod analysis;
 pub mod catalog;
 pub mod corpus;
 pub mod model;
+pub mod rules;
 pub mod server;
 
+mod fact_index;
 mod division;
 
 mod annotations;
