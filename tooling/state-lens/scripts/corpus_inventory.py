@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 EXTENSIONS = {".go": "go", ".rs": "rust", ".ts": "typescript", ".js": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".py": "python"}
 COMPOUND = "compound-defects"
+IMPLEMENTED_COMPOUND_RECIPES = frozenset({"retained-replay-position"})
 
 
 def identity(file):

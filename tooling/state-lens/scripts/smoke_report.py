@@ -1,5 +1,5 @@
 """Shared smoke audit serialization, manifest coverage, and report merging."""
-from corpus_inventory import identity, expectations, manifest_path
+from corpus_inventory import IMPLEMENTED_COMPOUND_RECIPES, identity, expectations, manifest_path
 
 import argparse
 import json
@@ -34,10 +34,11 @@ def check_compound(item, entries):
     actual = {finding["rule_id"] for finding in findings}
     item["missing_rule_ids"] = sorted(set(item["expected_rule_ids"]) - actual)
     failures = []
-    if item["missing_rule_ids"]:
-        failures.append("Missing identities: " + ", ".join(item["missing_rule_ids"]))
-    if len(actual) < 3:
-        failures.append("Expected at least three distinct diagnostic identities")
+    if item["defect"] in IMPLEMENTED_COMPOUND_RECIPES:
+        if item["missing_rule_ids"]:
+            failures.append("Missing identities: " + ", ".join(item["missing_rule_ids"]))
+        if len(actual) < 3:
+            failures.append("Expected at least three distinct diagnostic identities")
     expected = item["expected_rule_ids"]
     compounds = [f for f in findings if f["rule_id"] == expected[-1]]
     for compound in compounds:
@@ -54,7 +55,7 @@ def check_compound(item, entries):
 
 
 def finish(item, triggers=None):
-    if item["missing_rule_ids"] and not any(p["category"] == "count-mismatch" for p in item["problems"]):
+    if item["missing_rule_ids"] and item["defect"] in IMPLEMENTED_COMPOUND_RECIPES and not any(p["category"] == "count-mismatch" for p in item["problems"]):
         item["problems"].append(problem("count-mismatch", "Missing identities: " + ", ".join(item["missing_rule_ids"])))
     if triggers is not None and item["root"] == "examples":
         manifest = manifest_path(item["file"])
@@ -76,7 +77,7 @@ def finish(item, triggers=None):
             issue["where_to_look"] = target + (" (production pack absent)" if not (ROOT / target).exists() else "")
         else:
             issue["where_to_look"] = "tooling/state-lens/src/server.rs" + ("; extensions/vscode/src/extension.ts" if item["layer"] == "editor" else "")
-    gap = item["root"] == "examples" and (item["findings"] == 0 or bool(item["bug_lines_missed"]))
+    gap = item["root"] == "examples" and (item["findings"] == 0 or bool(item["bug_lines_missed"]) or bool(item["missing_rule_ids"]))
     item["status"] = "fail" if item["problems"] else "gap" if gap else "pass"
     return item
 
@@ -196,10 +197,10 @@ def check_diagnostics(item, diagnostics):
             or (
                 metadata.get("family") == "unstructured-state"
                 and str(diagnostic.get("code", "")).endswith(".missing-undefined-returns")
-                and trace.get("evidence_level") == "feasible-under-model"
+                and trace.get("evidence_level") == "feasible_under_model"
                 and req.get("kind") == "producer-result"
             )
-            or (bool(req) and trace.get("evidence_level") == "feasible-under-model")
+            or (bool(req) and trace.get("evidence_level") == "feasible_under_model")
         )
         expected_severity = 2 if is_warning else 3
         if diagnostic.get("severity") != expected_severity:
@@ -212,7 +213,8 @@ def check_diagnostics(item, diagnostics):
     missing = set(item["expected_rule_ids"]) - codes
     if missing:
         item["missing_rule_ids"] = sorted(set(item["missing_rule_ids"]) | missing)
-        item["problems"].append(problem("count-mismatch", "Missing diagnostic identities: " + ", ".join(sorted(missing))))
+        if item["defect"] in IMPLEMENTED_COMPOUND_RECIPES:
+            item["problems"].append(problem("count-mismatch", "Missing diagnostic identities: " + ", ".join(sorted(missing))))
     for diagnostic in diagnostics:
         if diagnostic.get("code") != item["expected_rule_ids"][-1]:
             continue

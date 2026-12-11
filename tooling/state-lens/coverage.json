@@ -2,7 +2,7 @@
   "schema_version": 2,
   "purpose": "Authored-corpus risk recall and fixed-file flagging; not population accuracy or proof of a bug.",
   "family": "all",
-  "binary_hash": "f51aedbbf07afddcb075573ee63f69aff645f881caa8c1d70e3e5f1180bb449a",
+  "binary_hash": "32fe9eb0223625c359d2e1aef65b9a56acde1501a8494148f9dcccb1a75cbf52",
   "summary": [
     {
       "family": "compound-defects",
@@ -2124,8 +2124,8 @@
       "defect": "retained-replay-position",
       "language": "all",
       "examples": 5,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 5,
+      "recall": 1.0,
       "fixed_scanned": 5,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -2139,8 +2139,8 @@
       "defect": "retained-replay-position",
       "language": "go",
       "examples": 1,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 1,
+      "recall": 1.0,
       "fixed_scanned": 1,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -2154,8 +2154,8 @@
       "defect": "retained-replay-position",
       "language": "javascript",
       "examples": 1,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 1,
+      "recall": 1.0,
       "fixed_scanned": 1,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -2169,8 +2169,8 @@
       "defect": "retained-replay-position",
       "language": "python",
       "examples": 1,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 1,
+      "recall": 1.0,
       "fixed_scanned": 1,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -2184,8 +2184,8 @@
       "defect": "retained-replay-position",
       "language": "rust",
       "examples": 1,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 1,
+      "recall": 1.0,
       "fixed_scanned": 1,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -2199,8 +2199,8 @@
       "defect": "retained-replay-position",
       "language": "typescript",
       "examples": 1,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 1,
+      "recall": 1.0,
       "fixed_scanned": 1,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -7028,9 +7028,9 @@
         15,
         25
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/compound-defects/data-corruption/retained-replay-position/go/01_parse_options.go",
@@ -7039,12 +7039,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "go.compound-defects.data-corruption.retained-replay-position"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "retained-replay-position"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -7058,9 +7062,9 @@
         16,
         21
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/compound-defects/data-corruption/retained-replay-position/rust/01_parse_options.rs",
@@ -7069,12 +7073,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "rust.compound-defects.data-corruption.retained-replay-position"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "retained-replay-position"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -7088,9 +7096,9 @@
         13,
         17
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/compound-defects/data-corruption/retained-replay-position/python/01_parse_options.py",
@@ -7099,12 +7107,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "python.compound-defects.data-corruption.retained-replay-position"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "retained-replay-position"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -7118,9 +7130,9 @@
         13,
         17
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/compound-defects/data-corruption/retained-replay-position/javascript/01_parse_options.js",
@@ -7129,12 +7141,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "javascript.compound-defects.data-corruption.retained-replay-position"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "retained-replay-position"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -7148,9 +7164,9 @@
         13,
         17
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/compound-defects/data-corruption/retained-replay-position/typescript/01_parse_options.ts",
@@ -7159,12 +7175,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "typescript.compound-defects.data-corruption.retained-replay-position"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "retained-replay-position"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },

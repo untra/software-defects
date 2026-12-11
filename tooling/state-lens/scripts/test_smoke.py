@@ -170,7 +170,7 @@ if __name__ == "__main__":
 class CompoundContractTests(unittest.TestCase):
     def example_row(self):
         import smoke_report as audit
-        return audit.row('protocol', 'examples/compound-defects/nondeterminism/lost-update/python/01_parcel_count.py')
+        return audit.row('protocol', 'examples/compound-defects/data-corruption/retained-replay-position/python/01_parse_options.py')
 
     def test_taxonomy_and_inventory(self):
         from corpus_inventory import files, identity, shards, validate_compounds
@@ -193,7 +193,17 @@ class CompoundContractTests(unittest.TestCase):
         self.assertEqual(row['missing_rule_ids'], sorted(row['expected_rule_ids']))
         self.assertTrue(audit.failed([row], strict=False))
         self.assertEqual({p['category'] for p in row['problems']}, {'count-mismatch'})
-        self.assertIn('/compound-defects/nondeterminism/lost-update/', row['problems'][0]['where_to_look'])
+        self.assertIn('/compound-defects/data-corruption/retained-replay-position/', row['problems'][0]['where_to_look'])
+
+    def test_unimplemented_compound_is_gap_not_failure(self):
+        import smoke_report as audit
+        row = audit.row('protocol', 'examples/compound-defects/nondeterminism/lost-update/python/01_parcel_count.py')
+        audit.check_compound(row, [])
+        audit.finish(row)
+        self.assertEqual(row['missing_rule_ids'], sorted(row['expected_rule_ids']))
+        self.assertEqual(row['status'], 'gap')
+        self.assertFalse(audit.failed([row], strict=False))
+        self.assertTrue(audit.failed([row], strict=True))
 
     def test_broken_evidence_is_a_failure_even_with_three_identities(self):
         import smoke_report as audit

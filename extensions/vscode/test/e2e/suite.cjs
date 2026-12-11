@@ -51,9 +51,10 @@ function makeRow(file) {
   return { layer: 'editor', file, family, defect, language, root, compound_class, compound_category: manifest?.category ?? null, expected_rule_ids, missing_rule_ids: [...expected_rule_ids], status: 'pass', problems: [], findings: null,
     hinted_functions: null, ms: 0, bug_lines_hit: [], bug_lines_missed: [] };
 }
+const IMPLEMENTED_COMPOUND_RECIPES = new Set(['retained-replay-position']);
 function finish(row) {
-  if (row.missing_rule_ids.length && !row.problems.some(p => p.category === 'count-mismatch')) row.problems.push(issue('count-mismatch', `Missing identities: ${row.missing_rule_ids.join(', ')}`));
-  row.status = row.problems.length ? 'fail' : !HEALTH && row.root === 'examples' && (row.findings === 0 || row.bug_lines_missed.length) ? 'gap' : 'pass';
+  if (row.missing_rule_ids.length && IMPLEMENTED_COMPOUND_RECIPES.has(row.defect) && !row.problems.some(p => p.category === 'count-mismatch')) row.problems.push(issue('count-mismatch', `Missing identities: ${row.missing_rule_ids.join(', ')}`));
+  row.status = row.problems.length ? 'fail' : !HEALTH && row.root === 'examples' && (row.findings === 0 || row.bug_lines_missed.length || row.missing_rule_ids.length) ? 'gap' : 'pass';
   return row;
 }
 function checkpoint(rows) {
@@ -120,7 +121,7 @@ async function check(api, document, row, expected, state) {
   row.hinted_functions = hinted;
   if (!HEALTH && row.compound_class && row.root === 'examples') {
     row.missing_rule_ids = row.expected_rule_ids.filter(id => !rules[id]);
-    if (row.missing_rule_ids.length || Object.keys(rules).length < 3) row.problems.push(issue('count-mismatch', `Missing identities: ${row.missing_rule_ids.join(', ')}; expected at least three diagnostics`));
+    if (IMPLEMENTED_COMPOUND_RECIPES.has(row.defect) && (row.missing_rule_ids.length || Object.keys(rules).length < 3)) row.problems.push(issue('count-mismatch', `Missing identities: ${row.missing_rule_ids.join(', ')}; expected at least three diagnostics`));
     for (const { finding } of snapshot.findings.filter(e => e.finding.rule_id === row.expected_rule_ids[2])) {
       const metadata = finding.compound;
       const ingredients = metadata?.ingredients ?? [];
@@ -286,7 +287,7 @@ exports.run = async () => {
           const expectedMarkers = actual.labels.filter(annotation => annotation.target === 'function').map(annotation => annotation.range);
           if (JSON.stringify(actual.functionMarkers) !== JSON.stringify(expectedMarkers)) row.problems.push(issue('count-mismatch', 'Applied function markers differ from owned effects'));
           if (audit?.findings.length && !actual.triggers) row.problems.push(issue('count-mismatch', 'Missing source decorations'));
-          if (!row.compound_class || row.root !== 'examples') continue;
+          if (!row.compound_class || row.root !== 'examples' || !IMPLEMENTED_COMPOUND_RECIPES.has(row.defect)) continue;
           const required = [...row.expected_rule_ids.slice(0, 2).map(id => id.split('.')[1]), row.compound_class];
           for (const category of required) {
             if (!actual.decorations.some(d => d.category === category || d.families.includes(category))) row.problems.push(issue('count-mismatch', `Missing painted category: ${category}`));

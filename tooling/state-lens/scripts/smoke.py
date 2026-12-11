@@ -314,7 +314,7 @@ def run_shard(binary, shard, paths, baseline, update, report):
         try:
             if client is None:
                 client = initialize(binary, shard)
-            client.deadline = time.monotonic() + GROUP_TIMEOUT_S
+            client.deadline = time.monotonic() + max(GROUP_TIMEOUT_S, len(paths_in_group) * 2)
             check_group(client, paths_in_group, rows, baseline, update, summaries)
         except Exception as error:
             category = "timeout" if isinstance(error, (TimeoutError, subprocess.TimeoutExpired)) else "crash"

@@ -518,6 +518,47 @@ pub(crate) fn detect(root: Node<'_>, source: &str, report: &mut DocumentReport) 
                 continue;
             };
             trail.push(evidence(append, id.clone()));
+            let ingredient_specs = [
+                (
+                    &ingredients[0],
+                    "shared-state",
+                    "cross-boundary-state-exposure",
+                    Span::of(method),
+                    "Retained per-key position state crosses parse calls on the same receiver.",
+                    vec!["CWE-488".into()],
+                ),
+                (
+                    &ingredients[1],
+                    "unstructured-state",
+                    "lack-of-input-validation",
+                    Span::of(writer),
+                    "Unchecked parse-relative ordinal admits values when retained position exceeds the applied prefix.",
+                    vec!["CWE-20".into()],
+                ),
+            ];
+            for (ev, family, defect, func, explanation, cwes) in ingredient_specs {
+                report.findings.push(Finding {
+                    assessment: FindingAssessment::Candidate,
+                    state_trace: None,
+                    shared_state: None,
+                    division_risk: None,
+                    rule_id: ev.rule_id.clone(),
+                    family: family.into(),
+                    defect: defect.into(),
+                    mechanism: None,
+                    compound: None,
+                    blast_radius: vec![ev.range],
+                    trigger: ev.range,
+                    function: Some(func),
+                    effect: Effect::StructuralSignal,
+                    origin: "direct".into(),
+                    resolution: "local-replay".into(),
+                    explanation: explanation.into(),
+                    evidence: vec![ev.clone()],
+                    call_path: vec![],
+                    related_cwes: cwes,
+                });
+            }
             report.findings.push(Finding {
                 assessment: FindingAssessment::Candidate,
                 state_trace: None,
@@ -525,7 +566,7 @@ pub(crate) fn detect(root: Node<'_>, source: &str, report: &mut DocumentReport) 
                 division_risk: None,
                 rule_id: id,
                 family: "compound-defects".into(),
-                defect: "data-corruption".into(),
+                defect: RECIPE.into(),
                 mechanism: Some(RECIPE.into()),
                 compound: Some(Compound { class: "data-corruption".into(), category: "semantic-corruption".into(), ingredients }),
                 blast_radius: vec![range],
