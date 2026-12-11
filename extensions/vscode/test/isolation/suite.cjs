@@ -74,7 +74,7 @@ exports.run = async () => {
     await until(() => current.api.ui().evidenceUri === current.document.uri.toString() && current.api.applied(current.document.uri.toString()));
     await vscode.commands.executeCommand(`stateLens.${current.language}.details`);
     await until(() => current.api.ui().detailsUri === current.document.uri.toString());
-    assert.equal(current.api.ui().footerText, 'State Lens');
+    assert.match(current.api.ui().footerText, /^State Lens/);
     assert.match(current.api.ui().detailsTitle, /active/);
     assert.match(current.api.ui().detailsText, /findings/);
     assert.match(current.api.ui().tooltipText, /active/);
@@ -95,7 +95,7 @@ exports.run = async () => {
     }
     await vscode.commands.executeCommand(`stateLens.${current.language}.details`);
     assert.equal(current.api.serverRunning(), false);
-    assert.equal(current.api.ui().footerText, 'State Lens');
+    assert.match(current.api.ui().footerText, /^State Lens/);
     assert.match(current.api.ui().detailsTitle, /off$/);
     assert.match(current.api.ui().tooltipText, /\[Enable\]/);
     assert.doesNotMatch(current.api.ui().tooltipText, /Steps/);

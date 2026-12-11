@@ -82,12 +82,7 @@ pub(crate) fn analyze(report: &mut DocumentReport, deadline: Option<std::time::I
                 end: span.end.min(other_span.end),
             };
             if range.start >= range.end
-                || !seen.insert((
-                    class,
-                    range,
-                    first.rule_id.clone(),
-                    second.rule_id.clone(),
-                ))
+                || !seen.insert((class, range, first.rule_id.clone(), second.rule_id.clone()))
             {
                 continue;
             }

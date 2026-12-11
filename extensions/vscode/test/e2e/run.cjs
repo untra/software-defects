@@ -60,7 +60,7 @@ async function main() {
           const workspace = path.join(directory, 'corpus.code-workspace');
           fs.writeFileSync(workspace, JSON.stringify({
             folders: [{ path: workspaceRoot || path.join(ROOT, shard) }],
-            settings: { [`stateLens.${language}.diagnostics`]: true,
+            settings: { [`stateLens.${language}.diagnostics`]: true, [`stateLens.${language}.noiseLevel`]: 'all',
               'typescript.validate.enable': false, 'workbench.editor.enablePreview': false,
               'files.hotExit': 'off', 'window.restoreWindows': 'none' }
           }, null, 2));

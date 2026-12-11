@@ -108,6 +108,8 @@ pub(crate) struct FactIndex {
     pub(crate) has_returns: bool,
     pub(crate) has_indexing: bool,
     pub(crate) has_branches: bool,
+    pub(crate) has_type_ops: bool,
+    pub(crate) has_macros: bool,
     /// Map from node byte span to its AST nesting depth (for O(1) annotation depth lookup).
     pub(crate) depths: HashMap<Span, usize>,
 }
@@ -154,18 +156,17 @@ impl FactIndex {
                 | "assignment"
                 | "augmented_assignment" => index.has_writes = true,
                 "call_expression" | "call" | "new_expression" => index.has_calls = true,
+                "macro_definition" | "macro_invocation" => index.has_macros = true,
+                "field_declaration" if node.child_by_field_name("name").is_none() => {
+                    index.has_macros = true;
+                }
                 "await_expression" | "await" | "yield" | "yield_expression" | "go_statement"
                 | "async" => index.has_async = true,
                 "binary_expression" | "binary_operator" => {
                     index.has_divisions = true;
                 }
-                "for_statement"
-                | "for_in_statement"
-                | "for_expression"
-                | "while_statement"
-                | "while_expression"
-                | "loop_expression"
-                | "do_statement" => index.has_loops = true,
+                "for_statement" | "for_in_statement" | "for_expression" | "while_statement"
+                | "while_expression" | "loop_expression" | "do_statement" => index.has_loops = true,
                 "return_statement" | "return_expression" => index.has_returns = true,
                 "subscript_expression" | "index_expression" | "subscript" => {
                     index.has_indexing = true;
@@ -173,6 +174,13 @@ impl FactIndex {
                 "if_statement" | "if_expression" | "switch_statement" | "ternary_expression" => {
                     index.has_branches = true;
                 }
+                "as_expression"
+                | "type_assertion"
+                | "type_assertion_expression"
+                | "boolean_operator"
+                | "comparison_operator"
+                | "member_expression"
+                | "attribute" => index.has_type_ops = true,
                 _ => {}
             }
             children_buf.clear();

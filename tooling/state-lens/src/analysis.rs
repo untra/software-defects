@@ -653,12 +653,7 @@ fn base_name(expression: &str) -> &str {
         .unwrap_or("")
         .trim()
 }
-fn mutation(
-    facts: &Facts,
-    target: &str,
-    at: Span,
-    indirect: bool,
-) -> Effect {
+fn mutation(facts: &Facts, target: &str, at: Span, indirect: bool) -> Effect {
     let name = base_name(target);
     if name == "this" || name == "self" {
         return Effect::ReceiverMutation;
@@ -722,15 +717,14 @@ fn add(
     {
         return;
     }
-    if matches!(resolution, "candidate")
-        || effect == Effect::StructuralSignal && resolution == "binding-analysis"
+    if (matches!(resolution, "candidate")
+        || effect == Effect::StructuralSignal && resolution == "binding-analysis")
+        && facts.seen_unresolved.insert((trigger, explanation.into()))
     {
-        if facts.seen_unresolved.insert((trigger, explanation.into())) {
-            facts.report.unresolved.push(Unresolved {
-                range: trigger,
-                reason: explanation.into(),
-            });
-        }
+        facts.report.unresolved.push(Unresolved {
+            range: trigger,
+            reason: explanation.into(),
+        });
     }
     let mut finding = Finding {
         tier: SignalTier::LocalSignal,
@@ -760,6 +754,88 @@ fn add(
     };
     finding.tier = crate::rules::classify_tier(&finding);
     facts.report.findings.push(finding);
+}
+
+const BENIGN_RUST_STDLIB_MACROS: &[&str] = &[
+    "matches",
+    "format",
+    "format_args",
+    "write",
+    "writeln",
+    "concat",
+    "stringify",
+    "print",
+    "println",
+    "eprint",
+    "eprintln",
+    "dbg",
+    "assert",
+    "assert_eq",
+    "assert_ne",
+    "debug_assert",
+    "debug_assert_eq",
+    "debug_assert_ne",
+    "panic",
+    "todo",
+    "unimplemented",
+    "unreachable",
+    "compile_error",
+    "cfg",
+    "env",
+    "option_env",
+    "include",
+    "include_str",
+    "include_bytes",
+    "file",
+    "line",
+    "column",
+    "module_path",
+    "concat_bytes",
+    "vec",
+];
+
+fn is_benign_rust_stdlib_macro(node: Node<'_>, source: &str) -> bool {
+    if node.kind() != "macro_invocation" {
+        return false;
+    }
+    let Some(macro_node) = node.child_by_field_name("macro") else {
+        return false;
+    };
+    let raw = text(macro_node, source).trim();
+    let trimmed = raw.strip_prefix("::").unwrap_or(raw);
+    let mut parts = trimmed.split("::").map(str::trim);
+    let Some(first) = parts.next() else {
+        return false;
+    };
+    let name = match parts.last() {
+        Some(last) => {
+            if !matches!(first, "std" | "core" | "alloc") {
+                return false;
+            }
+            last
+        }
+        None => first,
+    };
+    if !BENIGN_RUST_STDLIB_MACROS.contains(&name) {
+        return false;
+    }
+    if name == "vec" {
+        let mut cursor = node.walk();
+        let has_repeat_semicolon = node
+            .children(&mut cursor)
+            .find(|child| child.kind() == "token_tree")
+            .is_some_and(|tree| {
+                let mut tree_cursor = tree.walk();
+                let found = tree
+                    .children(&mut tree_cursor)
+                    .any(|token| token.kind() == ";");
+                found
+            });
+        if has_repeat_semicolon {
+            return false;
+        }
+    }
+    true
 }
 
 const LOCAL_SEMANTIC_STEP: &str = "Local semantic checks";
@@ -1183,7 +1259,18 @@ fn extract(
             "interior" => add(&mut facts,node,defect,Effect::StructuralSignal,"Receiver field uses a potential interior-mutation method; field type is unresolved.","candidate"),
             "numeric" => add(&mut facts,node,defect,Effect::StructuralSignal,"Explicit narrowing, wrapping, or fixed-width arithmetic mechanism.","syntax"),
             "initialization" => add(&mut facts,node,defect,Effect::StructuralSignal,"Default or asserted initialization may require a domain invariant.","candidate"),
-            "macro"|"embedding" => add(&mut facts,node,defect,Effect::StructuralSignal,"Macro or embedding mechanism; expansion and dispatch behavior are not resolved.","candidate"),
+            "macro" | "embedding" => {
+                if !(parsed.language == "rust" && is_benign_rust_stdlib_macro(node, source)) {
+                    add(
+                        &mut facts,
+                        node,
+                        defect,
+                        Effect::StructuralSignal,
+                        "Macro or embedding mechanism; expansion and dispatch behavior are not resolved.",
+                        "candidate",
+                    );
+                }
+            }
             "mixin" if facts.resolve_binding("Object",at).is_none() => {
                 add(&mut facts,node,defect,Effect::StructuralSignal,"Object.assign mutates its target and may overwrite existing properties.","syntax");
             }
@@ -1237,7 +1324,7 @@ fn extract(
         source,
         &mut facts.report,
         &imports,
-        &resolve_ref,
+        resolve_ref,
     );
     crate::shared::analyze(
         &captures,
@@ -1245,10 +1332,10 @@ fn extract(
         source,
         &mut facts.report,
         &imports,
-        &resolve_ref,
+        resolve_ref,
     );
-    crate::contention::analyze(&captures, root, source, &mut facts.report, &resolve_ref);
-    crate::cache::analyze(&captures, root, source, &mut facts.report, &resolve_ref);
+    crate::contention::analyze(&captures, root, source, &mut facts.report, resolve_ref);
+    crate::cache::analyze(&captures, root, source, &mut facts.report, resolve_ref);
     if let Some(lang) = crate::project::Lang::of(&parsed.language) {
         for function in all.iter().filter(|n| lang.functions().contains(&n.kind())) {
             let Some(body) = function.child_by_field_name("body") else {
@@ -1472,48 +1559,50 @@ fn model_call(facts: &mut Facts, node: Node<'_>, callee: Node<'_>, source: &str)
         if MUTATING_METHODS.contains(&text(method, source)) {
             let effect = mutation(facts, text(object, source), at, true);
             // Receiver methods need types; retain a candidate without propagating a guessed effect.
-            let known = facts.resolve_binding(text(object, source), at).is_some_and(|b| {
-                let ty = b.type_name.replace(' ', "");
-                match facts.report.language.as_str() {
-                    "typescript" | "javascript" => {
-                        ty.ends_with("[]")
-                            && matches!(
-                                text(method, source),
-                                "sort"
-                                    | "reverse"
-                                    | "push"
-                                    | "pop"
-                                    | "splice"
-                                    | "shift"
-                                    | "unshift"
-                            )
-                    }
-                    "rust" => {
-                        ((ty.contains("Vec<") || ty.contains("["))
-                            && matches!(
-                                text(method, source),
-                                "sort"
-                                    | "sort_unstable"
-                                    | "reverse"
-                                    | "push"
-                                    | "pop"
-                                    | "insert"
-                                    | "remove"
-                                    | "clear"
-                                    | "append"
-                                    | "truncate"
-                                    | "retain"
-                            ))
-                            || (ty.contains("Atomic")
+            let known = facts
+                .resolve_binding(text(object, source), at)
+                .is_some_and(|b| {
+                    let ty = b.type_name.replace(' ', "");
+                    match facts.report.language.as_str() {
+                        "typescript" | "javascript" => {
+                            ty.ends_with("[]")
                                 && matches!(
                                     text(method, source),
-                                    "fetch_add" | "fetch_sub" | "store"
+                                    "sort"
+                                        | "reverse"
+                                        | "push"
+                                        | "pop"
+                                        | "splice"
+                                        | "shift"
+                                        | "unshift"
+                                )
+                        }
+                        "rust" => {
+                            ((ty.contains("Vec<") || ty.contains("["))
+                                && matches!(
+                                    text(method, source),
+                                    "sort"
+                                        | "sort_unstable"
+                                        | "reverse"
+                                        | "push"
+                                        | "pop"
+                                        | "insert"
+                                        | "remove"
+                                        | "clear"
+                                        | "append"
+                                        | "truncate"
+                                        | "retain"
                                 ))
-                            || (ty.contains("Cell<") && text(method, source) == "set")
+                                || (ty.contains("Atomic")
+                                    && matches!(
+                                        text(method, source),
+                                        "fetch_add" | "fetch_sub" | "store"
+                                    ))
+                                || (ty.contains("Cell<") && text(method, source) == "set")
+                        }
+                        _ => false,
                     }
-                    _ => false,
-                }
-            });
+                });
             add(
                 facts,
                 node,
@@ -1771,12 +1860,21 @@ fn propagate(facts: &mut [Facts], deadline: Option<std::time::Instant>) -> bool 
             facts[d].report.unresolved.push(unknown);
         }
     }
-    let mut seen_effects: HashSet<(usize, Span, Option<Span>, String, Vec<(String, Span)>)> =
-        HashSet::new();
+    type EffectKey = (
+        usize,
+        Span,
+        Option<Span>,
+        String,
+        Vec<(String, Span, String)>,
+    );
+    let mut seen_effects: HashSet<EffectKey> = HashSet::new();
     for (d, doc) in facts.iter().enumerate() {
         for f in &doc.report.findings {
-            let ev_key: Vec<(String, Span)> =
-                f.evidence.iter().map(|e| (e.uri.clone(), e.range)).collect();
+            let ev_key: Vec<(String, Span, String)> = f
+                .evidence
+                .iter()
+                .map(|e| (e.uri.clone(), e.range, e.rule_id.clone()))
+                .collect();
             seen_effects.insert((
                 d,
                 f.trigger,
@@ -1854,10 +1952,10 @@ fn propagate(facts: &mut [Facts], deadline: Option<std::time::Instant>) -> bool 
                     },
                 );
                 propagated.tier = crate::rules::classify_tier(&propagated);
-                let ev_key: Vec<(String, Span)> = propagated
+                let ev_key: Vec<(String, Span, String)> = propagated
                     .evidence
                     .iter()
-                    .map(|e| (e.uri.clone(), e.range))
+                    .map(|e| (e.uri.clone(), e.range, e.rule_id.clone()))
                     .collect();
                 let key = (
                     *d,

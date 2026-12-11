@@ -22,6 +22,8 @@ pub enum FactKind {
     Return,
     Indexing,
     Branch,
+    TypeOp,
+    Macro,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,22 +52,14 @@ pub struct RuleSpec {
 impl RuleSpec {
     /// Phase-1 discovery check: returns true if the document's `FactIndex`
     /// contains any candidate constructs required by this rule's checks.
+    /// Only skips rules whose required AST constructs are universally tracked
+    /// across all 5 language grammars.
     pub(crate) fn has_candidates(&self, facts: &FactIndex) -> bool {
-        self.checks.iter().any(|check| {
-            check.consumes.is_empty()
-                || check.consumes.iter().any(|kind| match kind {
-                    FactKind::Function => facts.has_functions,
-                    FactKind::Binding => facts.has_bindings,
-                    FactKind::Write => facts.has_writes,
-                    FactKind::Call => facts.has_calls,
-                    FactKind::AsyncSite => facts.has_async || facts.has_calls,
-                    FactKind::Division => facts.has_divisions || facts.has_writes,
-                    FactKind::Loop => facts.has_loops,
-                    FactKind::Return => facts.has_returns || facts.has_functions,
-                    FactKind::Indexing => facts.has_indexing || facts.has_calls,
-                    FactKind::Branch => facts.has_branches,
-                })
-        })
+        match self.defect {
+            "for-loop-control-flow" => facts.has_loops,
+            "macro-mixin-misuse" => facts.has_calls || facts.has_macros,
+            _ => true,
+        }
     }
 }
 
@@ -199,7 +193,7 @@ pub const RULES: &[RuleSpec] = &[
         family: C::MutatedState,
         checks: &[CheckSpec {
             id: "object-assign-or-macro",
-            consumes: &[F::Call],
+            consumes: &[F::Call, F::Macro],
             target: E::Expression,
             default_tier: T::LocalSignal,
         }],
@@ -344,7 +338,7 @@ pub const RULES: &[RuleSpec] = &[
         family: C::UnstructuredState,
         checks: &[CheckSpec {
             id: "unvalidated-member-or-type-dispatch",
-            consumes: &[F::Call, F::Branch],
+            consumes: &[F::Call, F::Branch, F::TypeOp],
             target: E::Function,
             default_tier: T::ObservableState,
         }],
@@ -388,7 +382,7 @@ pub const RULES: &[RuleSpec] = &[
         family: C::UnstructuredState,
         checks: &[CheckSpec {
             id: "coercion-or-untyped-operation",
-            consumes: &[F::Division, F::Branch, F::Call],
+            consumes: &[F::Division, F::Branch, F::Call, F::TypeOp],
             target: E::Expression,
             default_tier: T::ObservableState,
         }],
@@ -487,12 +481,13 @@ pub(crate) fn classify_tier(finding: &Finding) -> SignalTier {
             SignalTier::ObservableState
         };
     }
-    if matches!(finding.effect, Effect::LocalMutation | Effect::StructuralSignal)
-        && matches!(
-            finding.resolution.as_str(),
-            "syntax" | "candidate" | "binding-analysis"
-        )
-    {
+    if matches!(
+        finding.effect,
+        Effect::LocalMutation | Effect::StructuralSignal
+    ) && matches!(
+        finding.resolution.as_str(),
+        "syntax" | "candidate" | "binding-analysis"
+    ) {
         return SignalTier::LocalSignal;
     }
     rule_spec(&finding.defect)

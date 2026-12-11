@@ -568,11 +568,8 @@ pub(crate) fn build_annotations(
     for &n in all {
         node_by_span.insert(Span::of(n), n);
     }
-    let functions_by_range: HashMap<Span, &Function> = report
-        .functions
-        .iter()
-        .map(|f| (f.range, f))
-        .collect();
+    let functions_by_range: HashMap<Span, &Function> =
+        report.functions.iter().map(|f| (f.range, f)).collect();
     let mut annotations: Vec<StateAnnotation> = vec![];
     let mut ann_index: HashMap<(StateCategory, AnnotationTarget, Span, AnnotationLabel), usize> =
         HashMap::new();

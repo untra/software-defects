@@ -686,7 +686,8 @@ fn noise_level_and_lens_view_filter_findings_and_annotations() {
     assert!(
         mutated_findings
             .iter()
-            .any(|f| f["finding"]["tier"] == "local-signal" && f["finding"]["defect"] == "var-let-mut"),
+            .any(|f| f["finding"]["tier"] == "local-signal"
+                && f["finding"]["defect"] == "var-let-mut"),
         "all mode should include local-signal var-let-mut findings"
     );
     assert!(

@@ -76,11 +76,7 @@ fn compact_finding(finding: &Finding, compact_trace: bool) -> Finding {
     out
 }
 
-fn filter_document(
-    document: &DocumentReport,
-    noise: NoiseLevel,
-    lens: LensView,
-) -> DocumentReport {
+fn filter_document(document: &DocumentReport, noise: NoiseLevel, lens: LensView) -> DocumentReport {
     let compact_trace = noise != NoiseLevel::All;
     let mut index_map: Vec<Option<usize>> = vec![None; document.findings.len()];
     let mut findings = Vec::new();

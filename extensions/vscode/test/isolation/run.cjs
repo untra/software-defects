@@ -18,6 +18,9 @@ async function main() {
     return path.join(destination, 'extension');
   });
   const workspace = path.join(scratch, 'workspace'); fs.mkdirSync(workspace);
+  const vscodeDir = path.join(workspace, '.vscode'); fs.mkdirSync(vscodeDir);
+  const settings = Object.fromEntries(languages.map(language => [`stateLens.${language}.noiseLevel`, 'all']));
+  fs.writeFileSync(path.join(vscodeDir, 'settings.json'), JSON.stringify(settings, null, 2));
   const script = `import * as fs from 'node:fs';
 async function load(){
   let count=0; count+=1;

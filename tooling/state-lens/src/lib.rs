@@ -6,8 +6,8 @@ pub mod model;
 pub mod rules;
 pub mod server;
 
-mod fact_index;
 mod division;
+mod fact_index;
 
 mod annotations;
 

@@ -518,3 +518,82 @@ fn python_declarations_and_attribute_names_are_not_global_reads() {
         .iter()
         .any(|f| f.effect == Effect::ExternalRead));
 }
+
+#[test]
+fn rust_benign_stdlib_macros_do_not_trigger_macro_mixin_misuse() {
+    let report = engine(
+        "rust",
+        r#"
+fn check(x: i32) -> bool {
+    let items = vec![1, 2, 3];
+    let msg = format!("{:?}", items);
+    assert_eq!(items.len(), 3);
+    println!("{}", msg);
+    matches!(x, 1 | 2) && std::matches!(x, 1..=3)
+}
+"#,
+    )
+    .analyze();
+    let macro_findings: Vec<_> = report.documents[0]
+        .findings
+        .iter()
+        .filter(|f| f.defect == "macro-mixin-misuse")
+        .collect();
+    assert!(
+        macro_findings.is_empty(),
+        "expected no macro-mixin-misuse findings for benign stdlib macros, got: {macro_findings:?}"
+    );
+}
+
+#[test]
+fn rust_custom_macros_and_vec_repeat_trigger_without_regular_calls() {
+    let source = r#"
+macro_rules! custom_add {
+    ($a:expr, $b:expr) => { $a + $b };
+}
+fn compute(x: i32) -> i32 {
+    let repeated = vec![x; 3];
+    let matched = my_crate::matches!(x, 1);
+    let _ = (repeated, matched);
+    custom_add!(x, 1)
+}
+"#;
+    let report = engine("rust", source).analyze();
+    let snippets: Vec<&str> = report.documents[0]
+        .findings
+        .iter()
+        .filter(|f| f.defect == "macro-mixin-misuse")
+        .map(|f| &source[f.trigger.start..f.trigger.end])
+        .collect();
+    assert!(
+        snippets
+            .iter()
+            .any(|s| s.starts_with("macro_rules! custom_add")),
+        "missing macro_definition finding: {snippets:?}"
+    );
+    assert!(
+        snippets.contains(&"custom_add!(x, 1)"),
+        "missing custom macro invocation finding: {snippets:?}"
+    );
+    assert!(
+        snippets.contains(&"my_crate::matches!(x, 1)"),
+        "missing non-stdlib qualified macro finding: {snippets:?}"
+    );
+    assert!(
+        snippets.contains(&"vec![x; 3]"),
+        "missing vec! repeat-clone finding: {snippets:?}"
+    );
+    assert_eq!(snippets.len(), 4, "unexpected macro findings: {snippets:?}");
+}
+
+#[test]
+fn go_struct_embedding_triggers_macro_mixin_misuse_without_calls() {
+    let report = engine("go", "package main\ntype A struct{}\ntype B struct { A }\n").analyze();
+    assert!(
+        report.documents[0]
+            .findings
+            .iter()
+            .any(|f| f.defect == "macro-mixin-misuse"),
+        "expected macro-mixin-misuse finding for Go struct embedding without regular calls"
+    );
+}
