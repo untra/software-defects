@@ -97,6 +97,9 @@ pub(crate) const COMMONJS_EXPORTS: &[&str] = &["exports", "module.exports"];
 pub(crate) const GO_MOD: &str = "go.mod";
 
 pub(crate) struct Source<'a> {
+    pub(crate) recursion_callables: &'a [Span],
+    pub(crate) recursion_sites: &'a [Span],
+    pub(crate) resource_sites: &'a [Span],
     pub uri: &'a str,
     pub path: Option<PathBuf>,
     pub language: &'a str,

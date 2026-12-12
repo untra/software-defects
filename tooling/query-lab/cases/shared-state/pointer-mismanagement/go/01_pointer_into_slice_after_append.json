@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "syntax-candidate",
-  "rationale": "Obtain the element pointer after any reallocating append.",
+  "rationale": "Obtain the element pointer after any reallocating append so writes update the slice's current backing array.",
   "original": {
     "source_hash": "07746f7e83ac138ab7d82d9f2c17710e6cc959ba344753f85283c14c9e54bb69",
     "queries": [
@@ -9,10 +9,66 @@
         "query": "tooling/query-lab/queries/go/shared-state/pointer-mismanagement/signals.scm",
         "captures": [
           {
-            "name": "callee",
+            "name": "_fn",
             "range": [
               210,
               216
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              210,
+              246
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              143,
+              153
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              187,
+              198
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              188,
+              198
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              318,
+              328
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              248,
+              260
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              271,
+              282
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              318,
+              334
             ]
           }
         ]
@@ -26,10 +82,66 @@
         "query": "tooling/query-lab/queries/go/shared-state/pointer-mismanagement/signals.scm",
         "captures": [
           {
-            "name": "callee",
+            "name": "_fn",
             "range": [
               187,
               193
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              187,
+              223
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              143,
+              153
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              235,
+              246
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              236,
+              246
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              318,
+              328
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              248,
+              260
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              271,
+              282
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              318,
+              334
             ]
           }
         ]
@@ -43,5 +155,5 @@
     ],
     "exit_code": 0
   },
-  "analysis_limit": "These are syntax candidates only. append may move the backing array, leaving earlier element pointers dangling into stale memory. Establishing incorrect behavior requires semantic or domain evidence beyond these captures."
+  "analysis_limit": "These are syntax candidates only. append may allocate a new backing array while the saved element pointer keeps the old array alive in garbage-collected memory. Establishing the relationship requires State Lens binding and operation-order resolution."
 }

@@ -9,8 +9,8 @@ LESSON = {
     ],
     "name": "Pointer Mismanagement",
     "tagline": "dangling, double-freed, used-after-free",
-    "essence": "A pointer outlives what it points to, and the bytes start to lie.",
-    "description": "Use-after-free, double-free, and dangling references — roughly 70% of serious CVEs. The bugs the DoD wrote a memo about.",
+    "essence": "A reference outlives its storage, loses its referent, or stays bound to a retired live object.",
+    "description": "Pointer and reference mismanagement spans three distinct lifetime failures: pointers into freed or released storage (native use-after-free, double-free, detached ArrayBuffer, released memoryview), missing referents (nil map lookups, expired weak handles), and live objects that no longer represent the owner's current state (such as a Go element pointer keeping an old slice backing array alive after append, or parameter rebinding in Go, JavaScript, TypeScript, and Python leaving callers bound to the old object).",
     "examples": [
         {
             "title": "Use-After-Free & Double-Free",

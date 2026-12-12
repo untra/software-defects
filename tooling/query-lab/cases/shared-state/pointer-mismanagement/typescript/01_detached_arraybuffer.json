@@ -9,10 +9,115 @@
         "query": "tooling/query-lab/queries/typescript/shared-state/pointer-mismanagement/signals.scm",
         "captures": [
           {
-            "name": "callee",
+            "name": "_ctor",
+            "range": [
+              181,
+              191
+            ]
+          },
+          {
+            "name": "_fn",
             "range": [
               111,
               126
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              205,
+              209
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              269,
+              275
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              111,
+              158
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              177,
+              215
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              66,
+              72
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              177,
+              204
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              277,
+              280
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              282,
+              283
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              177,
+              209
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              231,
+              243
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              263,
+              275
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              263,
+              299
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              301,
+              312
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              329,
+              341
             ]
           }
         ]
@@ -26,10 +131,115 @@
         "query": "tooling/query-lab/queries/typescript/shared-state/pointer-mismanagement/signals.scm",
         "captures": [
           {
-            "name": "callee",
+            "name": "_ctor",
+            "range": [
+              157,
+              167
+            ]
+          },
+          {
+            "name": "_fn",
             "range": [
               111,
               126
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              181,
+              185
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              245,
+              251
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              111,
+              134
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              153,
+              191
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              66,
+              72
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              153,
+              180
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              253,
+              256
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              258,
+              259
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              153,
+              185
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              207,
+              219
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              239,
+              251
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              239,
+              275
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              277,
+              288
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              305,
+              317
             ]
           }
         ]

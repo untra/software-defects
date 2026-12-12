@@ -218,6 +218,9 @@ struct Parsed {
 }
 #[derive(Clone)]
 struct Facts {
+    recursion_sites: Vec<Span>,
+    recursion_callables: Vec<Span>,
+    resource_sites: Vec<Span>,
     report: DocumentReport,
     bindings: Vec<Binding>,
     bindings_by_name: HashMap<String, Vec<usize>>,
@@ -551,7 +554,12 @@ impl Engine {
         if !propagate(&mut facts, deadline()) {
             skipped_batches.push("Cross-file call propagation");
         }
-        let project_checks: [(&str, ProjectCheck); 2] = [
+        let project_checks: [(&str, ProjectCheck); 4] = [
+            (crate::recursion::DEFECT, crate::recursion::analyze),
+            (
+                crate::resource_leaks::DEFECT,
+                crate::resource_leaks::analyze,
+            ),
             (crate::hermetic::DEFECT, crate::hermetic::analyze),
             (crate::volatile::DEFECT, crate::volatile::analyze),
         ];
@@ -565,6 +573,9 @@ impl Engine {
                     .iter()
                     .map(|f| crate::project::Source {
                         uri: &f.report.uri,
+                        recursion_sites: &f.recursion_sites,
+                        recursion_callables: &f.recursion_callables,
+                        resource_sites: &f.resource_sites,
                         path: uri_path(&f.report.uri),
                         language: &f.report.language,
                         text: &f.source,
@@ -908,6 +919,21 @@ fn extract(
     functions.sort_by_key(|f| f.range.start);
     functions.dedup_by_key(|f| f.range);
     let mut facts = Facts {
+        recursion_callables: captures
+            .iter()
+            .filter(|(_, name, node)| *name == "recursive_callable" && !node.has_error())
+            .map(|(_, _, node)| Span::of(*node))
+            .collect(),
+        recursion_sites: captures
+            .iter()
+            .filter(|(_, name, node)| *name == "recursive_call" && !node.has_error())
+            .map(|(_, _, node)| Span::of(*node))
+            .collect(),
+        resource_sites: captures
+            .iter()
+            .filter(|(_, name, node)| name.starts_with("resource_") && !node.has_error())
+            .map(|(_, _, node)| Span::of(*node))
+            .collect(),
         report: DocumentReport {
             state_graph: None,
             annotations: vec![],
@@ -1336,6 +1362,7 @@ fn extract(
     );
     crate::contention::analyze(&captures, root, source, &mut facts.report, resolve_ref);
     crate::cache::analyze(&captures, root, source, &mut facts.report, resolve_ref);
+    crate::pointer::analyze(&captures, root, source, &mut facts.report, resolve_ref);
     if let Some(lang) = crate::project::Lang::of(&parsed.language) {
         for function in all.iter().filter(|n| lang.functions().contains(&n.kind())) {
             let Some(body) = function.child_by_field_name("body") else {

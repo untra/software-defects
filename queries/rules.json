@@ -2131,6 +2131,331 @@
         "CWE-704"
       ],
       "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
+    },
+    {
+      "id": "python.shared-state.stack-overflow",
+      "language": "python",
+      "family": "shared-state",
+      "defect": "stack-overflow",
+      "grammar_version": "0.25.0",
+      "query": "python/shared-state/stack-overflow/signals.scm",
+      "evidence_level": "syntax-and-supported-binding-analysis",
+      "limitation": "Resolved synchronous recursion under supported control-flow and binding patterns. Runtime stack exhaustion depends on execution and input.",
+      "related_cwes": [
+        "CWE-674"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
+      "captures": [
+        "recursive_callable",
+        "recursive_target",
+        "recursive_call"
+      ]
+    },
+    {
+      "id": "javascript.shared-state.stack-overflow",
+      "language": "javascript",
+      "family": "shared-state",
+      "defect": "stack-overflow",
+      "grammar_version": "0.25.0",
+      "query": "javascript/shared-state/stack-overflow/signals.scm",
+      "evidence_level": "syntax-and-supported-binding-analysis",
+      "limitation": "Resolved synchronous recursion under supported control-flow and binding patterns. Runtime stack exhaustion depends on execution and input.",
+      "related_cwes": [
+        "CWE-674"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
+      "captures": [
+        "recursive_callable",
+        "recursive_target",
+        "recursive_call"
+      ]
+    },
+    {
+      "id": "typescript.shared-state.stack-overflow",
+      "language": "typescript",
+      "family": "shared-state",
+      "defect": "stack-overflow",
+      "grammar_version": "0.23.2",
+      "query": "typescript/shared-state/stack-overflow/signals.scm",
+      "evidence_level": "syntax-and-supported-binding-analysis",
+      "limitation": "Resolved synchronous recursion under supported control-flow and binding patterns. Runtime stack exhaustion depends on execution and input.",
+      "related_cwes": [
+        "CWE-674"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
+      "captures": [
+        "recursive_callable",
+        "recursive_target",
+        "recursive_call"
+      ]
+    },
+    {
+      "id": "rust.shared-state.stack-overflow",
+      "language": "rust",
+      "family": "shared-state",
+      "defect": "stack-overflow",
+      "grammar_version": "0.24.0",
+      "query": "rust/shared-state/stack-overflow/signals.scm",
+      "evidence_level": "syntax-and-supported-binding-analysis",
+      "limitation": "Resolved synchronous recursion under supported control-flow and binding patterns. Runtime stack exhaustion depends on execution and input.",
+      "related_cwes": [
+        "CWE-674"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
+      "captures": [
+        "recursive_callable",
+        "recursive_target",
+        "recursive_call"
+      ]
+    },
+    {
+      "id": "go.shared-state.stack-overflow",
+      "language": "go",
+      "family": "shared-state",
+      "defect": "stack-overflow",
+      "grammar_version": "0.25.0",
+      "query": "go/shared-state/stack-overflow/signals.scm",
+      "evidence_level": "syntax-and-supported-binding-analysis",
+      "limitation": "Resolved synchronous recursion under supported control-flow and binding patterns. Runtime stack exhaustion depends on execution and input.",
+      "related_cwes": [
+        "CWE-674"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
+      "captures": [
+        "recursive_callable",
+        "recursive_target",
+        "recursive_call"
+      ]
+    },
+    {
+      "id": "go.shared-state.pointer-mismanagement",
+      "language": "go",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "grammar_version": "0.25.0",
+      "query": "go/shared-state/pointer-mismanagement/signals.scm",
+      "captures": [
+        "pointer_origin",
+        "pointer_invalidation",
+        "pointer_use"
+      ],
+      "evidence_level": "bounded-local-relationship-candidate",
+      "limitation": "Bounded lexical binding, owner identity, and operation-order analysis. Dynamic dispatch, ambiguous keys, slice capacity, and interprocedural aliasing beyond resolved helpers remain unresolved.",
+      "related_cwes": [
+        "CWE-476",
+        "CWE-416",
+        "CWE-415"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
+    },
+    {
+      "id": "rust.shared-state.pointer-mismanagement",
+      "language": "rust",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "grammar_version": "0.24.0",
+      "query": "rust/shared-state/pointer-mismanagement/signals.scm",
+      "captures": [
+        "pointer_origin",
+        "pointer_invalidation",
+        "pointer_use"
+      ],
+      "evidence_level": "bounded-local-relationship-candidate",
+      "limitation": "Bounded lexical binding, owner identity, and operation-order analysis. Unsafe FFI, dynamic dispatch, ambiguous keys, and interprocedural raw-pointer aliasing remain unresolved.",
+      "related_cwes": [
+        "CWE-476",
+        "CWE-416",
+        "CWE-415"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
+    },
+    {
+      "id": "javascript.shared-state.pointer-mismanagement",
+      "language": "javascript",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "grammar_version": "0.25.0",
+      "query": "javascript/shared-state/pointer-mismanagement/signals.scm",
+      "captures": [
+        "pointer_origin",
+        "pointer_invalidation",
+        "pointer_use"
+      ],
+      "evidence_level": "bounded-local-relationship-candidate",
+      "limitation": "Bounded lexical binding, owner identity, and operation-order analysis. Dynamic dispatch, computed keys, and cross-module buffer aliasing remain unresolved.",
+      "related_cwes": [
+        "CWE-476",
+        "CWE-416",
+        "CWE-415"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
+    },
+    {
+      "id": "typescript.shared-state.pointer-mismanagement",
+      "language": "typescript",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "grammar_version": "0.23.2",
+      "query": "typescript/shared-state/pointer-mismanagement/signals.scm",
+      "captures": [
+        "pointer_origin",
+        "pointer_invalidation",
+        "pointer_use"
+      ],
+      "evidence_level": "bounded-local-relationship-candidate",
+      "limitation": "Bounded lexical binding, owner identity, and operation-order analysis. Dynamic dispatch, computed keys, and cross-module buffer aliasing remain unresolved.",
+      "related_cwes": [
+        "CWE-476",
+        "CWE-416",
+        "CWE-415"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
+    },
+    {
+      "id": "python.shared-state.pointer-mismanagement",
+      "language": "python",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "grammar_version": "0.25.0",
+      "query": "python/shared-state/pointer-mismanagement/signals.scm",
+      "captures": [
+        "pointer_origin",
+        "pointer_invalidation",
+        "pointer_use"
+      ],
+      "evidence_level": "bounded-local-relationship-candidate",
+      "limitation": "Bounded lexical binding, owner identity, and operation-order analysis. Dynamic dispatch, arbitrary weakref lifetimes, and cross-module buffer exports remain unresolved.",
+      "related_cwes": [
+        "CWE-476",
+        "CWE-416",
+        "CWE-415"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
+    },
+    {
+      "id": "javascript.shared-state.resource-leaks",
+      "language": "javascript",
+      "family": "shared-state",
+      "defect": "resource-leaks",
+      "grammar_version": "0.25.0",
+      "query": "javascript/shared-state/resource-leaks/signals.scm",
+      "evidence_level": "syntax-and-supported-binding-analysis",
+      "limitation": "Bounded lifecycle, identity, and control-flow analysis across recognized EventEmitter, interval, and file handle APIs. Dynamic dispatch and unresolved ownership transfers remain lower confidence.",
+      "related_cwes": [
+        "CWE-404",
+        "CWE-772",
+        "CWE-401",
+        "CWE-459",
+        "CWE-775"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
+      "captures": [
+        "resource_callable",
+        "resource_call",
+        "resource_new",
+        "resource_cleanup",
+        "resource_loop"
+      ]
+    },
+    {
+      "id": "typescript.shared-state.resource-leaks",
+      "language": "typescript",
+      "family": "shared-state",
+      "defect": "resource-leaks",
+      "grammar_version": "0.23.2",
+      "query": "typescript/shared-state/resource-leaks/signals.scm",
+      "evidence_level": "syntax-and-supported-binding-analysis",
+      "limitation": "Bounded lifecycle, alias/assertion identity, and control-flow analysis across recognized EventEmitter, interval, and file handle APIs. Dynamic dispatch and unresolved ownership transfers remain lower confidence.",
+      "related_cwes": [
+        "CWE-404",
+        "CWE-772",
+        "CWE-401",
+        "CWE-459",
+        "CWE-775"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
+      "captures": [
+        "resource_callable",
+        "resource_call",
+        "resource_new",
+        "resource_cleanup",
+        "resource_assertion",
+        "resource_loop"
+      ]
+    },
+    {
+      "id": "go.shared-state.resource-leaks",
+      "language": "go",
+      "family": "shared-state",
+      "defect": "resource-leaks",
+      "grammar_version": "0.25.0",
+      "query": "go/shared-state/resource-leaks/signals.scm",
+      "evidence_level": "syntax-and-supported-binding-analysis",
+      "limitation": "Bounded lifecycle, defer-scope, and control-flow analysis for recognized file and HTTP response acquisitions. Unresolved ownership transfers and goroutine lifetimes remain lower confidence.",
+      "related_cwes": [
+        "CWE-404",
+        "CWE-772",
+        "CWE-401",
+        "CWE-459",
+        "CWE-775"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
+      "captures": [
+        "resource_callable",
+        "resource_call",
+        "resource_defer",
+        "resource_loop"
+      ]
+    },
+    {
+      "id": "python.shared-state.resource-leaks",
+      "language": "python",
+      "family": "shared-state",
+      "defect": "resource-leaks",
+      "grammar_version": "0.25.0",
+      "query": "python/shared-state/resource-leaks/signals.scm",
+      "evidence_level": "syntax-and-supported-binding-analysis",
+      "limitation": "Bounded lifecycle, exception-path, and helper-resolved callback registry analysis. Dynamic dispatch and unresolved ownership transfers remain lower confidence.",
+      "related_cwes": [
+        "CWE-404",
+        "CWE-772",
+        "CWE-401",
+        "CWE-459",
+        "CWE-775"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
+      "captures": [
+        "resource_callable",
+        "resource_call",
+        "resource_raise",
+        "resource_cleanup",
+        "resource_loop"
+      ]
+    },
+    {
+      "id": "rust.shared-state.resource-leaks",
+      "language": "rust",
+      "family": "shared-state",
+      "defect": "resource-leaks",
+      "grammar_version": "0.24.0",
+      "query": "rust/shared-state/resource-leaks/signals.scm",
+      "evidence_level": "syntax-and-supported-binding-analysis",
+      "limitation": "Bounded Drop-destructor and local Rc/Arc strong-edge cycle analysis. Cross-crate trait objects and unsafe FFI ownership transfers remain unresolved.",
+      "related_cwes": [
+        "CWE-404",
+        "CWE-772",
+        "CWE-401",
+        "CWE-459",
+        "CWE-775"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability.",
+      "captures": [
+        "resource_callable",
+        "resource_call",
+        "resource_drop_trait",
+        "resource_drop_impl",
+        "resource_loop"
+      ]
     }
   ]
 }

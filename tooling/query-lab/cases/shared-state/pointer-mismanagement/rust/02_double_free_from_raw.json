@@ -9,17 +9,31 @@
         "query": "tooling/query-lab/queries/rust/shared-state/pointer-mismanagement/signals.scm",
         "captures": [
           {
-            "name": "callee",
+            "name": "_fn",
             "range": [
               99,
               107
             ]
           },
           {
-            "name": "callee",
+            "name": "_fn",
             "range": [
               195,
               203
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              190,
+              211
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              94,
+              126
             ]
           }
         ]
@@ -31,7 +45,22 @@
     "queries": [
       {
         "query": "tooling/query-lab/queries/rust/shared-state/pointer-mismanagement/signals.scm",
-        "captures": []
+        "captures": [
+          {
+            "name": "pointer_origin",
+            "range": [
+              407,
+              418
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              431,
+              442
+            ]
+          }
+        ]
       }
     ]
   },

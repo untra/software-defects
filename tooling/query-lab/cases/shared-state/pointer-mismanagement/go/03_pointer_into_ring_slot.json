@@ -7,7 +7,99 @@
     "queries": [
       {
         "query": "tooling/query-lab/queries/go/shared-state/pointer-mismanagement/signals.scm",
-        "captures": []
+        "captures": [
+          {
+            "name": "pointer_origin",
+            "range": [
+              160,
+              167
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              201,
+              226
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              202,
+              226
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              202,
+              209
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              210,
+              216
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              228,
+              233
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              239,
+              245
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              303,
+              312
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              353,
+              362
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              400,
+              409
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              449,
+              459
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              499,
+              507
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              509,
+              521
+            ]
+          }
+        ]
       }
     ]
   },
@@ -16,7 +108,113 @@
     "queries": [
       {
         "query": "tooling/query-lab/queries/go/shared-state/pointer-mismanagement/signals.scm",
-        "captures": []
+        "captures": [
+          {
+            "name": "pointer_origin",
+            "range": [
+              160,
+              167
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              201,
+              226
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              202,
+              226
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              271,
+              276
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              202,
+              209
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              210,
+              216
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              228,
+              233
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              239,
+              245
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              257,
+              262
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              319,
+              328
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              369,
+              378
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              416,
+              425
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              465,
+              475
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              515,
+              523
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              525,
+              537
+            ]
+          }
+        ]
       }
     ]
   },

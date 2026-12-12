@@ -1308,28 +1308,135 @@
       "defect": "pointer-mismanagement",
       "mechanisms": [
         {
-          "id": "query-signals",
-          "summary": "Structural signals from the defect's query pack.",
+          "id": "freed-or-released-storage",
+          "summary": "Access to freed, detached, or released storage, or resize blocked by an active buffer export.",
           "cells": {
             "go": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "not-applicable",
+              "reason": "Safe Go is garbage-collected and has no manual free, buffer transfer detach, or explicit memoryview export lock.",
+              "guarantee": "Go garbage collection keeps referenced backing storage alive until unreachable; unsafe.Pointer FFI is outside safe Go."
             },
             "javascript": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "supported",
+              "role_fixtures": true
             },
             "python": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "supported",
+              "role_fixtures": true
             },
             "rust": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "supported",
+              "role_fixtures": true
             },
             "typescript": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "supported",
+              "role_fixtures": true
+            }
+          }
+        },
+        {
+          "id": "missing-referent",
+          "summary": "Unchecked dereference of a nil pointer lookup or access to an expired weak reference.",
+          "cells": {
+            "go": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "javascript": {
+              "status": "candidate-only",
+              "reason": "WeakRef.deref() lifetimes depend on garbage collection and are not modeled as deterministic invalidations."
+            },
+            "python": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "rust": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "typescript": {
+              "status": "candidate-only",
+              "reason": "WeakRef.deref() lifetimes depend on garbage collection and are not modeled as deterministic invalidations."
+            }
+          }
+        },
+        {
+          "id": "stale-owner-reference",
+          "summary": "Live object reference or element pointer used after the owner replaces the entry or reallocates its backing storage.",
+          "cells": {
+            "go": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "javascript": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "python": {
+              "status": "candidate-only",
+              "reason": "Arbitrary dict/attribute replacement aliasing beyond resolved helpers and weak caches is not modeled."
+            },
+            "rust": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "typescript": {
+              "status": "supported",
+              "role_fixtures": true
+            }
+          }
+        },
+        {
+          "id": "parameter-rebinding",
+          "summary": "Helper rebinds its pointer or object parameter locally while the caller continues observing its original value.",
+          "cells": {
+            "go": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "javascript": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "python": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "rust": {
+              "status": "not-applicable",
+              "reason": "Rust distinguishes mutating a referent via &mut T from rebinding a local variable; the borrow checker and move semantics prevent silent pass-by-value pointer rebinding.",
+              "guarantee": "Rebinding a local parameter in Rust cannot silently masquerade as updating a caller's binding."
+            },
+            "typescript": {
+              "status": "supported",
+              "role_fixtures": true
+            }
+          }
+        },
+        {
+          "id": "reused-buffer-view",
+          "summary": "Retained view or slot pointer over reused storage is consumed after later writes overwrite the same storage.",
+          "cells": {
+            "go": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "javascript": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "python": {
+              "status": "candidate-only",
+              "reason": "Bytearray mutation through aliased memoryviews without resize is not yet modeled separately from export-lock/release checks."
+            },
+            "rust": {
+              "status": "not-applicable",
+              "reason": "Safe Rust's borrow checker prevents aliasing a mutable overwrite with an active immutable slice view.",
+              "guarantee": "Aliasing XOR mutability rejects overlapping mutable buffer overwrites while a safe slice view is live."
+            },
+            "typescript": {
+              "status": "supported",
+              "role_fixtures": true
             }
           }
         }
@@ -1772,28 +1879,176 @@
       "defect": "resource-leaks",
       "mechanisms": [
         {
-          "id": "query-signals",
-          "summary": "Structural signals from the defect's query pack.",
+          "id": "unremoved-listener",
+          "summary": "A handler registers a callback on a longer-lived EventEmitter or module-level registry and exits with that exact callback still attached.",
           "cells": {
-            "go": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
-            },
             "javascript": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
-            },
-            "python": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
-            },
-            "rust": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "supported",
+              "role_fixtures": true
             },
             "typescript": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "python": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "go": {
               "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "reason": "Channel and callback registry subscriptions are not yet modeled for Go."
+            },
+            "rust": {
+              "status": "not-applicable",
+              "reason": "The borrow checker rejects escaping closures that borrow local state without explicit shared ownership.",
+              "guarantee": "Borrow checker enforces closure lifetimes; retaining shared state requires explicit reference counting.",
+              "escape_hatch": "rc-reference-cycle"
+            }
+          }
+        },
+        {
+          "id": "uncleared-timer",
+          "summary": "A repeating interval handle is started without a matching clearInterval on the same handle across teardown or exit.",
+          "cells": {
+            "javascript": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "typescript": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "go": {
+              "status": "planned",
+              "reason": "Goroutine-bound time.Tick and time.NewTicker lifetimes are not yet modeled."
+            },
+            "python": {
+              "status": "not-applicable",
+              "reason": "threading.Timer is a one-shot timer; joining waits for completion before the owner exits.",
+              "guarantee": "Python stdlib has no repeating setInterval timer handle; one-shot Timer completes on join()."
+            },
+            "rust": {
+              "status": "not-applicable",
+              "reason": "Rust stdlib has no ambient global repeating interval timer.",
+              "guarantee": "Timers require explicit runtime handles with RAII Drop or explicit task ownership."
+            }
+          }
+        },
+        {
+          "id": "unclosed-handle-on-error",
+          "summary": "A closeable file or HTTP response handle is acquired, and an early error return or exception/rejection path exits without closing that handle.",
+          "cells": {
+            "javascript": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "typescript": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "go": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "python": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "rust": {
+              "status": "not-applicable",
+              "reason": "RAII Drop closes File and resource guards automatically on early return and stack unwind.",
+              "guarantee": "Deterministic Drop runs on every scope exit unless explicitly suppressed.",
+              "escape_hatch": "forgotten-drop-guard"
+            }
+          }
+        },
+        {
+          "id": "deferred-close-in-loop",
+          "summary": "A resource is acquired inside a repeatable loop and its defer Close() belongs to the enclosing function, keeping handles live across iterations.",
+          "cells": {
+            "go": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "javascript": {
+              "status": "not-applicable",
+              "reason": "JavaScript has no function-scoped defer statement; finally executes at try-block exit.",
+              "guarantee": "try/finally is block-scoped and runs before the next loop iteration."
+            },
+            "typescript": {
+              "status": "not-applicable",
+              "reason": "TypeScript has no function-scoped defer statement; finally executes at try-block exit.",
+              "guarantee": "try/finally is block-scoped and runs before the next loop iteration."
+            },
+            "python": {
+              "status": "not-applicable",
+              "reason": "Python has no function-scoped defer statement; with and finally execute at block exit.",
+              "guarantee": "with/finally blocks release before the loop advances to the next iteration."
+            },
+            "rust": {
+              "status": "not-applicable",
+              "reason": "Rust has no function-scoped defer statement; Drop runs at the end of each loop iteration's block scope.",
+              "guarantee": "Block-scoped RAII Drop releases loop-local handles at iteration end."
+            }
+          }
+        },
+        {
+          "id": "forgotten-drop-guard",
+          "summary": "A value whose Drop implementation releases a resource reaches std::mem::forget, skipping its destructor.",
+          "cells": {
+            "rust": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "javascript": {
+              "status": "not-applicable",
+              "reason": "JavaScript has no deterministic Drop trait or mem::forget destructor-skipping primitive.",
+              "guarantee": "Cleanup is explicit via close/off/finally rather than deterministic destructors."
+            },
+            "typescript": {
+              "status": "not-applicable",
+              "reason": "TypeScript has no deterministic Drop trait or mem::forget destructor-skipping primitive.",
+              "guarantee": "Cleanup is explicit via close/off/finally rather than deterministic destructors."
+            },
+            "go": {
+              "status": "not-applicable",
+              "reason": "Go has no deterministic Drop trait or mem::forget destructor-skipping primitive.",
+              "guarantee": "Cleanup is explicit via Close() or defer rather than deterministic destructors."
+            },
+            "python": {
+              "status": "not-applicable",
+              "reason": "Python has no std::mem::forget primitive that suppresses deterministic RAII destructors.",
+              "guarantee": "Cleanup is explicit via with/finally/close() rather than Rust Drop."
+            }
+          }
+        },
+        {
+          "id": "rc-reference-cycle",
+          "summary": "Local Rc or Arc allocations form a strong reference cycle through interior mutability that survives the local owners leaving scope.",
+          "cells": {
+            "rust": {
+              "status": "supported",
+              "role_fixtures": true
+            },
+            "javascript": {
+              "status": "not-applicable",
+              "reason": "JavaScript uses a tracing garbage collector that reclaims unreachable object cycles.",
+              "guarantee": "Tracing GC collects cyclic graphs once unreachable from roots."
+            },
+            "typescript": {
+              "status": "not-applicable",
+              "reason": "TypeScript runs on a tracing garbage collector that reclaims unreachable object cycles.",
+              "guarantee": "Tracing GC collects cyclic graphs once unreachable from roots."
+            },
+            "go": {
+              "status": "not-applicable",
+              "reason": "Go uses a tracing garbage collector that reclaims unreachable pointer cycles.",
+              "guarantee": "Tracing GC collects cyclic graphs once unreachable from roots."
+            },
+            "python": {
+              "status": "not-applicable",
+              "reason": "CPython includes a cyclic garbage collector in addition to reference counting.",
+              "guarantee": "Cyclic GC detects and reclaims unreachable reference cycles."
             }
           }
         }
@@ -1804,28 +2059,28 @@
       "defect": "stack-overflow",
       "mechanisms": [
         {
-          "id": "query-signals",
-          "summary": "Structural signals from the defect's query pack.",
+          "id": "uncontrolled-recursion",
+          "summary": "A resolved synchronous call cycle can repeatedly add stack frames.",
           "cells": {
             "go": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "supported",
+              "role_fixtures": true
             },
             "javascript": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "supported",
+              "role_fixtures": true
             },
             "python": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "supported",
+              "role_fixtures": true
             },
             "rust": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "supported",
+              "role_fixtures": true
             },
             "typescript": {
-              "status": "planned",
-              "reason": "No production query pack or semantic model exists for this language yet."
+              "status": "supported",
+              "role_fixtures": true
             }
           }
         }

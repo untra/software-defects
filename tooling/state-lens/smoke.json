@@ -14389,7 +14389,9 @@
       "source_hash": "07746f7e83ac138ab7d82d9f2c17710e6cc959ba344753f85283c14c9e54bb69",
       "parse_errors": false,
       "rule_ids": {
+        "go.compound-defects.nondeterminism.potential-overlap": 1,
         "go.mutated-state.var-let-mut": 5,
+        "go.shared-state.pointer-mismanagement": 1,
         "go.unstructured-state.unconstrained-inputs": 2
       },
       "hinted_functions": 1
@@ -14398,9 +14400,12 @@
       "source_hash": "e673648c6c5be90e46609c0e612a8e28fb356fb0d34d979f4c79f00491ff0776",
       "parse_errors": false,
       "rule_ids": {
+        "go.compound-defects.data-corruption.potential-overlap": 1,
+        "go.compound-defects.nondeterminism.potential-overlap": 1,
         "go.mutated-state.impure-functions": 3,
         "go.mutated-state.var-let-mut": 1,
         "go.shared-state.cross-boundary-state-exposure": 1,
+        "go.shared-state.pointer-mismanagement": 1,
         "go.unstructured-state.lack-of-input-validation": 1
       },
       "hinted_functions": 2
@@ -14413,6 +14418,7 @@
         "go.mutated-state.increment-decrement-operators": 1,
         "go.mutated-state.this-mutation": 1,
         "go.mutated-state.var-let-mut": 4,
+        "go.shared-state.pointer-mismanagement": 1,
         "go.unstructured-state.divide-by-zero": 1,
         "go.unstructured-state.lack-of-input-validation": 1
       },
@@ -14422,7 +14428,9 @@
       "source_hash": "b1e5e6e626dfb24ff91efec9369caa775a8f52d17a4e024fd707e0aae2b1a76f",
       "parse_errors": false,
       "rule_ids": {
+        "javascript.compound-defects.data-corruption.potential-overlap": 6,
         "javascript.mutated-state.aliasing-mutable-defaults": 1,
+        "javascript.shared-state.pointer-mismanagement": 1,
         "javascript.unstructured-state.duck-typing-without-contracts": 3,
         "javascript.unstructured-state.lack-of-input-validation": 3,
         "javascript.unstructured-state.unconstrained-inputs": 1
@@ -14433,9 +14441,12 @@
       "source_hash": "553ae6030efe6bc7cc46429432e5f8419893e4c3ae7a97cd34c060a35619943b",
       "parse_errors": false,
       "rule_ids": {
+        "javascript.compound-defects.data-corruption.potential-overlap": 2,
+        "javascript.compound-defects.nondeterminism.potential-overlap": 1,
         "javascript.mutated-state.impure-functions": 3,
         "javascript.mutated-state.var-let-mut": 2,
         "javascript.shared-state.cross-boundary-state-exposure": 2,
+        "javascript.shared-state.pointer-mismanagement": 1,
         "javascript.unstructured-state.duck-typing-without-contracts": 2
       },
       "hinted_functions": 1
@@ -14444,7 +14455,9 @@
       "source_hash": "289e71ceebff881f18e7b56cb92e49c1de95b8949998e49de3872f36f662b244",
       "parse_errors": false,
       "rule_ids": {
+        "python.compound-defects.data-corruption.potential-overlap": 1,
         "python.mutated-state.var-let-mut": 2,
+        "python.shared-state.pointer-mismanagement": 1,
         "python.unstructured-state.unconstrained-inputs": 1
       },
       "hinted_functions": 1
@@ -14454,6 +14467,7 @@
       "parse_errors": false,
       "rule_ids": {
         "python.mutated-state.var-let-mut": 5,
+        "python.shared-state.pointer-mismanagement": 1,
         "python.unstructured-state.lack-of-input-validation": 2
       },
       "hinted_functions": 2
@@ -14463,8 +14477,9 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 2,
+        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
+        "rust.shared-state.pointer-mismanagement": 1,
         "rust.unstructured-state.unconstrained-inputs": 3
       },
       "hinted_functions": 1
@@ -14473,16 +14488,18 @@
       "source_hash": "623061fd9179003d507b347507aeaca8afdc09143ed84c5a1f0b9a6608ff7b7a",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
+        "rust.shared-state.pointer-mismanagement": 1,
         "rust.unstructured-state.lack-of-input-validation": 2
       },
-      "hinted_functions": 2
+      "hinted_functions": 3
     },
     "examples/shared-state/pointer-mismanagement/typescript/01_detached_arraybuffer.ts": {
       "source_hash": "b42f19a4ff117b8312f949f74d65ab8d5817016db886b8ed85e39648af1c3a85",
       "parse_errors": false,
       "rule_ids": {
+        "typescript.compound-defects.data-corruption.potential-overlap": 4,
         "typescript.mutated-state.aliasing-mutable-defaults": 1,
+        "typescript.shared-state.pointer-mismanagement": 1,
         "typescript.unstructured-state.lack-of-input-validation": 3,
         "typescript.unstructured-state.unconstrained-inputs": 1
       },
@@ -14492,9 +14509,11 @@
       "source_hash": "faad011a5d23b0e6c4766143d7f3be4f0b03f7f324c47e7c69fcf673ad4b161b",
       "parse_errors": false,
       "rule_ids": {
+        "typescript.compound-defects.nondeterminism.potential-overlap": 1,
         "typescript.mutated-state.impure-functions": 3,
         "typescript.mutated-state.var-let-mut": 2,
-        "typescript.shared-state.cross-boundary-state-exposure": 2
+        "typescript.shared-state.cross-boundary-state-exposure": 2,
+        "typescript.shared-state.pointer-mismanagement": 1
       },
       "hinted_functions": 1
     },
@@ -15393,6 +15412,7 @@
         "go.mutated-state.impure-functions": 3,
         "go.mutated-state.var-let-mut": 3,
         "go.shared-state.cross-boundary-state-exposure": 1,
+        "go.shared-state.stack-overflow": 1,
         "go.unstructured-state.lack-of-input-validation": 1,
         "go.unstructured-state.unconstrained-inputs": 3
       },
@@ -15405,6 +15425,7 @@
         "go.mutated-state.impure-functions": 4,
         "go.mutated-state.var-let-mut": 3,
         "go.shared-state.cross-boundary-state-exposure": 1,
+        "go.shared-state.stack-overflow": 1,
         "go.unstructured-state.missing-undefined-returns": 7
       },
       "hinted_functions": 3
@@ -15413,11 +15434,13 @@
       "source_hash": "15c34d102e019e4ed5a4a63d517842c7f84bd04f7534e10c1f81e27a45de7e1f",
       "parse_errors": false,
       "rule_ids": {
+        "javascript.compound-defects.data-corruption.potential-overlap": 1,
         "javascript.compound-defects.runtime-errors.potential-overlap": 3,
         "javascript.mutated-state.for-loop-control-flow": 1,
         "javascript.mutated-state.improper-initialization": 1,
         "javascript.mutated-state.var-let-mut": 2,
         "javascript.shared-state.cross-boundary-state-exposure": 1,
+        "javascript.shared-state.stack-overflow": 1,
         "javascript.unstructured-state.duck-typing-without-contracts": 2,
         "javascript.unstructured-state.lack-of-input-validation": 4,
         "javascript.unstructured-state.type-errors": 3,
@@ -15443,6 +15466,7 @@
         "javascript.mutated-state.impure-functions": 4,
         "javascript.mutated-state.var-let-mut": 2,
         "javascript.shared-state.cross-boundary-state-exposure": 6,
+        "javascript.shared-state.stack-overflow": 1,
         "javascript.unstructured-state.duck-typing-without-contracts": 7
       },
       "hinted_functions": 2
@@ -15468,6 +15492,7 @@
       "rule_ids": {
         "python.compound-defects.runtime-errors.potential-overlap": 1,
         "python.mutated-state.var-let-mut": 2,
+        "python.shared-state.stack-overflow": 1,
         "python.unstructured-state.index-out-of-bounds": 2,
         "python.unstructured-state.lack-of-input-validation": 1
       },
@@ -15477,6 +15502,7 @@
       "source_hash": "75693faf0b7530f3f7fa4631ac6ed3725eaa951281d3441b2f7e81d9b3e1695b",
       "parse_errors": false,
       "rule_ids": {
+        "python.shared-state.stack-overflow": 1,
         "python.unstructured-state.lack-of-input-validation": 2
       },
       "hinted_functions": 2
@@ -15485,6 +15511,7 @@
       "source_hash": "17bbee53da537bb489a5e6d9fdc788abb43139226bee82347ef7f2e6f1d632fd",
       "parse_errors": false,
       "rule_ids": {
+        "python.shared-state.stack-overflow": 1,
         "python.unstructured-state.lack-of-input-validation": 1
       },
       "hinted_functions": 1
@@ -15495,6 +15522,7 @@
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
         "rust.mutated-state.macro-mixin-misuse": 3,
+        "rust.shared-state.stack-overflow": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.unconstrained-inputs": 2
       },
@@ -15526,10 +15554,12 @@
       "source_hash": "bb9c5675f7392d390895a44846d778a2c335cb2aace5249ffbb94ff3ecda3c0a",
       "parse_errors": false,
       "rule_ids": {
+        "typescript.compound-defects.data-corruption.potential-overlap": 1,
         "typescript.compound-defects.runtime-errors.potential-overlap": 3,
         "typescript.mutated-state.for-loop-control-flow": 1,
         "typescript.mutated-state.improper-initialization": 1,
         "typescript.mutated-state.var-let-mut": 2,
+        "typescript.shared-state.stack-overflow": 1,
         "typescript.unstructured-state.duck-typing-without-contracts": 3,
         "typescript.unstructured-state.lack-of-input-validation": 4,
         "typescript.unstructured-state.type-errors": 3,
@@ -15555,6 +15585,7 @@
         "typescript.mutated-state.impure-functions": 4,
         "typescript.mutated-state.var-let-mut": 2,
         "typescript.shared-state.cross-boundary-state-exposure": 6,
+        "typescript.shared-state.stack-overflow": 1,
         "typescript.unstructured-state.duck-typing-without-contracts": 2
       },
       "hinted_functions": 2
@@ -17997,6 +18028,117 @@
       "parse_errors": false,
       "rule_ids": {
         "typescript.unstructured-state.lack-of-input-validation": 2
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/go/04_range_value_address.go": {
+      "source_hash": "5f1e39b47a6e47499288a797027c77b02111df41ee03e4057c42f4ac633011ba",
+      "parse_errors": false,
+      "rule_ids": {
+        "go.compound-defects.data-corruption.potential-overlap": 1,
+        "go.compound-defects.nondeterminism.potential-overlap": 2,
+        "go.mutated-state.for-loop-control-flow": 1,
+        "go.mutated-state.var-let-mut": 3,
+        "go.shared-state.pointer-mismanagement": 1,
+        "go.unstructured-state.unconstrained-inputs": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/go/05_rebind_pointer_parameter.go": {
+      "source_hash": "d676db0f549bb34525fcb39311d1711db873194ee007e6bf3923037da2d646cb",
+      "parse_errors": false,
+      "rule_ids": {
+        "go.mutated-state.var-let-mut": 3,
+        "go.shared-state.pointer-mismanagement": 1,
+        "go.unstructured-state.lack-of-input-validation": 1
+      },
+      "hinted_functions": 2
+    },
+    "examples/shared-state/pointer-mismanagement/javascript/03_rebind_object_parameter.js": {
+      "source_hash": "7e5687b40232b661500e7ef29be60e79af42ebc64ceea41d16c56a5b48c1250d",
+      "parse_errors": false,
+      "rule_ids": {
+        "javascript.compound-defects.data-corruption.potential-overlap": 2,
+        "javascript.mutated-state.var-let-mut": 2,
+        "javascript.shared-state.pointer-mismanagement": 1,
+        "javascript.unstructured-state.duck-typing-without-contracts": 1,
+        "javascript.unstructured-state.lack-of-input-validation": 1
+      },
+      "hinted_functions": 2
+    },
+    "examples/shared-state/pointer-mismanagement/javascript/04_subarray_over_reused_buffer.js": {
+      "source_hash": "78a8c46d8dca6a5096e356fbf8bed6d594d0a4a433de1a845d6ff6cde164b61c",
+      "parse_errors": false,
+      "rule_ids": {
+        "javascript.compound-defects.data-corruption.potential-overlap": 4,
+        "javascript.mutated-state.impure-functions": 2,
+        "javascript.shared-state.pointer-mismanagement": 1,
+        "javascript.unstructured-state.duck-typing-without-contracts": 6,
+        "javascript.unstructured-state.unconstrained-inputs": 2
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/python/03_rebind_dict_parameter.py": {
+      "source_hash": "98ae5b4e3bd2b3bffaeb95007b5dff3fe5f10c3ffe607dff7160272836284daa",
+      "parse_errors": false,
+      "rule_ids": {
+        "python.mutated-state.var-let-mut": 2,
+        "python.shared-state.pointer-mismanagement": 1,
+        "python.unstructured-state.lack-of-input-validation": 1
+      },
+      "hinted_functions": 2
+    },
+    "examples/shared-state/pointer-mismanagement/python/04_memoryview_after_context_release.py": {
+      "source_hash": "b714c3bd706c2e102b1c860bf986ed4ac4b7c976223309cb131a961196b116f0",
+      "parse_errors": false,
+      "rule_ids": {
+        "python.mutated-state.var-let-mut": 2,
+        "python.shared-state.pointer-mismanagement": 1,
+        "python.unstructured-state.unconstrained-inputs": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/rust/03_stale_rc_handle_after_replace.rs": {
+      "source_hash": "923c9d2217dc8b3bb7eb551dc3f2b651ee31a982fafb61af86b76a0f3313d22f",
+      "parse_errors": false,
+      "rule_ids": {
+        "rust.compound-defects.data-corruption.buffer-overflow": 1,
+        "rust.compound-defects.nondeterminism.potential-overlap": 2,
+        "rust.compound-defects.runtime-errors.potential-overlap": 1,
+        "rust.mutated-state.aliasing-mutable-defaults": 1,
+        "rust.mutated-state.impure-functions": 3,
+        "rust.mutated-state.var-let-mut": 2,
+        "rust.shared-state.pointer-mismanagement": 1,
+        "rust.unstructured-state.index-out-of-bounds": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/rust/04_weak_handle_after_owner_drop.rs": {
+      "source_hash": "4dc900a5cff5dae70f3d08e61100f0ade84115bee50c20bba9c4f911db5f4583",
+      "parse_errors": false,
+      "rule_ids": {
+        "rust.shared-state.pointer-mismanagement": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/typescript/03_stale_map_entry_after_replace.ts": {
+      "source_hash": "92496921b10ed003ee8d1eef6e4fa7945d4e17a908fc9f6f61d1fc3aaf992c7a",
+      "parse_errors": false,
+      "rule_ids": {
+        "typescript.compound-defects.nondeterminism.potential-overlap": 1,
+        "typescript.mutated-state.impure-functions": 2,
+        "typescript.mutated-state.var-let-mut": 1,
+        "typescript.shared-state.pointer-mismanagement": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/typescript/04_dataview_over_reused_buffer.ts": {
+      "source_hash": "d4ffa6057700ba207e31392f43f5d8f0f68d69ed124384a375f4a84938882012",
+      "parse_errors": false,
+      "rule_ids": {
+        "typescript.mutated-state.impure-functions": 2,
+        "typescript.shared-state.pointer-mismanagement": 1,
+        "typescript.unstructured-state.unconstrained-inputs": 1
       },
       "hinted_functions": 1
     }

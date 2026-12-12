@@ -1,0 +1,3 @@
+package main
+type User struct { Name string }
+func f(users map[int]*User) int { return len(users) }

@@ -9,10 +9,87 @@
         "query": "tooling/query-lab/queries/javascript/shared-state/pointer-mismanagement/signals.scm",
         "captures": [
           {
-            "name": "callee",
+            "name": "_fn",
             "range": [
               162,
               166
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              73,
+              99
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              109,
+              131
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              73,
+              83
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              121,
+              131
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              146,
+              161
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              146,
+              166
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              146,
+              175
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              177,
+              188
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              205,
+              220
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              240,
+              250
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              240,
+              256
             ]
           }
         ]
@@ -26,10 +103,101 @@
         "query": "tooling/query-lab/queries/javascript/shared-state/pointer-mismanagement/signals.scm",
         "captures": [
           {
-            "name": "callee",
+            "name": "_fn",
             "range": [
               163,
               167
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              73,
+              100
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              110,
+              132
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              73,
+              83
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              73,
+              89
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              73,
+              96
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              122,
+              132
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              147,
+              162
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              147,
+              167
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              147,
+              176
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              178,
+              189
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              206,
+              221
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              241,
+              251
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              241,
+              257
             ]
           }
         ]

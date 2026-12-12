@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Return the replacement pointer and assign it in the caller instead of rebinding the local pointer parameter.",
+  "original": {
+    "source_hash": "d676db0f549bb34525fcb39311d1711db873194ee007e6bf3923037da2d646cb",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/go/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              108,
+              152
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              92,
+              103
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              114,
+              152
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              187,
+              231
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              251,
+              261
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              273,
+              281
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              283,
+              291
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "79ed3e408878de80cc7976359ee4eba4b81cccd0835673b3cb43858ef17e710a",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/go/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "pointer_origin",
+            "range": [
+              112,
+              150
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              176,
+              220
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              243,
+              253
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              265,
+              273
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              275,
+              283
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "localhost:8080"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Establishing that a helper rebinds a pointer parameter without updating the caller requires call and binding resolution."
+}

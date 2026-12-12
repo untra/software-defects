@@ -338,8 +338,19 @@
       "defect": "pointer-mismanagement",
       "query": "tooling/query-lab/queries/go/shared-state/pointer-mismanagement/signals.scm",
       "grammar_version": "0.25.0",
-      "evidence_level": "syntax-candidate",
-      "limitation": "Name and syntax matches do not resolve types, bindings, data flow, runtime ordering, or domain invariants. Captures may remain in correct code."
+      "captures": [
+        "pointer_origin",
+        "pointer_invalidation",
+        "pointer_use"
+      ],
+      "evidence_level": "bounded-local-relationship-candidate",
+      "limitation": "Bounded lexical binding, owner identity, and operation-order analysis. Dynamic dispatch, ambiguous keys, slice capacity, and interprocedural aliasing beyond resolved helpers remain unresolved.",
+      "related_cwes": [
+        "CWE-476",
+        "CWE-416",
+        "CWE-415"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
     {
       "id": "rust.shared-state.pointer-mismanagement",
@@ -348,8 +359,19 @@
       "defect": "pointer-mismanagement",
       "query": "tooling/query-lab/queries/rust/shared-state/pointer-mismanagement/signals.scm",
       "grammar_version": "0.24.0",
-      "evidence_level": "syntax-candidate",
-      "limitation": "Name and syntax matches do not resolve types, bindings, data flow, runtime ordering, or domain invariants. Captures may remain in correct code."
+      "captures": [
+        "pointer_origin",
+        "pointer_invalidation",
+        "pointer_use"
+      ],
+      "evidence_level": "bounded-local-relationship-candidate",
+      "limitation": "Bounded lexical binding, owner identity, and operation-order analysis. Unsafe FFI, dynamic dispatch, ambiguous keys, and interprocedural raw-pointer aliasing remain unresolved.",
+      "related_cwes": [
+        "CWE-476",
+        "CWE-416",
+        "CWE-415"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
     {
       "id": "typescript.shared-state.pointer-mismanagement",
@@ -358,8 +380,19 @@
       "defect": "pointer-mismanagement",
       "query": "tooling/query-lab/queries/typescript/shared-state/pointer-mismanagement/signals.scm",
       "grammar_version": "0.23.2",
-      "evidence_level": "syntax-candidate",
-      "limitation": "Name and syntax matches do not resolve types, bindings, data flow, runtime ordering, or domain invariants. Captures may remain in correct code."
+      "captures": [
+        "pointer_origin",
+        "pointer_invalidation",
+        "pointer_use"
+      ],
+      "evidence_level": "bounded-local-relationship-candidate",
+      "limitation": "Bounded lexical binding, owner identity, and operation-order analysis. Dynamic dispatch, computed keys, and cross-module buffer aliasing remain unresolved.",
+      "related_cwes": [
+        "CWE-476",
+        "CWE-416",
+        "CWE-415"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
     {
       "id": "go.shared-state.resource-contention",
@@ -888,8 +921,19 @@
       "defect": "pointer-mismanagement",
       "query": "tooling/query-lab/queries/javascript/shared-state/pointer-mismanagement/signals.scm",
       "grammar_version": "0.25.0",
-      "evidence_level": "syntax-candidate",
-      "limitation": "Name and syntax matches do not resolve types, bindings, data flow, runtime ordering, or domain invariants. Captures may remain in correct code."
+      "captures": [
+        "pointer_origin",
+        "pointer_invalidation",
+        "pointer_use"
+      ],
+      "evidence_level": "bounded-local-relationship-candidate",
+      "limitation": "Bounded lexical binding, owner identity, and operation-order analysis. Dynamic dispatch, computed keys, and cross-module buffer aliasing remain unresolved.",
+      "related_cwes": [
+        "CWE-476",
+        "CWE-416",
+        "CWE-415"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     },
     {
       "id": "javascript.shared-state.resource-contention",
@@ -1835,6 +1879,27 @@
       "captures": [
         "callee"
       ]
+    },
+    {
+      "id": "python.shared-state.pointer-mismanagement",
+      "language": "python",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "query": "tooling/query-lab/queries/python/shared-state/pointer-mismanagement/signals.scm",
+      "grammar_version": "0.25.0",
+      "captures": [
+        "pointer_origin",
+        "pointer_invalidation",
+        "pointer_use"
+      ],
+      "evidence_level": "bounded-local-relationship-candidate",
+      "limitation": "Bounded lexical binding, owner identity, and operation-order analysis. Dynamic dispatch, arbitrary weakref lifetimes, and cross-module buffer exports remain unresolved.",
+      "related_cwes": [
+        "CWE-476",
+        "CWE-416",
+        "CWE-415"
+      ],
+      "cwe_relationship": "Taxonomy reference only, not a diagnosed vulnerability."
     }
   ]
 }

@@ -8,6 +8,8 @@ pub mod server;
 
 mod division;
 mod fact_index;
+mod recursion;
+mod resource_leaks;
 
 mod annotations;
 
@@ -33,6 +35,7 @@ mod defect_support;
 mod deserialization;
 mod hermetic;
 mod indexing;
+mod pointer;
 mod project;
 mod replay;
 mod type_errors;

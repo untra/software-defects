@@ -72,6 +72,17 @@ use StateCategory as C;
 /// Unified registry of all software defect rules, their encompassed checks,
 /// entity targets, default signal tiers, and follow-up stages.
 pub const RULES: &[RuleSpec] = &[
+    RuleSpec {
+        defect: crate::recursion::DEFECT,
+        family: C::SharedState,
+        checks: &[CheckSpec {
+            id: crate::recursion::MECHANISM,
+            consumes: &[F::Function, F::Call, F::Branch],
+            target: E::Function,
+            default_tier: T::LocalSignal,
+        }],
+        follow_up: &[],
+    },
     // --- Mutated State ---
     RuleSpec {
         defect: "var-let-mut",
@@ -300,12 +311,61 @@ pub const RULES: &[RuleSpec] = &[
         follow_up: &[S::CompoundIngredient],
     },
     RuleSpec {
-        defect: "resource-leaks",
+        defect: crate::resource_leaks::DEFECT,
+        family: C::SharedState,
+        checks: &[
+            CheckSpec {
+                id: "resource-lifecycle",
+                consumes: &[F::Call],
+                target: E::Function,
+                default_tier: T::ObservableState,
+            },
+            CheckSpec {
+                id: crate::resource_leaks::UNREMOVED_LISTENER,
+                consumes: &[F::Function, F::Call, F::Return],
+                target: E::Function,
+                default_tier: T::ObservableState,
+            },
+            CheckSpec {
+                id: crate::resource_leaks::UNCLEARED_TIMER,
+                consumes: &[F::Function, F::Call],
+                target: E::Function,
+                default_tier: T::ObservableState,
+            },
+            CheckSpec {
+                id: crate::resource_leaks::UNCLOSED_HANDLE_ON_ERROR,
+                consumes: &[F::Function, F::Call, F::Branch, F::Return],
+                target: E::Function,
+                default_tier: T::ObservableState,
+            },
+            CheckSpec {
+                id: crate::resource_leaks::DEFERRED_CLOSE_IN_LOOP,
+                consumes: &[F::Function, F::Call, F::Loop],
+                target: E::Function,
+                default_tier: T::ObservableState,
+            },
+            CheckSpec {
+                id: crate::resource_leaks::FORGOTTEN_DROP_GUARD,
+                consumes: &[F::Function, F::Call],
+                target: E::Function,
+                default_tier: T::ObservableState,
+            },
+            CheckSpec {
+                id: crate::resource_leaks::RC_REFERENCE_CYCLE,
+                consumes: &[F::Function, F::Call, F::Write],
+                target: E::Function,
+                default_tier: T::ObservableState,
+            },
+        ],
+        follow_up: &[S::CompoundIngredient],
+    },
+    RuleSpec {
+        defect: "pointer-mismanagement",
         family: C::SharedState,
         checks: &[CheckSpec {
-            id: "resource-lifecycle",
-            consumes: &[F::Call],
-            target: E::Function,
+            id: "pointer-lifetime-relationship",
+            consumes: &[F::Binding, F::Write, F::Call, F::Indexing],
+            target: E::Expression,
             default_tier: T::ObservableState,
         }],
         follow_up: &[S::CompoundIngredient],
@@ -456,6 +516,7 @@ pub(crate) fn classify_tier(finding: &Finding) -> SignalTier {
     }
     if finding.shared_state.is_some()
         || finding.resolution == crate::aliasing::RESOLUTION
+        || finding.resolution == crate::pointer::RESOLUTION
         || matches!(
             finding.resolution.as_str(),
             "async-function"

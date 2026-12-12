@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Copy the queued packet bytes with slice instead of retaining a subarray view over a reused receive buffer.",
+  "original": {
+    "source_hash": "78a8c46d8dca6a5096e356fbf8bed6d594d0a4a433de1a845d6ff6cde164b61c",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/javascript/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_ctor",
+            "range": [
+              41,
+              51
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              67,
+              70
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              116,
+              124
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              143,
+              146
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              209,
+              213
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              58,
+              88
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              134,
+              164
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              37,
+              54
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              107,
+              130
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              58,
+              70
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              107,
+              124
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              134,
+              146
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              168,
+              179
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              190,
+              200
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              190,
+              213
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              190,
+              218
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "192b74bd40dc59178177d493bb21358948f7247bec65aefa4d5b14b9ec417f47",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/javascript/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_ctor",
+            "range": [
+              41,
+              51
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              67,
+              70
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              140,
+              143
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              206,
+              210
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              58,
+              88
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              131,
+              161
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              37,
+              54
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              58,
+              70
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              107,
+              121
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              131,
+              143
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              165,
+              176
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              187,
+              197
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              187,
+              210
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              187,
+              215
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "queued=10,20,30,40"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Establishing that a reused buffer is overwritten before a retained subarray is consumed requires storage-identity and operation-order resolution."
+}

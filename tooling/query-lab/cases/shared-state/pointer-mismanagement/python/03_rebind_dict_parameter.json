@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Return the replacement dictionary and assign it in the caller instead of rebinding the parameter.",
+  "original": {
+    "source_hash": "98ae5b4e3bd2b3bffaeb95007b5dff3fe5f10c3ffe607dff7160272836284daa",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/python/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              30,
+              68
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              87,
+              125
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              17,
+              23
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              172,
+              189
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              200,
+              217
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "d27ef854e95943f3a7e8ffec119ca2031316a7ecaebb5d21baec8e4de5850460",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/python/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              79,
+              117
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              122,
+              145
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              167,
+              184
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              195,
+              212
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "retries=3 timeout=10"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Establishing parameter rebinding observed by a caller requires resolved call and binding analysis."
+}

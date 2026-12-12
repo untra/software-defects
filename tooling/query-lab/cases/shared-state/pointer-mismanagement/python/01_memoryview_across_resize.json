@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Take an owned bytes snapshot and release the memoryview export before resizing the bytearray.",
+  "original": {
+    "source_hash": "289e71ceebff881f18e7b56cb92e49c1de95b8949998e49de3872f36f662b244",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/python/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_fn",
+            "range": [
+              51,
+              61
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              75,
+              81
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              16,
+              39
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              44,
+              66
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              71,
+              89
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              51,
+              66
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              100,
+              107
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "f0ddd5432a10399141971667efe3da8099f93d50a80b73adde6e57ce593a1be4",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/python/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_fn",
+            "range": [
+              49,
+              59
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              116,
+              122
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              16,
+              39
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              44,
+              107
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              82,
+              107
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              112,
+              130
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              49,
+              64
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              141,
+              152
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "97"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Establishing that a bytearray resize conflicts with a live memoryview export requires binding and operation-order resolution."
+}

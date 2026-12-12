@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Take the address of the indexed slice element rather than the range loop's value copy.",
+  "original": {
+    "source_hash": "5f1e39b47a6e47499288a797027c77b02111df41ee03e4057c42f4ac633011ba",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/go/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "pointer_origin",
+            "range": [
+              226,
+              230
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              285,
+              296
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              306,
+              317
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              233,
+              244
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              255,
+              265
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              285,
+              304
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              306,
+              325
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "d6b50e072139e6541e96c5b95bde462de175c0358c1366b4fbff205983ad0736",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/go/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "pointer_origin",
+            "range": [
+              221,
+              233
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              222,
+              233
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              288,
+              299
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              309,
+              320
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              236,
+              247
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              258,
+              268
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              288,
+              307
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              309,
+              328
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "ana=150 ben=250"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Establishing that an address-of points to a range copy requires lexical binding resolution."
+}

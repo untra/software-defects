@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Take an owned bytes snapshot inside the with block before the memoryview is released on context exit.",
+  "original": {
+    "source_hash": "b714c3bd706c2e102b1c860bf986ed4ac4b7c976223309cb131a961196b116f0",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/python/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_fn",
+            "range": [
+              51,
+              61
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              16,
+              41
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              46,
+              96
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              84,
+              96
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              51,
+              66
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              107,
+              115
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "79d3fc96a1f2cc485e7cbb34502e37e525f39a2f0aa45a3ef2e250601dd155f4",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/python/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_fn",
+            "range": [
+              51,
+              61
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              16,
+              41
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              46,
+              106
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              84,
+              106
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              51,
+              66
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              117,
+              125
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "104"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Establishing that a saved memoryview is read after its context manager releases it requires binding and scope-order resolution."
+}
