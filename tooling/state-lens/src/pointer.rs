@@ -227,26 +227,18 @@ fn analyze_parameter_rebinding(
         let mut cursor = params_node.walk();
         for (idx, child) in params_node.named_children(&mut cursor).enumerate() {
             match lang {
-                "go" => {
-                    if child.kind() == "parameter_declaration" {
-                        let is_ptr = child
-                            .child_by_field_name("type")
-                            .is_some_and(|t| t.kind() == "pointer_type");
-                        if is_ptr {
-                            if let Some(id) = child.child_by_field_name("name") {
-                                param_list.push((
-                                    idx,
-                                    text(id, source).trim().into(),
-                                    Span::of(id),
-                                ));
-                            }
+                "go" if child.kind() == "parameter_declaration" => {
+                    let is_ptr = child
+                        .child_by_field_name("type")
+                        .is_some_and(|t| t.kind() == "pointer_type");
+                    if is_ptr {
+                        if let Some(id) = child.child_by_field_name("name") {
+                            param_list.push((idx, text(id, source).trim().into(), Span::of(id)));
                         }
                     }
                 }
-                "javascript" | "python" => {
-                    if child.kind() == "identifier" {
-                        param_list.push((idx, text(child, source).trim().into(), Span::of(child)));
-                    }
+                "javascript" | "python" if child.kind() == "identifier" => {
+                    param_list.push((idx, text(child, source).trim().into(), Span::of(child)));
                 }
                 "typescript"
                     if child.kind() == "required_parameter"

@@ -1285,17 +1285,17 @@ fn extract(
             "interior" => add(&mut facts,node,defect,Effect::StructuralSignal,"Receiver field uses a potential interior-mutation method; field type is unresolved.","candidate"),
             "numeric" => add(&mut facts,node,defect,Effect::StructuralSignal,"Explicit narrowing, wrapping, or fixed-width arithmetic mechanism.","syntax"),
             "initialization" => add(&mut facts,node,defect,Effect::StructuralSignal,"Default or asserted initialization may require a domain invariant.","candidate"),
-            "macro" | "embedding" => {
-                if !(parsed.language == "rust" && is_benign_rust_stdlib_macro(node, source)) {
-                    add(
-                        &mut facts,
-                        node,
-                        defect,
-                        Effect::StructuralSignal,
-                        "Macro or embedding mechanism; expansion and dispatch behavior are not resolved.",
-                        "candidate",
-                    );
-                }
+            "macro" | "embedding"
+                if !(parsed.language == "rust" && is_benign_rust_stdlib_macro(node, source)) =>
+            {
+                add(
+                    &mut facts,
+                    node,
+                    defect,
+                    Effect::StructuralSignal,
+                    "Macro or embedding mechanism; expansion and dispatch behavior are not resolved.",
+                    "candidate",
+                );
             }
             "mixin" if facts.resolve_binding("Object",at).is_none() => {
                 add(&mut facts,node,defect,Effect::StructuralSignal,"Object.assign mutates its target and may overwrite existing properties.","syntax");

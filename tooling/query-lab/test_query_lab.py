@@ -164,6 +164,8 @@ class NativeTests(unittest.TestCase):
                         continue  # Structural boundary controls live in test_unstructured_boundaries.py.
                     if rule['defect'] == 'volatile-properties':
                         continue  # Dedicated controls also assert receiver captures.
+                    if rule['defect'] == 'pointer-mismanagement':
+                        continue  # Structural pointer controls live in test_pointer_mismanagement.py.
                     if rule['defect'] == 'divide-by-zero':
                         expression, capture, name = 'value / divisor', '/', 'operator'
                     elif lang == 'rust' and rule['defect'] == 'var-let-mut':
