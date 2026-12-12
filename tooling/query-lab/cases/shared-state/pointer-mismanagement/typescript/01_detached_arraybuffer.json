@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Copy the frame when the caller must retain access.",
+  "original": {
+    "source_hash": "b42f19a4ff117b8312f949f74d65ab8d5817016db886b8ed85e39648af1c3a85",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/typescript/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_ctor",
+            "range": [
+              181,
+              191
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              111,
+              126
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              205,
+              209
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              269,
+              275
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              111,
+              158
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              177,
+              215
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              66,
+              72
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              177,
+              204
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              277,
+              280
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              282,
+              283
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              177,
+              209
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              231,
+              243
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              263,
+              275
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              263,
+              299
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              301,
+              312
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              329,
+              341
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "f8520c7a28b85ee0db6c7be125dcfe2075617ffb0570856366d5f6310b397c01",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/typescript/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_ctor",
+            "range": [
+              157,
+              167
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              111,
+              126
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              181,
+              185
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              245,
+              251
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              111,
+              134
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              153,
+              191
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              66,
+              72
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              153,
+              180
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              253,
+              256
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              258,
+              259
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              153,
+              185
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              207,
+              219
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              239,
+              251
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              239,
+              275
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              277,
+              288
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              305,
+              317
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "frame bytes: 1024 checksum: 7168"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Transfer moves ownership; views over the old buffer become length 0 and throw. Establishing incorrect behavior requires semantic or domain evidence beyond these captures."
+}

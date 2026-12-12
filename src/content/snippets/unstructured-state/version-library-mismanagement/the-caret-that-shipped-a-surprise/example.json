@@ -1,0 +1,9 @@
+// package.json -- WRONG: ranges float on every install
+{
+  "dependencies": {
+    "date-utils": "^1.2.0"
+  }
+}
+// ^1.2.0 allows any 1.x; a 1.3.0 with a regression slips in silently.
+// RIGHT: commit package-lock.json and install with `npm ci`,
+// which installs the locked tree verbatim.

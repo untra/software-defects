@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Return a snapshot independent of ring-slot reuse.",
+  "original": {
+    "source_hash": "f001417b779b5bc9d18f02abd1d920aeae0cc7cf4b1a7adab662fd6bffd48d38",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/go/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "pointer_origin",
+            "range": [
+              160,
+              167
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              201,
+              226
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              202,
+              226
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              202,
+              209
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              210,
+              216
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              228,
+              233
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              239,
+              245
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              303,
+              312
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              353,
+              362
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              400,
+              409
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              449,
+              459
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              499,
+              507
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              509,
+              521
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "36875e4089cdeb8bacc90dd06dff7fdf9cd44a773b4205350f18727e67378a72",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/go/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "pointer_origin",
+            "range": [
+              160,
+              167
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              201,
+              226
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              202,
+              226
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              271,
+              276
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              202,
+              209
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              210,
+              216
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              228,
+              233
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              239,
+              245
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              257,
+              262
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              319,
+              328
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              369,
+              378
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              416,
+              425
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              465,
+              475
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              515,
+              523
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              525,
+              537
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "paging on-call about event 1: disk 95% full"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Pointer outlives the logical lifetime of the recycled slot (use-after-reuse). Establishing incorrect behavior requires semantic or domain evidence beyond these captures."
+}

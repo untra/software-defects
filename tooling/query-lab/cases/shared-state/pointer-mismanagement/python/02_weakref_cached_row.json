@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Retain a strong reference to the cached row for the cache's intended lifetime.",
+  "original": {
+    "source_hash": "8599dd6277ced98352bf863ff53dea4a5ecc6088cd8ffcbb5071fe5679b094d4",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/python/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_fn",
+            "range": [
+              114,
+              133
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              208,
+              211
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              98,
+              135
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              140,
+              156
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              184,
+              191
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              45,
+              49
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              51,
+              54
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              106,
+              135
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              161,
+              173
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              202,
+              218
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "4e25bca1f83af513d2a611a04320dec7891f0f2c3021a4e61dc9d42bf8b16408",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/python/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_fn",
+            "range": [
+              114,
+              133
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              229,
+              232
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              98,
+              135
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              140,
+              156
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              184,
+              200
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              205,
+              212
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              45,
+              49
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              51,
+              54
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              106,
+              135
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              161,
+              173
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              223,
+              239
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "pen 1"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Establishing that a WeakValueDictionary entry is evicted after deleting the strong reference requires binding and operation-order resolution."
+}

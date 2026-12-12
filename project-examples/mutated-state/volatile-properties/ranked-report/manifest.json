@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "ranked-report",
+  "language": "python",
+  "title": "A ranking helper reorders the caller's submissions",
+  "invariant": "Computing the best score leaves the submission order unchanged.",
+  "rule": "caller-observes-mutation",
+  "variants": {
+    "original": {
+      "entry_point": "main.py",
+      "files": [
+        "main.py",
+        "report.py"
+      ],
+      "expected_findings": 1,
+      "stdout": "best 95, first submission 95"
+    },
+    "fixed": {
+      "entry_point": "main.py",
+      "files": [
+        "main.py",
+        "report.py"
+      ],
+      "expected_findings": 0,
+      "stdout": "best 95, first submission 72"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "main.py",
+      "start": 4,
+      "end": 4,
+      "role": "primary"
+    },
+    {
+      "variant": "original",
+      "path": "report.py",
+      "start": 2,
+      "end": 2,
+      "role": "declaration"
+    },
+    {
+      "variant": "original",
+      "path": "main.py",
+      "start": 5,
+      "end": 5,
+      "role": "call"
+    },
+    {
+      "variant": "fixed",
+      "path": "report.py",
+      "start": 2,
+      "end": 2,
+      "role": "repair"
+    }
+  ]
+}

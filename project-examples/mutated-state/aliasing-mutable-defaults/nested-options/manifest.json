@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "nested-options",
+  "language": "typescript",
+  "title": "Two consumers share nested options",
+  "invariant": "Each consumer owns its tags. Copy the nested array when constructing options.",
+  "rule": "nested-alias",
+  "variants": {
+    "original": {
+      "entry_point": "main.ts",
+      "files": [
+        "main.ts",
+        "options.ts",
+        "tsconfig.json"
+      ],
+      "expected_findings": 1,
+      "stdout": "1"
+    },
+    "fixed": {
+      "entry_point": "main.ts",
+      "files": [
+        "main.ts",
+        "options.ts",
+        "tsconfig.json"
+      ],
+      "expected_findings": 0,
+      "stdout": "0"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "main.ts",
+      "start": 1,
+      "end": 1,
+      "role": "import"
+    },
+    {
+      "variant": "original",
+      "path": "main.ts",
+      "start": 3,
+      "end": 3,
+      "role": "call"
+    },
+    {
+      "variant": "original",
+      "path": "options.ts",
+      "start": 3,
+      "end": 3,
+      "role": "primary"
+    },
+    {
+      "variant": "fixed",
+      "path": "options.ts",
+      "start": 3,
+      "end": 3,
+      "role": "repair"
+    }
+  ]
+}

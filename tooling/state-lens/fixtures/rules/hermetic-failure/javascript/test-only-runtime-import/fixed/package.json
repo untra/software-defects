@@ -1,0 +1,1 @@
+{ "name": "clock-app", "private": true, "main": "index.js", "devDependencies": { "sinon": "^17.0.0" } }

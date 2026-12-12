@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Reacquire the current Rc handle from the registry after replacing the entry before mutating.",
+  "original": {
+    "source_hash": "923c9d2217dc8b3bb7eb551dc3f2b651ee31a982fafb61af86b76a0f3313d22f",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/rust/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_fn",
+            "range": [
+              170,
+              176
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              238,
+              243
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              253,
+              256
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              292,
+              298
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              351,
+              361
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              161,
+              214
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              283,
+              336
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              234,
+              277
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              244,
+              267
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              343,
+              363
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              344,
+              363
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "660653212b7bbd32bdf0a46874de752beea1ffa59e276a7cde64037c0244c230",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/rust/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_fn",
+            "range": [
+              170,
+              176
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              240,
+              245
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              255,
+              258
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              294,
+              300
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              362,
+              367
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              377,
+              380
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              415,
+              425
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              161,
+              214
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              285,
+              338
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              236,
+              279
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              246,
+              269
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              358,
+              401
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              368,
+              391
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              407,
+              427
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              408,
+              427
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "current=99"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Establishing that a handle is stale after a map replacement requires owner, key, and operation-order resolution."
+}

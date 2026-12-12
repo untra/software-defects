@@ -1053,6 +1053,14 @@ def runtime_integration():
     return _comp("runtime-integration-flaws", layers)
 
 
+def hermetic_failure():
+    opacity = _prop([(0, 0), (40, 100), (OP, 0)])
+    return _comp("hermetic-failure", [
+        _kicker(1, "ISOLATED TEST", color=GRAY_DEEP),
+        _text(2, _doc("HOST CLOCK", 32, WARN), (W / 2, 140), opacity=opacity, name="clock"),
+    ])
+
+
 # slug → builder
 TREATMENTS = {
     "var-let-mut": cycle,
@@ -1073,6 +1081,7 @@ TREATMENTS = {
     "error-handling": error_handling,
     "dependency-issues": dependency_issues,
     "injection-taint-flaws": injection_taint,
+    "hermetic-failure": hermetic_failure,
     "runtime-integration-flaws": runtime_integration,
     # shared-state causes
     "race-conditions": race,

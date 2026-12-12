@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "host-preferences",
+  "language": "python",
+  "title": "Preferences left by another run",
+  "invariant": "An isolated test observes only its own preferences.",
+  "rule": "non-hermetic-test",
+  "variants": {
+    "original": {
+      "entry_point": "test_preferences.py",
+      "files": [
+        "test_preferences.py",
+        "preferences.py"
+      ],
+      "expected_findings": 1,
+      "stdout": "dark"
+    },
+    "fixed": {
+      "entry_point": "test_preferences.py",
+      "files": [
+        "test_preferences.py",
+        "preferences.py"
+      ],
+      "expected_findings": 0,
+      "stdout": "light"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "test_preferences.py",
+      "start": 4,
+      "end": 4,
+      "role": "import"
+    },
+    {
+      "variant": "original",
+      "path": "test_preferences.py",
+      "start": 9,
+      "end": 9,
+      "role": "call"
+    },
+    {
+      "variant": "original",
+      "path": "preferences.py",
+      "start": 4,
+      "end": 4,
+      "role": "primary"
+    },
+    {
+      "variant": "fixed",
+      "path": "preferences.py",
+      "start": 2,
+      "end": 2,
+      "role": "repair"
+    }
+  ]
+}

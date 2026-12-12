@@ -1,0 +1,9 @@
+[project]
+name = "billing"
+version = "0.1.0"
+dependencies = [
+  "requests>=2.31",
+]
+
+[dependency-groups]
+test = ["pytest>=8", "freezegun>=1.5"]

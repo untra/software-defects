@@ -1,0 +1,303 @@
+{
+  "family": "shared-state",
+  "defect": "pointer-mismanagement",
+  "name": "Pointer Mismanagement",
+  "essence": "A pointer outlives what it points to, and the bytes start to lie.",
+  "cwes": [
+    "CWE-476",
+    "CWE-416",
+    "CWE-415"
+  ],
+  "examples": [
+    {
+      "file": "go/01_pointer_into_slice_after_append.go",
+      "language": "go",
+      "bug_lines": [
+        15,
+        17
+      ],
+      "summary": "A pointer into the slice is kept across an `append` that reallocates; the update mutates the detached old backing array instead of the slice's current elements.",
+      "mechanism": "append may allocate a new backing array when capacity is exceeded; the saved element pointer keeps the old backing array alive in garbage-collected memory rather than freeing it, so writes through the pointer no longer update the slice's current state.",
+      "observed_output": "ana's score on the leaderboard: 0",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "ana's score on the leaderboard: 10"
+    },
+    {
+      "file": "go/02_nil_pointer_from_lookup.go",
+      "language": "go",
+      "bug_lines": [
+        12
+      ],
+      "summary": "A missing map key yields a nil `*User` that is dereferenced.",
+      "mechanism": "Map lookup of a pointer type returns nil for absent keys (CWE-476).",
+      "observed_output": "ana\npanic: runtime error: invalid memory address or nil pointer dereference",
+      "exit_code": 1,
+      "deterministic": true,
+      "expected_behavior": "ana / unknown user handled"
+    },
+    {
+      "file": "go/03_pointer_into_ring_slot.go",
+      "language": "go",
+      "bug_lines": [
+        21
+      ],
+      "summary": "`Push` returns a pointer to a ring slot that is overwritten by later pushes; the alert now reads a different event.",
+      "mechanism": "Pointer outlives the logical lifetime of the recycled slot (use-after-reuse).",
+      "observed_output": "paging on-call about event 3: cache warmed",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "paging on-call about event 1: disk 95% full"
+    },
+    {
+      "file": "rust/01_raw_pointer_after_realloc.rs",
+      "language": "rust",
+      "bug_lines": [
+        6,
+        11
+      ],
+      "summary": "A raw pointer into a Vec is dereferenced after pushes reallocated the buffer: use-after-free.",
+      "mechanism": "Reallocation frees the old buffer; the raw pointer escapes the borrow checker (CWE-416). Undefined behavior.",
+      "observed_output": "first price via saved pointer: 999 (vector says 100, scratch 999)",
+      "exit_code": 0,
+      "deterministic": false,
+      "expected_behavior": "first price via saved pointer: 100"
+    },
+    {
+      "file": "rust/02_double_free_from_raw.rs",
+      "language": "rust",
+      "bug_lines": [
+        10,
+        17
+      ],
+      "summary": "`Box::from_raw` is called twice on the same handle, freeing the session twice.",
+      "mechanism": "Ownership reconstructed from a raw pointer twice (CWE-415, CWE-416). The allocator aborts.",
+      "observed_output": "closing session abc123\nclosing session\nkilled by signal 6",
+      "exit_code": -6,
+      "deterministic": true,
+      "expected_behavior": "second close rejected or no-op"
+    },
+    {
+      "file": "typescript/01_detached_arraybuffer.ts",
+      "language": "typescript",
+      "bug_lines": [
+        5,
+        10
+      ],
+      "summary": "The frame's buffer is transferred, detaching it; the original typed array is then read.",
+      "mechanism": "Transfer moves ownership; views over the old buffer become length 0 and throw.",
+      "observed_output": "TypeError: Cannot perform %TypedArray%.prototype.reduce on a detached ArrayBuffer",
+      "exit_code": 1,
+      "deterministic": true,
+      "expected_behavior": "frame bytes: 1024 checksum: 7168"
+    },
+    {
+      "file": "typescript/02_stale_reference_after_replace.ts",
+      "language": "typescript",
+      "bug_lines": [
+        9,
+        11
+      ],
+      "summary": "A panel keeps a reference to the old cart object after the store replaces it; the added item never reaches checkout.",
+      "mechanism": "Stale reference to an object no longer owned by the store.",
+      "observed_output": "panel shows: [ 'boots', 'scarf' ] checkout sees: []",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "checkout sees: [ 'scarf' ]"
+    },
+    {
+      "file": "python/01_memoryview_across_resize.py",
+      "language": "python",
+      "bug_lines": [
+        4
+      ],
+      "summary": "Extending the bytearray while a memoryview still exports it raises BufferError.",
+      "mechanism": "A memoryview is an export of the buffer. bytearray refuses to resize while an export exists.",
+      "observed_output": "BufferError: Existing exports of data: object cannot be re-sized",
+      "exit_code": 1,
+      "deterministic": true,
+      "expected_behavior": "the view still reads the original bytes, or it is released before the resize"
+    },
+    {
+      "file": "python/02_weakref_cached_row.py",
+      "language": "python",
+      "bug_lines": [
+        10
+      ],
+      "summary": "Deleting the only strong reference drops the cached row, and the lookup returns None.",
+      "mechanism": "WeakValueDictionary does not keep the row alive. The cache entry disappears with the object.",
+      "observed_output": "None",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "the cached row is still pen"
+    },
+    {
+      "file": "javascript/01_detached_arraybuffer.js",
+      "language": "javascript",
+      "bug_lines": [
+        4,
+        8
+      ],
+      "summary": "The frame's buffer is transferred, detaching it; the original typed array is then read.",
+      "mechanism": "Transfer moves ownership; views over the old buffer become length 0 and throw.",
+      "observed_output": "TypeError: Cannot perform %TypedArray%.prototype.reduce on a detached ArrayBuffer",
+      "exit_code": 1,
+      "deterministic": true,
+      "expected_behavior": "frame bytes: 1024 checksum: 7168"
+    },
+    {
+      "file": "javascript/02_stale_reference_after_replace.js",
+      "language": "javascript",
+      "bug_lines": [
+        5,
+        7
+      ],
+      "summary": "A panel keeps a reference to the old cart object after the store replaces it; the added item never reaches checkout.",
+      "mechanism": "Stale reference to an object no longer owned by the store.",
+      "observed_output": "panel shows: [ 'boots', 'scarf' ] checkout sees: []",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "checkout sees: [ 'scarf' ]"
+    },
+    {
+      "file": "go/04_range_value_address.go",
+      "language": "go",
+      "bug_lines": [
+        15,
+        16
+      ],
+      "summary": "A range loop takes the address of the per-iteration value copy and updates its field; the slice elements stay unchanged.",
+      "mechanism": "Taking the address of a Go range value points to the loop copy rather than the slice element; writes update a live copy that does not represent the slice's current state.",
+      "observed_output": "ana=100 ben=200",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "ana=150 ben=250"
+    },
+    {
+      "file": "go/05_rebind_pointer_parameter.go",
+      "language": "go",
+      "bug_lines": [
+        11,
+        17
+      ],
+      "summary": "A helper reassigns its `*Config` parameter to a replacement struct; the caller still observes its original configuration.",
+      "mechanism": "Go passes pointer parameters by value; rebinding the local parameter leaves the caller's pointer referencing the previous live object.",
+      "observed_output": "legacy.internal:9000",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "localhost:8080"
+    },
+    {
+      "file": "rust/03_stale_rc_handle_after_replace.rs",
+      "language": "rust",
+      "bug_lines": [
+        9,
+        12
+      ],
+      "summary": "A saved `Rc<RefCell<_>>` handle is written after the registry replaces the map entry; the write updates the retired record.",
+      "mechanism": "The saved `Rc` keeps the retired value alive, so mutating through it updates a live object that no longer represents the registry's current entry.",
+      "observed_output": "current=20",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "current=99"
+    },
+    {
+      "file": "rust/04_weak_handle_after_owner_drop.rs",
+      "language": "rust",
+      "bug_lines": [
+        10,
+        13
+      ],
+      "summary": "A pending job retains only a `Weak` handle; once the final strong `Rc` owner drops, upgrading returns `None`.",
+      "mechanism": "A `Weak` handle does not keep its referent alive; dropping the last strong owner produces a missing referent at upgrade time.",
+      "observed_output": "missing input",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "processed invoice-42"
+    },
+    {
+      "file": "javascript/03_rebind_object_parameter.js",
+      "language": "javascript",
+      "bug_lines": [
+        2,
+        7
+      ],
+      "summary": "A reset helper reassigns its object parameter; the caller still sees the old settings object.",
+      "mechanism": "Rebinding a parameter name in JavaScript updates only the local binding and leaves the caller's reference pointing to the previous live object.",
+      "observed_output": "retries=0 timeout=5000",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "retries=3 timeout=1000"
+    },
+    {
+      "file": "javascript/04_subarray_over_reused_buffer.js",
+      "language": "javascript",
+      "bug_lines": [
+        4,
+        6
+      ],
+      "summary": "A queued packet retains a `subarray` view over a reused receive buffer and later reads the next packet's bytes.",
+      "mechanism": "`TypedArray.prototype.subarray` shares the underlying buffer; writing new bytes into the reused buffer overwrites the queued view's observed data.",
+      "observed_output": "queued=99,98,97,96",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "queued=10,20,30,40"
+    },
+    {
+      "file": "typescript/03_stale_map_entry_after_replace.ts",
+      "language": "typescript",
+      "bug_lines": [
+        9,
+        13
+      ],
+      "summary": "An editor retains the former `Map` entry after the registry replaces the key; the edit misses the current record.",
+      "mechanism": "Replacing a `Map` entry leaves previously acquired references pointing to the retired live object rather than the owner's current entry.",
+      "observed_output": "current=reassigned",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "current=done"
+    },
+    {
+      "file": "typescript/04_dataview_over_reused_buffer.ts",
+      "language": "typescript",
+      "bug_lines": [
+        5,
+        7
+      ],
+      "summary": "A parser retains a `DataView` over a reusable frame buffer; a later read observes the next frame's bytes.",
+      "mechanism": "`DataView` aliases the underlying `ArrayBuffer`; writing the next frame into the reused buffer silently alters what the retained view reads.",
+      "observed_output": "header=9",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "header=1"
+    },
+    {
+      "file": "python/03_rebind_dict_parameter.py",
+      "language": "python",
+      "bug_lines": [
+        2,
+        7
+      ],
+      "summary": "A reset helper rebinds its dictionary parameter; the caller's dictionary remains unchanged.",
+      "mechanism": "Rebinding a parameter name in Python only redirects the local name and leaves the caller's reference bound to the original live dictionary.",
+      "observed_output": "retries=0 timeout=60",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "retries=3 timeout=10"
+    },
+    {
+      "file": "python/04_memoryview_after_context_release.py",
+      "language": "python",
+      "bug_lines": [
+        4,
+        5
+      ],
+      "summary": "A saved `memoryview` is indexed after its `with` block releases it, raising `ValueError`.",
+      "mechanism": "Exiting the `memoryview` context manager releases the buffer export; later reads through the saved handle fail on released storage.",
+      "observed_output": "ValueError: operation forbidden on released memoryview object",
+      "exit_code": 1,
+      "deterministic": true,
+      "expected_behavior": "104"
+    }
+  ]
+}
