@@ -48,7 +48,6 @@
         "rust.mutated-state.for-loop-control-flow": 1,
         "rust.mutated-state.improper-initialization": 1,
         "rust.mutated-state.impure-functions": 3,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.this-mutation": 1,
         "rust.mutated-state.var-let-mut": 4,
         "rust.unstructured-state.lack-of-input-validation": 5,
@@ -213,7 +212,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 2,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 3,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -300,9 +298,12 @@
       "source_hash": "638c0d45ea0fd0059d3d696e828b6e1ab187218237da40650f76a1bc2c160c01",
       "parse_errors": false,
       "rule_ids": {
+        "go.compound-defects.data-corruption.buffer-overflow": 2,
+        "go.compound-defects.nondeterminism.potential-overlap": 1,
         "go.compound-defects.runtime-errors.potential-overlap": 1,
         "go.mutated-state.for-loop-control-flow": 1,
         "go.mutated-state.var-let-mut": 4,
+        "go.shared-state.pointer-mismanagement": 1,
         "go.unstructured-state.index-out-of-bounds": 1,
         "go.unstructured-state.unconstrained-inputs": 1
       },
@@ -364,7 +365,6 @@
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 3,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -377,7 +377,6 @@
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.for-loop-control-flow": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 3,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -526,7 +525,6 @@
       "rule_ids": {
         "rust.mutated-state.improper-initialization": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.cross-boundary-state-exposure": 2,
         "rust.unstructured-state.lack-of-input-validation": 2,
@@ -537,10 +535,8 @@
     "examples-fixed/mutated-state/improper-initialization/rust/02_unwrap_or_default_masks_missing.rs": {
       "source_hash": "9103f10b73088fa921f2826e8a0157de02504bd98482a1e6a8e5f0a84b23f549",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples-fixed/mutated-state/improper-initialization/typescript/01_definite_assignment_assertion.ts": {
       "source_hash": "47b4bd3c3244c5e1f3805e6576b679bd2dd8cccbc38215a74b36898615ed7b75",
@@ -721,7 +717,6 @@
       "rule_ids": {
         "rust.compound-defects.nondeterminism.potential-overlap": 2,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.shared-state.cross-boundary-state-exposure": 1,
         "rust.shared-state.race-conditions": 1,
         "rust.unstructured-state.lack-of-input-validation": 2
@@ -734,7 +729,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.improper-initialization": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.missing-undefined-returns": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -746,7 +740,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
@@ -904,28 +897,24 @@
     "examples-fixed/mutated-state/increment-decrement-operators/rust/01_as_cast_truncates.rs": {
       "source_hash": "b9c5876d0c0dc47e9c1249de9fab368cd071e8af2d966735fb06042363a57142",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples-fixed/mutated-state/increment-decrement-operators/rust/02_usize_len_minus_one.rs": {
       "source_hash": "df2366cb9819adf77c3589d4a41c99f2811b362cee0b1c93cd9700fe1a759c26",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 2
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples-fixed/mutated-state/increment-decrement-operators/rust/03_wrapping_sub_hides_underflow.rs": {
       "source_hash": "33de35aed0ec4f378facd5c8272779d52a19365c1c4c0951c435a42894b1475a",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 2
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples-fixed/mutated-state/increment-decrement-operators/typescript/01_post_increment_in_condition.ts": {
       "source_hash": "e01b09644cad759655cf2206d9da2d9cf1a10c3cc0aa7d4115f874eb5506f096",
@@ -1020,7 +1009,7 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 5,
+        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.cross-boundary-state-exposure": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -1032,7 +1021,7 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 3,
+        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.lack-of-input-validation": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -1044,7 +1033,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
       "hinted_functions": 1
@@ -1210,7 +1198,6 @@
       "source_hash": "05423d86cdcf9841bf96da4b3cf3dd6b4f694e9b734e8a1e46325a7100a0d67d",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
       "hinted_functions": 1
@@ -1355,7 +1342,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -1366,7 +1352,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.time-money-entropy": 1,
         "rust.unstructured-state.divide-by-zero": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1
@@ -1378,12 +1363,11 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 4,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.cross-boundary-state-exposure": 4,
         "rust.unstructured-state.lack-of-input-validation": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
-      "hinted_functions": 3
+      "hinted_functions": 2
     },
     "examples-fixed/mutated-state/time-money-entropy/typescript/01_float_money_check.ts": {
       "source_hash": "45a2e78dfb2b34aef463b3556f97bd37a9c27cb1552e9a1257f74a4667dfaba5",
@@ -1607,7 +1591,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -1618,7 +1601,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 2,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 3
       },
@@ -1629,12 +1611,11 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples-fixed/mutated-state/var-let-mut/typescript/01_var_hoisting.ts": {
       "source_hash": "8e56a3d271433ba17980358eeefca2895b7d5c60238d558a98e3b6b4b8c9b2d4",
@@ -2228,7 +2209,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -2240,7 +2220,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 5,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -2252,7 +2231,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -2264,7 +2242,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 5,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -2275,7 +2252,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 5,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -2287,7 +2263,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -2299,7 +2274,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -2310,7 +2284,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -2322,7 +2295,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -2334,7 +2306,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -2346,7 +2317,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -2357,7 +2327,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -2369,7 +2338,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2380,7 +2348,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2391,7 +2358,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2402,7 +2368,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2413,7 +2378,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2424,7 +2388,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2435,7 +2398,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2446,7 +2408,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2457,7 +2418,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2468,7 +2428,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2479,7 +2438,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2489,7 +2447,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2499,7 +2456,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 3
       },
       "hinted_functions": 2
@@ -2510,7 +2466,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2521,7 +2476,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2532,7 +2486,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2542,7 +2495,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2552,7 +2504,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 3
       },
       "hinted_functions": 2
@@ -2563,7 +2514,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2573,7 +2523,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2584,7 +2533,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2595,7 +2543,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2606,7 +2553,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2617,7 +2563,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2627,7 +2572,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2637,7 +2581,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2647,7 +2590,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2657,7 +2599,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -2667,7 +2608,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 5,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 2
       },
@@ -2678,7 +2618,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 2
       },
@@ -2970,7 +2909,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.async-io-misuse": 4,
         "rust.unstructured-state.lack-of-input-validation": 1
@@ -2982,7 +2920,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.shared-state.async-io-misuse": 2,
         "rust.shared-state.cross-boundary-state-exposure": 2,
         "rust.shared-state.resource-contention": 2,
@@ -2994,7 +2931,6 @@
       "source_hash": "5fb96292091db5d99f3097181835ee4b3637e4e934e833902d0e33b920b48929",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.shared-state.async-io-misuse": 6,
         "rust.shared-state.resource-contention": 2
       },
@@ -3007,7 +2943,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 2,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.shared-state.async-io-misuse": 8,
         "rust.shared-state.race-conditions": 1,
         "rust.shared-state.resource-contention": 2
@@ -3018,7 +2953,6 @@
       "source_hash": "7be0bba70424a11b594c721145db511fbc1d4e414447d6d07b58b8fd6c9eb2e8",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.async-io-misuse": 8,
         "rust.shared-state.resource-contention": 2
@@ -3277,7 +3211,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 3,
         "rust.compound-defects.nondeterminism.potential-overlap": 1,
         "rust.mutated-state.impure-functions": 3,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.this-mutation": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.cache-invalidation": 1,
@@ -3292,7 +3225,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 1,
         "rust.compound-defects.nondeterminism.potential-overlap": 8,
         "rust.mutated-state.impure-functions": 3,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.cross-boundary-state-exposure": 3,
         "rust.shared-state.race-conditions": 2,
@@ -3308,7 +3240,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 1,
         "rust.compound-defects.nondeterminism.potential-overlap": 1,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.this-mutation": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.cache-invalidation": 1,
@@ -3526,7 +3457,7 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 5,
-        "rust.mutated-state.macro-mixin-misuse": 2,
+        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.async-io-misuse": 2,
         "rust.shared-state.cross-boundary-state-exposure": 3,
@@ -3540,7 +3471,6 @@
       "source_hash": "ec5362dfa1ed2a641e7014a58ef98765a24bb7e1923927a859ae968d8eec399d",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.shared-state.async-io-misuse": 4,
         "rust.shared-state.resource-contention": 2,
         "rust.unstructured-state.lack-of-input-validation": 1
@@ -3744,6 +3674,7 @@
       "parse_errors": false,
       "rule_ids": {
         "python.mutated-state.var-let-mut": 5,
+        "python.shared-state.resource-leaks": 1,
         "python.unstructured-state.lack-of-input-validation": 4
       },
       "hinted_functions": 4
@@ -3767,7 +3698,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 1,
         "rust.mutated-state.aliasing-mutable-defaults": 2,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 1,
         "rust.shared-state.resource-contention": 1,
@@ -3780,7 +3710,6 @@
       "source_hash": "92ef3688157271c74f2ef2dcc36e2b805c2e8bf24c903638d3d223741f0d0cdd",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.this-mutation": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.lack-of-input-validation": 3,
@@ -3797,7 +3726,6 @@
         "rust.mutated-state.aliasing-mutable-defaults": 3,
         "rust.mutated-state.for-loop-control-flow": 1,
         "rust.mutated-state.impure-functions": 4,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 6,
         "rust.shared-state.async-io-misuse": 2,
         "rust.shared-state.cross-boundary-state-exposure": 2,
@@ -3896,6 +3824,24 @@
       },
       "hinted_functions": 2
     },
+    "examples-fixed/shared-state/pointer-mismanagement/go/04_range_value_address.go": {
+      "source_hash": "d6b50e072139e6541e96c5b95bde462de175c0358c1366b4fbff205983ad0736",
+      "parse_errors": false,
+      "rule_ids": {
+        "go.mutated-state.for-loop-control-flow": 1,
+        "go.mutated-state.var-let-mut": 3,
+        "go.unstructured-state.unconstrained-inputs": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples-fixed/shared-state/pointer-mismanagement/go/05_rebind_pointer_parameter.go": {
+      "source_hash": "79ed3e408878de80cc7976359ee4eba4b81cccd0835673b3cb43858ef17e710a",
+      "parse_errors": false,
+      "rule_ids": {
+        "go.mutated-state.var-let-mut": 2
+      },
+      "hinted_functions": 1
+    },
     "examples-fixed/shared-state/pointer-mismanagement/javascript/01_detached_arraybuffer.js": {
       "source_hash": "3d26973cba47d14923033098fc8a76f84f908f1d31cce9a16b5abd5c60135c06",
       "parse_errors": false,
@@ -3918,12 +3864,86 @@
       },
       "hinted_functions": 1
     },
+    "examples-fixed/shared-state/pointer-mismanagement/javascript/03_rebind_object_parameter.js": {
+      "source_hash": "6104a728b8878ad17ffa29c2edbebd023dd719e6ccaa23e37d6fade6affab821",
+      "parse_errors": false,
+      "rule_ids": {
+        "javascript.mutated-state.var-let-mut": 2,
+        "javascript.unstructured-state.duck-typing-without-contracts": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples-fixed/shared-state/pointer-mismanagement/javascript/03_stale_map_entry_after_replace.js": {
+      "source_hash": "c91d6c7ad07d9af7b62b9a2039e1100bc475cce82ca1421bd1590e92f43f39e6",
+      "parse_errors": false,
+      "rule_ids": {
+        "javascript.mutated-state.impure-functions": 2,
+        "javascript.mutated-state.var-let-mut": 1,
+        "javascript.unstructured-state.duck-typing-without-contracts": 5
+      },
+      "hinted_functions": 1
+    },
+    "examples-fixed/shared-state/pointer-mismanagement/javascript/04_dataview_over_reused_buffer.js": {
+      "source_hash": "651a17a0702bdb68f55991c3236061a92ade26a7c1811b19fc25a48c17fb2b00",
+      "parse_errors": false,
+      "rule_ids": {
+        "javascript.mutated-state.impure-functions": 2,
+        "javascript.unstructured-state.duck-typing-without-contracts": 5,
+        "javascript.unstructured-state.unconstrained-inputs": 2
+      },
+      "hinted_functions": 1
+    },
+    "examples-fixed/shared-state/pointer-mismanagement/javascript/04_subarray_over_reused_buffer.js": {
+      "source_hash": "192b74bd40dc59178177d493bb21358948f7247bec65aefa4d5b14b9ec417f47",
+      "parse_errors": false,
+      "rule_ids": {
+        "javascript.mutated-state.impure-functions": 2,
+        "javascript.unstructured-state.duck-typing-without-contracts": 6,
+        "javascript.unstructured-state.unconstrained-inputs": 3
+      },
+      "hinted_functions": 1
+    },
+    "examples-fixed/shared-state/pointer-mismanagement/python/01_memoryview_across_resize.py": {
+      "source_hash": "f0ddd5432a10399141971667efe3da8099f93d50a80b73adde6e57ce593a1be4",
+      "parse_errors": false,
+      "rule_ids": {
+        "python.mutated-state.var-let-mut": 2,
+        "python.unstructured-state.unconstrained-inputs": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples-fixed/shared-state/pointer-mismanagement/python/02_weakref_cached_row.py": {
+      "source_hash": "4e25bca1f83af513d2a611a04320dec7891f0f2c3021a4e61dc9d42bf8b16408",
+      "parse_errors": false,
+      "rule_ids": {
+        "python.mutated-state.var-let-mut": 6,
+        "python.unstructured-state.lack-of-input-validation": 2
+      },
+      "hinted_functions": 2
+    },
+    "examples-fixed/shared-state/pointer-mismanagement/python/03_rebind_dict_parameter.py": {
+      "source_hash": "d27ef854e95943f3a7e8ffec119ca2031316a7ecaebb5d21baec8e4de5850460",
+      "parse_errors": false,
+      "rule_ids": {
+        "python.mutated-state.var-let-mut": 2
+      },
+      "hinted_functions": 1
+    },
+    "examples-fixed/shared-state/pointer-mismanagement/python/04_memoryview_after_context_release.py": {
+      "source_hash": "79d3fc96a1f2cc485e7cbb34502e37e525f39a2f0aa45a3ef2e250601dd155f4",
+      "parse_errors": false,
+      "rule_ids": {
+        "python.mutated-state.var-let-mut": 2,
+        "python.unstructured-state.unconstrained-inputs": 1
+      },
+      "hinted_functions": 1
+    },
     "examples-fixed/shared-state/pointer-mismanagement/rust/01_raw_pointer_after_realloc.rs": {
       "source_hash": "389898fcc619933e7f6b249bcbac2d06a3a2a3962066cc2586358b79b1031772",
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 2,
+        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.unconstrained-inputs": 3
       },
@@ -3933,11 +3953,30 @@
       "source_hash": "d9d64c63fa3481b64b58508090d6c720f11bab465a2012e9f89180b8860b5f10",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.lack-of-input-validation": 2
       },
       "hinted_functions": 3
+    },
+    "examples-fixed/shared-state/pointer-mismanagement/rust/03_stale_rc_handle_after_replace.rs": {
+      "source_hash": "660653212b7bbd32bdf0a46874de752beea1ffa59e276a7cde64037c0244c230",
+      "parse_errors": false,
+      "rule_ids": {
+        "rust.compound-defects.runtime-errors.potential-overlap": 2,
+        "rust.mutated-state.aliasing-mutable-defaults": 2,
+        "rust.mutated-state.impure-functions": 3,
+        "rust.mutated-state.var-let-mut": 2,
+        "rust.unstructured-state.index-out-of-bounds": 2
+      },
+      "hinted_functions": 1
+    },
+    "examples-fixed/shared-state/pointer-mismanagement/rust/04_weak_handle_after_owner_drop.rs": {
+      "source_hash": "e574983aed2358dc044e76aac18ad40ee0706b5c7a2e52e6b49f662e820b6507",
+      "parse_errors": false,
+      "rule_ids": {
+        "rust.mutated-state.aliasing-mutable-defaults": 1
+      },
+      "hinted_functions": 1
     },
     "examples-fixed/shared-state/pointer-mismanagement/typescript/01_detached_arraybuffer.ts": {
       "source_hash": "f8520c7a28b85ee0db6c7be125dcfe2075617ffb0570856366d5f6310b397c01",
@@ -3956,6 +3995,24 @@
         "typescript.mutated-state.impure-functions": 3,
         "typescript.mutated-state.var-let-mut": 2,
         "typescript.shared-state.cross-boundary-state-exposure": 2
+      },
+      "hinted_functions": 1
+    },
+    "examples-fixed/shared-state/pointer-mismanagement/typescript/03_stale_map_entry_after_replace.ts": {
+      "source_hash": "3cea654f6ace875f2cc4a880093a37777c7bdea5ab881baeed3351eebe031992",
+      "parse_errors": false,
+      "rule_ids": {
+        "typescript.mutated-state.impure-functions": 2,
+        "typescript.mutated-state.var-let-mut": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples-fixed/shared-state/pointer-mismanagement/typescript/04_dataview_over_reused_buffer.ts": {
+      "source_hash": "a7abe07fdd03f9a292188c575f3ebf63f562267f05f0bbb49211d9ca2bb2797d",
+      "parse_errors": false,
+      "rule_ids": {
+        "typescript.mutated-state.impure-functions": 2,
+        "typescript.unstructured-state.unconstrained-inputs": 2
       },
       "hinted_functions": 1
     },
@@ -4191,7 +4248,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 6,
         "rust.compound-defects.nondeterminism.potential-overlap": 3,
         "rust.mutated-state.aliasing-mutable-defaults": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 1,
@@ -4210,7 +4266,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 1,
         "rust.mutated-state.aliasing-mutable-defaults": 2,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 1,
         "rust.shared-state.resource-contention": 1,
@@ -4478,7 +4533,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 5,
         "rust.mutated-state.aliasing-mutable-defaults": 4,
         "rust.mutated-state.impure-functions": 10,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.cross-boundary-state-exposure": 7,
         "rust.shared-state.race-conditions": 3,
@@ -4496,7 +4550,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 1,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.async-io-misuse": 2,
         "rust.shared-state.race-conditions": 2,
         "rust.shared-state.resource-contention": 2,
@@ -4509,10 +4562,9 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.compound-defects.data-corruption.potential-overlap": 6,
-        "rust.compound-defects.nondeterminism.potential-overlap": 4,
+        "rust.compound-defects.nondeterminism.potential-overlap": 3,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 1,
@@ -4724,7 +4776,6 @@
       "rule_ids": {
         "rust.compound-defects.nondeterminism.potential-overlap": 2,
         "rust.mutated-state.impure-functions": 5,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.this-mutation": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.cross-boundary-state-exposure": 2,
@@ -4737,12 +4788,11 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.this-mutation": 2,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.missing-undefined-returns": 1
       },
-      "hinted_functions": 4
+      "hinted_functions": 3
     },
     "examples-fixed/shared-state/resource-leaks/typescript/01_listener_never_removed.ts": {
       "source_hash": "91dca6fb76252ff1c7664acda189eb2da9dd8592a07328aad0b22748029e9022",
@@ -4891,7 +4941,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 6,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.unconstrained-inputs": 3
@@ -4903,7 +4952,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 2,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.this-mutation": 1,
         "rust.mutated-state.var-let-mut": 4,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -4915,12 +4963,12 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
+        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
-      "hinted_functions": 3
+      "hinted_functions": 2
     },
     "examples-fixed/shared-state/stack-overflow/typescript/01_cyclic_object_deep_clone.ts": {
       "source_hash": "dacad59bdf8a70318b6ea864e34de5d3bcd0431730ddf928bd3f488851e5e7bb",
@@ -5313,7 +5361,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 14,
         "rust.mutated-state.aliasing-mutable-defaults": 5,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 4,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.cross-boundary-state-exposure": 1,
@@ -5332,7 +5379,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 2,
         "rust.compound-defects.nondeterminism.potential-overlap": 2,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.resource-contention": 2,
@@ -5346,10 +5392,9 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.compound-defects.data-corruption.potential-overlap": 4,
-        "rust.compound-defects.nondeterminism.potential-overlap": 6,
+        "rust.compound-defects.nondeterminism.potential-overlap": 5,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 3,
         "rust.shared-state.resource-contention": 2,
@@ -5365,7 +5410,7 @@
       "rule_ids": {
         "rust.compound-defects.nondeterminism.potential-overlap": 14,
         "rust.mutated-state.impure-functions": 7,
-        "rust.mutated-state.macro-mixin-misuse": 4,
+        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 8,
         "rust.shared-state.async-io-misuse": 6,
         "rust.shared-state.cross-boundary-state-exposure": 9,
@@ -5382,7 +5427,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 6,
         "rust.compound-defects.nondeterminism.potential-overlap": 3,
         "rust.mutated-state.aliasing-mutable-defaults": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 1,
@@ -5585,26 +5629,20 @@
     "examples-fixed/unstructured-state/divide-by-zero/rust/01_split_bill.rs": {
       "source_hash": "97a616339949ba30ee79e3ec16366f8dee78c538e141cdd896d49e221c342c84",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples-fixed/unstructured-state/divide-by-zero/rust/02_float_ratio.rs": {
       "source_hash": "b060e89936d852bb206c17895be302f7fa58b1132b8a84279b88298c87f02a77",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples-fixed/unstructured-state/divide-by-zero/rust/03_bucket_mod.rs": {
       "source_hash": "f9709902cd21aae47fa3a9edceaeb83390690bbc8a242ea81df4a74b8af3e1ce",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples-fixed/unstructured-state/divide-by-zero/typescript/01_panel_current.ts": {
       "source_hash": "3bf198144e7825b6511921bc6788cbf546074796c6157ff594cd6ebb4fda7dfb",
@@ -5799,31 +5837,28 @@
       "source_hash": "dd71d21afcc2f6e8df480f8edf2bf90fa6c811b59af9d0f4eaec0c7f55455246",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples-fixed/unstructured-state/duck-typing-without-contracts/rust/02_default_must.rs": {
       "source_hash": "7c110de78c132d145c24501daa87897dadaf167528314a6e7f2a7cd8a45fcd24",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 3,
         "rust.unstructured-state.missing-undefined-returns": 1
       },
-      "hinted_functions": 3
+      "hinted_functions": 2
     },
     "examples-fixed/unstructured-state/duck-typing-without-contracts/rust/03_unchecked_downcast.rs": {
       "source_hash": "620e43e5fe54b909c01b2fb96ea6865be7325ac743398627cf4701712abba01c",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.type-errors": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples-fixed/unstructured-state/duck-typing-without-contracts/typescript/01_amount_units.ts": {
       "source_hash": "27b8e23ca8039be292abf242cffd0c08465a9bb0fb2a20e16e8e35d0b545749e",
@@ -5992,16 +6027,13 @@
     "examples-fixed/unstructured-state/index-out-of-bounds/rust/01_last_event.rs": {
       "source_hash": "6eed0965da691dd3edb4e3bc793d55251230c4e8fc9088318ca785e9a432b9fd",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples-fixed/unstructured-state/index-out-of-bounds/rust/02_char_boundary.rs": {
       "source_hash": "393dc9756777f985e77302a71ee01770881afd445fdf74881dcea04a04f35122",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
       "hinted_functions": 1
@@ -6009,10 +6041,8 @@
     "examples-fixed/unstructured-state/index-out-of-bounds/rust/03_empty_last.rs": {
       "source_hash": "18f1816eb3abd1bec6029d93d8d44333496926962426cea62323c28c616b0451",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples-fixed/unstructured-state/index-out-of-bounds/typescript/01_empty_record.ts": {
       "source_hash": "1aa37a310e4731de57bbbe71e7e74ac8f4630a740254f08c45ec2cd003c8c135",
@@ -6180,19 +6210,17 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 3,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples-fixed/unstructured-state/insecure-deserialization/rust/02_length_prefix.rs": {
       "source_hash": "27ac2c00a255bbb1ad7508127ce376cc735e0f0e0853e78a1606e4189e6db0d7",
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.unstructured-state.duck-typing-without-contracts": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.missing-undefined-returns": 2
@@ -6408,32 +6436,25 @@
     "examples-fixed/unstructured-state/lack-of-input-validation/rust/01_default_count.rs": {
       "source_hash": "ffbbf7e7680637b1a46857a6b994b010fd556f63ee9b5be3ee1616253fc70d06",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples-fixed/unstructured-state/lack-of-input-validation/rust/02_built_query.rs": {
       "source_hash": "3124a3b99969505088312c8621393d4a5d52c88677af5cda8f23515f5a299ae6",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples-fixed/unstructured-state/lack-of-input-validation/rust/03_negative_qty.rs": {
       "source_hash": "3060a38a7c9f46fad2506b11d83c2dfbe73199d28984f9a8c42d29f3ca24e122",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples-fixed/unstructured-state/lack-of-input-validation/rust/06_quantity_boundary.rs": {
       "source_hash": "fa7e84f608fd7854128b3a22bde0455e3deaacba3da389c3894a54305420aff7",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.missing-undefined-returns": 2
       },
@@ -6633,19 +6654,17 @@
       "source_hash": "7b6bdb0574a2c21d394298ecb74a00f04a3cb8168880fb001a99e20256472966",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples-fixed/unstructured-state/missing-undefined-returns/rust/02_dropped_parse.rs": {
       "source_hash": "d21d566043ca53261b9acf14e46fe036952bc75b02e490578a50da5e1df9bb42",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples-fixed/unstructured-state/missing-undefined-returns/typescript/01_member_discount.ts": {
       "source_hash": "bc3f58ab4160092aa21d48af40bcd6d378b75fa4468b32dcf3c2b45af51a17be",
@@ -6802,7 +6821,6 @@
       "source_hash": "87fecdabb9fb1f1ba9c5addc539bf7df0936e07a52a4def4cf2036826dacf445",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1
       },
       "hinted_functions": 1
@@ -7107,16 +7125,13 @@
     "examples-fixed/unstructured-state/unconstrained-inputs/rust/01_line_total.rs": {
       "source_hash": "9f1b82ec3faa1b76168df13f63cc4006a7e35cab59aaef1d3237a30e354e451e",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples-fixed/unstructured-state/unconstrained-inputs/rust/02_repeat_label.rs": {
       "source_hash": "d53afead06f86280c627fac2d2738428e0ccd51a0e940ae7aa9abc3fb6a44626",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
       "hinted_functions": 1
@@ -7124,17 +7139,14 @@
     "examples-fixed/unstructured-state/unconstrained-inputs/rust/03_scaled_timeout.rs": {
       "source_hash": "ce40961aab293c8d62b3d220b01154375e9ced8e39de7ca9ab5dd8a6a76ec1bf",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples-fixed/unstructured-state/unconstrained-inputs/rust/05_batch_cardinality.rs": {
       "source_hash": "b0b090d9514756fb741c8fcfcbb58e80940299dfd727f3795e0f1553754216a8",
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.missing-undefined-returns": 2,
@@ -7146,7 +7158,7 @@
       "source_hash": "3eca2196a8097b14a48d8f4662d5fc9f2504d1ac945fc64b367a4f6be7812754",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 3,
+        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.missing-undefined-returns": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -7157,7 +7169,6 @@
       "source_hash": "9771eda764f825a496437fe41d717cd8d85d4934f1c0b1e7fc06efde448eaa75",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.divide-by-zero": 1,
         "rust.unstructured-state.lack-of-input-validation": 2,
@@ -7310,17 +7321,15 @@
       "source_hash": "e7809b222b7d95226821e1f0f523fab0b97e9b388dd37321ba8acbd2ffad7781",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.unstructured-state.lack-of-input-validation": 2
       },
-      "hinted_functions": 3
+      "hinted_functions": 2
     },
     "examples-fixed/unstructured-state/version-library-mismanagement/rust/02_caret_range.rs": {
       "source_hash": "ca8efe49d3fff5c03b7ec0bc495111633f26e1d81a9d0706247f43eccede890e",
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.lack-of-input-validation": 3,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -7331,10 +7340,9 @@
       "source_hash": "1268e406ef6e63a9032e9c97e1a4bc47990a3a0a889d2c1b1e5a0100b3bbc6f2",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 3
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples-fixed/unstructured-state/version-library-mismanagement/typescript/01_copied_month_length.ts": {
       "source_hash": "c8271040ee29e313d0dc24a5f4f5e46cf93da210ce7bf23c20ce86e1572f4dbb",
@@ -7410,7 +7418,6 @@
       "source_hash": "f60eee35e256e23c2e3522ebb18e9b196ab336767cac1fcb38d385c8be21b1e3",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1
       },
       "hinted_functions": 1
@@ -7457,7 +7464,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 11,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 4,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.cross-boundary-state-exposure": 3,
         "rust.shared-state.race-conditions": 3,
@@ -7530,7 +7536,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 6,
         "rust.mutated-state.impure-functions": 3,
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.cross-boundary-state-exposure": 2,
         "rust.shared-state.race-conditions": 1,
@@ -7601,7 +7606,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.unstructured-state.duck-typing-without-contracts": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -7670,7 +7674,6 @@
       "rule_ids": {
         "rust.compound-defects.nondeterminism.potential-overlap": 6,
         "rust.mutated-state.impure-functions": 3,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.cross-boundary-state-exposure": 2,
         "rust.shared-state.race-conditions": 1,
@@ -7745,7 +7748,6 @@
         "rust.mutated-state.for-loop-control-flow": 1,
         "rust.mutated-state.improper-initialization": 1,
         "rust.mutated-state.impure-functions": 3,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.this-mutation": 1,
         "rust.mutated-state.var-let-mut": 3,
         "rust.shared-state.cross-boundary-state-exposure": 1,
@@ -7814,7 +7816,6 @@
       "source_hash": "4edfbd1f604d346a6fa14a182323f4b677be20f84b8e446757e533a647705ff0",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.unstructured-state.lack-of-input-validation": 3,
         "rust.unstructured-state.unconstrained-inputs": 2
       },
@@ -7884,10 +7885,9 @@
       "source_hash": "29ba12ce2a2f71927e89126010a42e7985f5af32ba6a0c948f17b6a67c95c8db",
       "parse_errors": false,
       "rule_ids": {
-        "rust.compound-defects.nondeterminism.potential-overlap": 7,
+        "rust.compound-defects.nondeterminism.potential-overlap": 6,
         "rust.mutated-state.impure-functions": 1,
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 3,
         "rust.shared-state.cross-boundary-state-exposure": 1,
         "rust.shared-state.race-conditions": 1,
@@ -7950,7 +7950,6 @@
       "source_hash": "23c00818b05cb56f50b8504215cc6b462f96991b05c260c5d5d9ce61d6193ce3",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.shared-state.file-network-access": 1
       },
       "hinted_functions": 1
@@ -8004,7 +8003,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.increment-decrement-operators": 3,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.async-io-misuse": 4,
         "rust.shared-state.resource-contention": 4,
@@ -8041,7 +8039,6 @@
       "source_hash": "fa561b464187d95563b6af06cd5108e04ebb579b87ff3e082af4ba1114cdf9c2",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.lack-of-input-validation": 2
       },
@@ -8079,7 +8076,6 @@
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
         "rust.mutated-state.increment-decrement-operators": 2,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.cross-boundary-state-exposure": 1,
         "rust.shared-state.file-network-access": 2,
@@ -8139,7 +8135,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.async-io-misuse": 2,
         "rust.shared-state.resource-contention": 2,
@@ -8210,7 +8205,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 5,
         "rust.unstructured-state.lack-of-input-validation": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -8272,7 +8266,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 2,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.lack-of-input-validation": 3
       },
@@ -8353,7 +8346,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 6,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.for-loop-control-flow": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 3,
         "rust.shared-state.async-io-misuse": 4,
         "rust.shared-state.cross-boundary-state-exposure": 1,
@@ -8434,7 +8426,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 1,
         "rust.compound-defects.nondeterminism.potential-overlap": 1,
         "rust.mutated-state.impure-functions": 3,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.async-io-misuse": 2,
         "rust.shared-state.cross-boundary-state-exposure": 3,
@@ -8514,7 +8505,7 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 2,
-        "rust.mutated-state.macro-mixin-misuse": 4,
+        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.shared-state.async-io-misuse": 3,
         "rust.shared-state.resource-contention": 3
       },
@@ -8571,7 +8562,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.cross-boundary-state-exposure": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -8603,7 +8593,6 @@
       "rule_ids": {
         "rust.compound-defects.nondeterminism.potential-overlap": 14,
         "rust.mutated-state.impure-functions": 9,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.async-io-misuse": 2,
         "rust.shared-state.cross-boundary-state-exposure": 7,
         "rust.shared-state.race-conditions": 8,
@@ -8673,7 +8662,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 16,
         "rust.mutated-state.aliasing-mutable-defaults": 2,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 4,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.cross-boundary-state-exposure": 1,
@@ -8756,7 +8744,6 @@
       "rule_ids": {
         "rust.compound-defects.nondeterminism.potential-overlap": 4,
         "rust.mutated-state.aliasing-mutable-defaults": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.async-io-misuse": 3,
         "rust.shared-state.cross-boundary-state-exposure": 2,
@@ -8837,7 +8824,6 @@
       "rule_ids": {
         "rust.compound-defects.nondeterminism.potential-overlap": 7,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.time-money-entropy": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.async-io-misuse": 2,
@@ -8915,7 +8901,7 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 5,
-        "rust.mutated-state.macro-mixin-misuse": 2,
+        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 3,
         "rust.shared-state.cross-boundary-state-exposure": 1,
         "rust.shared-state.race-conditions": 2,
@@ -9002,7 +8988,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 10,
         "rust.mutated-state.aliasing-mutable-defaults": 2,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.cache-invalidation": 1,
@@ -9074,7 +9059,6 @@
       "rule_ids": {
         "rust.compound-defects.nondeterminism.potential-overlap": 3,
         "rust.mutated-state.impure-functions": 5,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.cross-boundary-state-exposure": 3,
         "rust.shared-state.race-conditions": 2,
@@ -9148,7 +9132,6 @@
       "rule_ids": {
         "rust.compound-defects.nondeterminism.potential-overlap": 6,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.async-io-misuse": 2,
         "rust.shared-state.cross-boundary-state-exposure": 1,
@@ -9220,7 +9203,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.shared-state.file-network-access": 1,
         "rust.shared-state.resource-contention": 3
       },
@@ -9290,7 +9272,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.shared-state.file-network-access": 1,
         "rust.shared-state.resource-contention": 3
       },
@@ -9340,10 +9321,9 @@
       "source_hash": "e7cfdfd394210e75cd3428bfab3f1d4a5aa009e477ef173a89c0d32de304172c",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.unstructured-state.lack-of-input-validation": 8
       },
-      "hinted_functions": 1
+      "hinted_functions": 0
     },
     "examples/compound-defects/nondeterminism/use-after-free/typescript/01_audio_frame.ts": {
       "source_hash": "5c80b9b79a56858baf829f7925f68d7f6bcffc1e17232d9e2a64e2f6772ec87a",
@@ -9395,7 +9375,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.this-mutation": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
@@ -9454,10 +9433,9 @@
       "source_hash": "ddbe39479081479e8b978edcd2cfed8135eef5aac1854e7b997d22910ee429e6",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/compound-defects/runtime-errors/config-drift-crash/typescript/01_database_settings.ts": {
       "source_hash": "5ed836212e42b7f74d56b36e1da4902655c2bc51e7d192e37e3e2827f9db9b00",
@@ -9521,13 +9499,12 @@
       "source_hash": "7c086d5d2310f40c6038f1af19963a81c4265e9b4e18a39966f7e8dc8da91665",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.this-mutation": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.race-conditions": 1,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
-      "hinted_functions": 3
+      "hinted_functions": 2
     },
     "examples/compound-defects/runtime-errors/deserialized-type-confusion/typescript/01_meter_reading.ts": {
       "source_hash": "a3611f3394f2c7d2179f55f38fa670a59f62241db0fa654a8541016635d91f68",
@@ -9589,14 +9566,13 @@
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.divide-by-zero": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/compound-defects/runtime-errors/divide-by-zero-empty/typescript/01_sample_mean.ts": {
       "source_hash": "46c8c7b264c8b0562ca6d292bd5704affdc6225588a43e65d04d16e11f730821",
@@ -9641,7 +9617,7 @@
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
+        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 4,
         "rust.unstructured-state.unconstrained-inputs": 2
       },
@@ -9691,7 +9667,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 1,
         "rust.compound-defects.nondeterminism.potential-overlap": 6,
         "rust.mutated-state.impure-functions": 3,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.cross-boundary-state-exposure": 3,
         "rust.shared-state.race-conditions": 1,
@@ -9749,11 +9724,10 @@
       "source_hash": "cc2139ac727d61932d8799f933f1aceeed520a4bb9ad17d5574188bc2d882421",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/compound-defects/runtime-errors/nan-poisons-consumer/typescript/01_shipping_rate.ts": {
       "source_hash": "3f021e668bafd1030b6eecc2b61c7c782aada1a20611b75e461d063ac0e06200",
@@ -9808,11 +9782,10 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.cross-boundary-state-exposure": 1,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
-      "hinted_functions": 3
+      "hinted_functions": 2
     },
     "examples/compound-defects/runtime-errors/null-dereference/typescript/01_catalog_price.ts": {
       "source_hash": "3f57b6265c0115c5b4764aabce5b5705980e6f1543e343f43aee28aa62bc856b",
@@ -9881,12 +9854,11 @@
         "rust.compound-defects.runtime-errors.potential-overlap": 2,
         "rust.mutated-state.for-loop-control-flow": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 3,
         "rust.unstructured-state.index-out-of-bounds": 1,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/compound-defects/runtime-errors/off-by-one-crash/typescript/01_stock_labels.ts": {
       "source_hash": "67b3cdba9af9fe622706a2266d26320a80e8e69105b0cdb91c83068264402d9d",
@@ -9956,12 +9928,11 @@
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 2,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 5,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.unconstrained-inputs": 2
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/compound-defects/runtime-errors/quadratic-blowup/typescript/01_guest_roster.ts": {
       "source_hash": "8d6c467b6449d0046af1a716b8107f1644fee2c14467b55d2b81a2698bff0204",
@@ -10038,7 +10009,7 @@
       "source_hash": "0c1408f6aaf9166b27390baa4d852b962858014f2968b515a6677a159fcd4b35",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 3,
+        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 1
       },
       "hinted_functions": 1
@@ -10103,11 +10074,10 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.lack-of-input-validation": 2
       },
-      "hinted_functions": 3
+      "hinted_functions": 2
     },
     "examples/compound-defects/runtime-errors/shape-drift/typescript/01_ticket_seat.ts": {
       "source_hash": "36662f1e0a520f73ec848d07a81f69c49a641c83b5683a461e2a4497aa02fa31",
@@ -10160,7 +10130,7 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
+        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1
       },
       "hinted_functions": 1
@@ -10217,7 +10187,6 @@
       "source_hash": "f3cd2e483935371ee0e8777e20d736ef525d842a309a688b3f340929d0f46fce",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.this-mutation": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.duck-typing-without-contracts": 1,
@@ -10278,7 +10247,6 @@
       "source_hash": "cda6098a27bf4c319a6d005e4d96c578e4b7e0ba9293d3256755eb52d9ec683c",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.this-mutation": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.duck-typing-without-contracts": 1,
@@ -10469,7 +10437,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -10561,9 +10528,12 @@
       "source_hash": "1e5ad0ccfcd431e8954ef5cf28f45cab9811f271e1875df276707e9b31e3fb18",
       "parse_errors": false,
       "rule_ids": {
+        "go.compound-defects.data-corruption.buffer-overflow": 2,
+        "go.compound-defects.nondeterminism.potential-overlap": 1,
         "go.compound-defects.runtime-errors.potential-overlap": 1,
         "go.mutated-state.for-loop-control-flow": 1,
         "go.mutated-state.var-let-mut": 4,
+        "go.shared-state.pointer-mismanagement": 1,
         "go.unstructured-state.index-out-of-bounds": 1,
         "go.unstructured-state.unconstrained-inputs": 1
       },
@@ -10659,7 +10629,6 @@
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 3,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -10671,7 +10640,6 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.unconstrained-inputs": 2
       },
@@ -10855,7 +10823,6 @@
       "rule_ids": {
         "rust.mutated-state.improper-initialization": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.cross-boundary-state-exposure": 2,
         "rust.unstructured-state.lack-of-input-validation": 2,
@@ -10868,7 +10835,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.improper-initialization": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
       "hinted_functions": 2
@@ -11118,7 +11084,6 @@
       "rule_ids": {
         "rust.compound-defects.nondeterminism.potential-overlap": 2,
         "rust.mutated-state.impure-functions": 6,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.shared-state.cross-boundary-state-exposure": 1,
         "rust.shared-state.race-conditions": 1,
         "rust.unstructured-state.lack-of-input-validation": 1
@@ -11130,7 +11095,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -11142,7 +11106,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 3,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.lack-of-input-validation": 2
       },
@@ -11315,7 +11278,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1
       },
       "hinted_functions": 1
@@ -11324,21 +11286,19 @@
       "source_hash": "ad388c85089fa6fc7c96153f85b3adc3c1c4baa2c5f00158f5fdf6a7285ff729",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.divide-by-zero": 1,
         "rust.unstructured-state.lack-of-input-validation": 2
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/mutated-state/increment-decrement-operators/rust/03_wrapping_sub_hides_underflow.rs": {
       "source_hash": "9bf6f969c3c77e2805e6a9d8397fe6b0ca32e96311ecf873bd2913fd18f60037",
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 2
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/mutated-state/increment-decrement-operators/typescript/01_post_increment_in_condition.ts": {
       "source_hash": "0f60d08604fdf2f655e75b417e436a8c808e05ec02393bb0c67490331cc260c4",
@@ -11461,7 +11421,7 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 5,
+        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.cross-boundary-state-exposure": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -11473,7 +11433,7 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 3,
+        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.lack-of-input-validation": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -11485,7 +11445,7 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 2,
+        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.unconstrained-inputs": 2
       },
       "hinted_functions": 1
@@ -11649,7 +11609,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.this-mutation": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -11835,7 +11794,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -11845,7 +11803,6 @@
       "source_hash": "d0eb98e2840c1c41812b61b33adb24de458b9a485321e4e1912398fb5aa39179",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.time-money-entropy": 1,
         "rust.unstructured-state.divide-by-zero": 1
       },
@@ -11855,11 +11812,11 @@
       "source_hash": "5579ee6d4c563f6798420a445d3eff8eb6a686b404dd9f6c3f149546d3b85178",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
+        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/mutated-state/time-money-entropy/typescript/01_float_money_check.ts": {
       "source_hash": "5362cf6b276bc8ef29df1442fe427728ef1aed87af34a40e1502cc049df8384e",
@@ -12082,7 +12039,6 @@
       "source_hash": "9d697057fd83f5497ef9acf4bc949a0bddef23ead0c298bc133ce21da1e67fb4",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12093,7 +12049,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 2,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 3,
         "rust.unstructured-state.unconstrained-inputs": 3
       },
@@ -12105,12 +12060,11 @@
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 3,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/mutated-state/var-let-mut/typescript/01_var_hoisting.ts": {
       "source_hash": "0e781aaf7ab809372492f47f891f5a6082bcfbbaf46c74738a00a77412026f81",
@@ -12701,7 +12655,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12712,7 +12665,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 5,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12723,7 +12675,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12734,7 +12685,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 5,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12744,7 +12694,6 @@
       "source_hash": "acc991d9eb98f5b2b9a60302f6badeb0b23aa7bcb968b7acd2e0bbfc630aaa4e",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 5,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12755,7 +12704,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12766,7 +12714,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12776,7 +12723,6 @@
       "source_hash": "f6a9e87e674d0096f07b04e6d507a835906deb6d3a6f611c152b86098e1a408c",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12787,7 +12733,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12798,7 +12743,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12809,7 +12753,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12819,7 +12762,6 @@
       "source_hash": "f5474a30369621dd2420953766ceb7f8af7e1518e61de7d2e54233b0e117c644",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -12830,7 +12772,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12840,7 +12781,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12850,7 +12790,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12860,7 +12799,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12870,7 +12808,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12880,7 +12817,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12890,7 +12826,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12900,7 +12835,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12910,7 +12844,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12920,7 +12853,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12930,7 +12862,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12939,7 +12870,6 @@
       "source_hash": "92a27ca20b6ac54385e1aa258e4ca7dcdbf372b1f42a2d7cf45c7645e338d8cc",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12948,7 +12878,6 @@
       "source_hash": "f3d175fb47984918332b171d5d077083debf82026e4be2a0f0d65fa7db8197f9",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 3
       },
       "hinted_functions": 2
@@ -12958,7 +12887,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12968,7 +12896,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12978,7 +12905,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12987,7 +12913,6 @@
       "source_hash": "e543242c8ee86ef44aeec2a505266b75268ed498462d21f8ad57e1552cdf91e0",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -12996,7 +12921,6 @@
       "source_hash": "5a4947b28b1f397337327a4939f95e5898cdbb118f96dc4f4292c10018cfe853",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 3
       },
       "hinted_functions": 2
@@ -13006,7 +12930,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -13015,7 +12938,6 @@
       "source_hash": "95f7a714571827b98fe5f3798f2d8743e308aba6dd74ece80d477ef9412553db",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -13025,7 +12947,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -13035,7 +12956,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -13045,7 +12965,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -13055,7 +12974,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -13064,7 +12982,6 @@
       "source_hash": "53260530382ce2f14856b01fb858f6052d70f8e94d278e0c2bf2ba855abdc580",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -13073,7 +12990,6 @@
       "source_hash": "42d809b742d02a22147087414eadc7b3e2c9d48aa184c46561833f48cd3b7e1d",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -13082,7 +12998,6 @@
       "source_hash": "0cd08221a52294155cdbf599f3d83186b860b9977ca86cc53471221ea81db36a",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -13091,7 +13006,6 @@
       "source_hash": "c3eead770ee51f0e377ca43400d0dc7857b046bc025dbdff36fc3d0a6aa52157",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2
       },
       "hinted_functions": 1
@@ -13100,7 +13014,6 @@
       "source_hash": "5314009f670157a3b5559c0c74fc075a929bf3aba5ef161b7e835e62a45d057f",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 5,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 2
       },
@@ -13110,7 +13023,6 @@
       "source_hash": "6c2be58574d635835b3b6d41fbfcbd04ec994c3072791b6fdf9dc4b206e75b0e",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 2
       },
@@ -13395,7 +13307,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.async-io-misuse": 4,
         "rust.unstructured-state.lack-of-input-validation": 1
@@ -13407,7 +13318,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.shared-state.async-io-misuse": 2,
         "rust.shared-state.cross-boundary-state-exposure": 2,
         "rust.shared-state.resource-contention": 2,
@@ -13419,7 +13329,6 @@
       "source_hash": "b07cfa42a741384c27012d82f057c57b31969e4cd6d05524669d5ee5a6d6c2a6",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.async-io-misuse": 5,
         "rust.shared-state.resource-contention": 2
       },
@@ -13432,7 +13341,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 2,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.async-io-misuse": 8,
         "rust.shared-state.race-conditions": 1,
         "rust.shared-state.resource-contention": 2
@@ -13443,7 +13351,6 @@
       "source_hash": "16c2864216edf7d3431103a09991dcf78600edefa2ba2a031196a886728452e9",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.async-io-misuse": 7,
         "rust.shared-state.resource-contention": 2
       },
@@ -13720,7 +13627,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 3,
         "rust.compound-defects.nondeterminism.potential-overlap": 1,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.this-mutation": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.cache-invalidation": 1,
@@ -13735,7 +13641,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 1,
         "rust.compound-defects.nondeterminism.potential-overlap": 9,
         "rust.mutated-state.impure-functions": 4,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.cache-invalidation": 1,
         "rust.shared-state.cross-boundary-state-exposure": 4,
@@ -13752,7 +13657,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 3,
         "rust.compound-defects.nondeterminism.potential-overlap": 1,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.this-mutation": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.cache-invalidation": 1,
@@ -14032,7 +13936,7 @@
       "rule_ids": {
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 4,
-        "rust.mutated-state.macro-mixin-misuse": 2,
+        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.async-io-misuse": 2,
         "rust.shared-state.cross-boundary-state-exposure": 2,
         "rust.shared-state.resource-contention": 2,
@@ -14046,11 +13950,10 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.compound-defects.data-corruption.potential-overlap": 3,
-        "rust.compound-defects.nondeterminism.potential-overlap": 21,
+        "rust.compound-defects.nondeterminism.potential-overlap": 20,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.improper-initialization": 1,
         "rust.mutated-state.impure-functions": 6,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 3,
         "rust.shared-state.async-io-misuse": 4,
         "rust.shared-state.cross-boundary-state-exposure": 3,
@@ -14268,6 +14171,7 @@
       "parse_errors": false,
       "rule_ids": {
         "python.mutated-state.var-let-mut": 5,
+        "python.shared-state.resource-leaks": 1,
         "python.unstructured-state.lack-of-input-validation": 4
       },
       "hinted_functions": 4
@@ -14291,7 +14195,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 1,
         "rust.mutated-state.aliasing-mutable-defaults": 2,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.file-network-access": 5,
         "rust.shared-state.race-conditions": 1,
@@ -14305,7 +14208,6 @@
       "source_hash": "e31cc5a4b01471c122b0d3d78d6471c1b4637f24e63a88d6b439fd356c0c311f",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.this-mutation": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.lack-of-input-validation": 3,
@@ -14322,7 +14224,6 @@
         "rust.mutated-state.aliasing-mutable-defaults": 2,
         "rust.mutated-state.for-loop-control-flow": 1,
         "rust.mutated-state.impure-functions": 3,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 6,
         "rust.shared-state.async-io-misuse": 2,
         "rust.shared-state.cross-boundary-state-exposure": 2,
@@ -14424,6 +14325,29 @@
       },
       "hinted_functions": 2
     },
+    "examples/shared-state/pointer-mismanagement/go/04_range_value_address.go": {
+      "source_hash": "5f1e39b47a6e47499288a797027c77b02111df41ee03e4057c42f4ac633011ba",
+      "parse_errors": false,
+      "rule_ids": {
+        "go.compound-defects.data-corruption.potential-overlap": 1,
+        "go.compound-defects.nondeterminism.potential-overlap": 2,
+        "go.mutated-state.for-loop-control-flow": 1,
+        "go.mutated-state.var-let-mut": 3,
+        "go.shared-state.pointer-mismanagement": 1,
+        "go.unstructured-state.unconstrained-inputs": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/go/05_rebind_pointer_parameter.go": {
+      "source_hash": "d676db0f549bb34525fcb39311d1711db873194ee007e6bf3923037da2d646cb",
+      "parse_errors": false,
+      "rule_ids": {
+        "go.mutated-state.var-let-mut": 3,
+        "go.shared-state.pointer-mismanagement": 1,
+        "go.unstructured-state.lack-of-input-validation": 1
+      },
+      "hinted_functions": 2
+    },
     "examples/shared-state/pointer-mismanagement/javascript/01_detached_arraybuffer.js": {
       "source_hash": "b1e5e6e626dfb24ff91efec9369caa775a8f52d17a4e024fd707e0aae2b1a76f",
       "parse_errors": false,
@@ -14451,6 +14375,55 @@
       },
       "hinted_functions": 1
     },
+    "examples/shared-state/pointer-mismanagement/javascript/03_rebind_object_parameter.js": {
+      "source_hash": "7e5687b40232b661500e7ef29be60e79af42ebc64ceea41d16c56a5b48c1250d",
+      "parse_errors": false,
+      "rule_ids": {
+        "javascript.compound-defects.data-corruption.potential-overlap": 2,
+        "javascript.mutated-state.var-let-mut": 2,
+        "javascript.shared-state.pointer-mismanagement": 1,
+        "javascript.unstructured-state.duck-typing-without-contracts": 1,
+        "javascript.unstructured-state.lack-of-input-validation": 1
+      },
+      "hinted_functions": 2
+    },
+    "examples/shared-state/pointer-mismanagement/javascript/03_stale_map_entry_after_replace.js": {
+      "source_hash": "fada76ccba4a5e34ce1f0f1c5e5273d8539450d81b9814dd1c706a70a30353e9",
+      "parse_errors": false,
+      "rule_ids": {
+        "javascript.compound-defects.data-corruption.potential-overlap": 1,
+        "javascript.compound-defects.nondeterminism.potential-overlap": 1,
+        "javascript.mutated-state.impure-functions": 2,
+        "javascript.mutated-state.var-let-mut": 1,
+        "javascript.shared-state.pointer-mismanagement": 1,
+        "javascript.unstructured-state.duck-typing-without-contracts": 5
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/javascript/04_dataview_over_reused_buffer.js": {
+      "source_hash": "43925d1c54953c286a215eaf604af64565257840b11965c3e131ec7200c80d51",
+      "parse_errors": false,
+      "rule_ids": {
+        "javascript.compound-defects.data-corruption.potential-overlap": 2,
+        "javascript.mutated-state.impure-functions": 2,
+        "javascript.shared-state.pointer-mismanagement": 1,
+        "javascript.unstructured-state.duck-typing-without-contracts": 4,
+        "javascript.unstructured-state.unconstrained-inputs": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/javascript/04_subarray_over_reused_buffer.js": {
+      "source_hash": "78a8c46d8dca6a5096e356fbf8bed6d594d0a4a433de1a845d6ff6cde164b61c",
+      "parse_errors": false,
+      "rule_ids": {
+        "javascript.compound-defects.data-corruption.potential-overlap": 4,
+        "javascript.mutated-state.impure-functions": 2,
+        "javascript.shared-state.pointer-mismanagement": 1,
+        "javascript.unstructured-state.duck-typing-without-contracts": 6,
+        "javascript.unstructured-state.unconstrained-inputs": 2
+      },
+      "hinted_functions": 1
+    },
     "examples/shared-state/pointer-mismanagement/python/01_memoryview_across_resize.py": {
       "source_hash": "289e71ceebff881f18e7b56cb92e49c1de95b8949998e49de3872f36f662b244",
       "parse_errors": false,
@@ -14471,6 +14444,26 @@
         "python.unstructured-state.lack-of-input-validation": 2
       },
       "hinted_functions": 2
+    },
+    "examples/shared-state/pointer-mismanagement/python/03_rebind_dict_parameter.py": {
+      "source_hash": "98ae5b4e3bd2b3bffaeb95007b5dff3fe5f10c3ffe607dff7160272836284daa",
+      "parse_errors": false,
+      "rule_ids": {
+        "python.mutated-state.var-let-mut": 2,
+        "python.shared-state.pointer-mismanagement": 1,
+        "python.unstructured-state.lack-of-input-validation": 1
+      },
+      "hinted_functions": 2
+    },
+    "examples/shared-state/pointer-mismanagement/python/04_memoryview_after_context_release.py": {
+      "source_hash": "b714c3bd706c2e102b1c860bf986ed4ac4b7c976223309cb131a961196b116f0",
+      "parse_errors": false,
+      "rule_ids": {
+        "python.mutated-state.var-let-mut": 2,
+        "python.shared-state.pointer-mismanagement": 1,
+        "python.unstructured-state.unconstrained-inputs": 1
+      },
+      "hinted_functions": 1
     },
     "examples/shared-state/pointer-mismanagement/rust/01_raw_pointer_after_realloc.rs": {
       "source_hash": "be61b91f5d2b19fdef324546a67ab30a5cf89c011984fe60370a048133494c31",
@@ -14493,6 +14486,29 @@
       },
       "hinted_functions": 3
     },
+    "examples/shared-state/pointer-mismanagement/rust/03_stale_rc_handle_after_replace.rs": {
+      "source_hash": "923c9d2217dc8b3bb7eb551dc3f2b651ee31a982fafb61af86b76a0f3313d22f",
+      "parse_errors": false,
+      "rule_ids": {
+        "rust.compound-defects.data-corruption.buffer-overflow": 1,
+        "rust.compound-defects.nondeterminism.potential-overlap": 2,
+        "rust.compound-defects.runtime-errors.potential-overlap": 1,
+        "rust.mutated-state.aliasing-mutable-defaults": 1,
+        "rust.mutated-state.impure-functions": 3,
+        "rust.mutated-state.var-let-mut": 2,
+        "rust.shared-state.pointer-mismanagement": 1,
+        "rust.unstructured-state.index-out-of-bounds": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/rust/04_weak_handle_after_owner_drop.rs": {
+      "source_hash": "4dc900a5cff5dae70f3d08e61100f0ade84115bee50c20bba9c4f911db5f4583",
+      "parse_errors": false,
+      "rule_ids": {
+        "rust.shared-state.pointer-mismanagement": 1
+      },
+      "hinted_functions": 1
+    },
     "examples/shared-state/pointer-mismanagement/typescript/01_detached_arraybuffer.ts": {
       "source_hash": "b42f19a4ff117b8312f949f74d65ab8d5817016db886b8ed85e39648af1c3a85",
       "parse_errors": false,
@@ -14514,6 +14530,27 @@
         "typescript.mutated-state.var-let-mut": 2,
         "typescript.shared-state.cross-boundary-state-exposure": 2,
         "typescript.shared-state.pointer-mismanagement": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/typescript/03_stale_map_entry_after_replace.ts": {
+      "source_hash": "92496921b10ed003ee8d1eef6e4fa7945d4e17a908fc9f6f61d1fc3aaf992c7a",
+      "parse_errors": false,
+      "rule_ids": {
+        "typescript.compound-defects.nondeterminism.potential-overlap": 1,
+        "typescript.mutated-state.impure-functions": 2,
+        "typescript.mutated-state.var-let-mut": 1,
+        "typescript.shared-state.pointer-mismanagement": 1
+      },
+      "hinted_functions": 1
+    },
+    "examples/shared-state/pointer-mismanagement/typescript/04_dataview_over_reused_buffer.ts": {
+      "source_hash": "d4ffa6057700ba207e31392f43f5d8f0f68d69ed124384a375f4a84938882012",
+      "parse_errors": false,
+      "rule_ids": {
+        "typescript.mutated-state.impure-functions": 2,
+        "typescript.shared-state.pointer-mismanagement": 1,
+        "typescript.unstructured-state.unconstrained-inputs": 1
       },
       "hinted_functions": 1
     },
@@ -14747,7 +14784,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 9,
         "rust.compound-defects.nondeterminism.potential-overlap": 3,
         "rust.mutated-state.aliasing-mutable-defaults": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 3,
@@ -14766,7 +14802,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 1,
         "rust.mutated-state.aliasing-mutable-defaults": 2,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 3,
         "rust.shared-state.resource-contention": 1,
@@ -15044,7 +15079,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 4,
         "rust.mutated-state.aliasing-mutable-defaults": 3,
         "rust.mutated-state.impure-functions": 9,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.cross-boundary-state-exposure": 7,
         "rust.shared-state.race-conditions": 2,
@@ -15062,7 +15096,6 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 1,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 2,
         "rust.shared-state.resource-contention": 2,
@@ -15075,10 +15108,9 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.compound-defects.data-corruption.potential-overlap": 8,
-        "rust.compound-defects.nondeterminism.potential-overlap": 5,
+        "rust.compound-defects.nondeterminism.potential-overlap": 4,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 1,
@@ -15165,7 +15197,7 @@
         "go.mutated-state.increment-decrement-operators": 2,
         "go.mutated-state.var-let-mut": 7,
         "go.shared-state.file-network-access": 3,
-        "go.shared-state.resource-leaks": 2,
+        "go.shared-state.resource-leaks": 3,
         "go.unstructured-state.lack-of-input-validation": 1,
         "go.unstructured-state.missing-undefined-returns": 2,
         "go.unstructured-state.unconstrained-inputs": 3
@@ -15181,7 +15213,7 @@
         "go.mutated-state.var-let-mut": 7,
         "go.shared-state.cross-boundary-state-exposure": 2,
         "go.shared-state.file-network-access": 3,
-        "go.shared-state.resource-leaks": 2,
+        "go.shared-state.resource-leaks": 3,
         "go.unstructured-state.lack-of-input-validation": 1,
         "go.unstructured-state.missing-undefined-returns": 6,
         "go.unstructured-state.unconstrained-inputs": 2
@@ -15212,6 +15244,7 @@
         "go.mutated-state.impure-functions": 1,
         "go.mutated-state.var-let-mut": 5,
         "go.shared-state.cross-boundary-state-exposure": 1,
+        "go.shared-state.resource-leaks": 1,
         "go.unstructured-state.lack-of-input-validation": 6,
         "go.unstructured-state.unconstrained-inputs": 1
       },
@@ -15226,6 +15259,7 @@
         "javascript.mutated-state.increment-decrement-operators": 1,
         "javascript.mutated-state.var-let-mut": 1,
         "javascript.shared-state.cross-boundary-state-exposure": 2,
+        "javascript.shared-state.resource-leaks": 1,
         "javascript.unstructured-state.duck-typing-without-contracts": 5,
         "javascript.unstructured-state.lack-of-input-validation": 1,
         "javascript.unstructured-state.unconstrained-inputs": 1
@@ -15241,6 +15275,7 @@
         "javascript.mutated-state.this-mutation": 2,
         "javascript.mutated-state.var-let-mut": 3,
         "javascript.shared-state.cross-boundary-state-exposure": 3,
+        "javascript.shared-state.resource-leaks": 1,
         "javascript.unstructured-state.duck-typing-without-contracts": 4
       },
       "hinted_functions": 5
@@ -15255,6 +15290,7 @@
         "javascript.mutated-state.var-let-mut": 1,
         "javascript.shared-state.async-io-misuse": 7,
         "javascript.shared-state.file-network-access": 12,
+        "javascript.shared-state.resource-leaks": 1,
         "javascript.unstructured-state.duck-typing-without-contracts": 5,
         "javascript.unstructured-state.insecure-deserialization": 1,
         "javascript.unstructured-state.lack-of-input-validation": 5,
@@ -15284,6 +15320,7 @@
         "python.mutated-state.increment-decrement-operators": 2,
         "python.mutated-state.var-let-mut": 9,
         "python.shared-state.cross-boundary-state-exposure": 1,
+        "python.shared-state.resource-leaks": 1,
         "python.unstructured-state.lack-of-input-validation": 4
       },
       "hinted_functions": 4
@@ -15295,6 +15332,7 @@
         "python.mutated-state.impure-functions": 7,
         "python.mutated-state.var-let-mut": 2,
         "python.shared-state.cross-boundary-state-exposure": 3,
+        "python.shared-state.resource-leaks": 1,
         "python.unstructured-state.lack-of-input-validation": 2
       },
       "hinted_functions": 3
@@ -15327,11 +15365,11 @@
         "rust.compound-defects.nondeterminism.potential-overlap": 2,
         "rust.mutated-state.aliasing-mutable-defaults": 2,
         "rust.mutated-state.impure-functions": 5,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.this-mutation": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.cross-boundary-state-exposure": 2,
-        "rust.shared-state.race-conditions": 1
+        "rust.shared-state.race-conditions": 1,
+        "rust.shared-state.resource-leaks": 1
       },
       "hinted_functions": 3
     },
@@ -15340,12 +15378,12 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.this-mutation": 2,
+        "rust.shared-state.resource-leaks": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.missing-undefined-returns": 1
       },
-      "hinted_functions": 4
+      "hinted_functions": 3
     },
     "examples/shared-state/resource-leaks/typescript/01_listener_never_removed.ts": {
       "source_hash": "3a34cc46bdbfd413411aec02e991a130b8fd8277aa1cf207de3c3537d112a988",
@@ -15356,6 +15394,7 @@
         "typescript.mutated-state.increment-decrement-operators": 1,
         "typescript.mutated-state.var-let-mut": 1,
         "typescript.shared-state.cross-boundary-state-exposure": 2,
+        "typescript.shared-state.resource-leaks": 1,
         "typescript.unstructured-state.lack-of-input-validation": 1,
         "typescript.unstructured-state.unconstrained-inputs": 1
       },
@@ -15369,7 +15408,8 @@
         "typescript.mutated-state.increment-decrement-operators": 1,
         "typescript.mutated-state.this-mutation": 2,
         "typescript.mutated-state.var-let-mut": 3,
-        "typescript.shared-state.cross-boundary-state-exposure": 3
+        "typescript.shared-state.cross-boundary-state-exposure": 3,
+        "typescript.shared-state.resource-leaks": 1
       },
       "hinted_functions": 4
     },
@@ -15383,6 +15423,7 @@
         "typescript.mutated-state.var-let-mut": 1,
         "typescript.shared-state.async-io-misuse": 7,
         "typescript.shared-state.file-network-access": 12,
+        "typescript.shared-state.resource-leaks": 1,
         "typescript.unstructured-state.insecure-deserialization": 1,
         "typescript.unstructured-state.lack-of-input-validation": 5,
         "typescript.unstructured-state.unconstrained-inputs": 1
@@ -15521,7 +15562,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.shared-state.stack-overflow": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.unconstrained-inputs": 2
@@ -15533,7 +15573,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
-        "rust.mutated-state.macro-mixin-misuse": 3,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
@@ -15544,11 +15583,10 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
-      "hinted_functions": 3
+      "hinted_functions": 2
     },
     "examples/shared-state/stack-overflow/typescript/01_cyclic_object_deep_clone.ts": {
       "source_hash": "bb9c5675f7392d390895a44846d778a2c335cb2aace5249ffbb94ff3ecda3c0a",
@@ -15942,7 +15980,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 13,
         "rust.compound-defects.nondeterminism.potential-overlap": 12,
         "rust.mutated-state.aliasing-mutable-defaults": 5,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 4,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 2,
@@ -15960,7 +15997,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 2,
         "rust.compound-defects.nondeterminism.potential-overlap": 3,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 2,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.resource-contention": 2,
@@ -15974,10 +16010,9 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.compound-defects.data-corruption.potential-overlap": 4,
-        "rust.compound-defects.nondeterminism.potential-overlap": 7,
+        "rust.compound-defects.nondeterminism.potential-overlap": 6,
         "rust.mutated-state.aliasing-mutable-defaults": 1,
         "rust.mutated-state.impure-functions": 2,
-        "rust.mutated-state.macro-mixin-misuse": 4,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 3,
         "rust.shared-state.resource-contention": 2,
@@ -15993,7 +16028,7 @@
       "rule_ids": {
         "rust.compound-defects.nondeterminism.potential-overlap": 15,
         "rust.mutated-state.impure-functions": 7,
-        "rust.mutated-state.macro-mixin-misuse": 4,
+        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 8,
         "rust.shared-state.async-io-misuse": 6,
         "rust.shared-state.cross-boundary-state-exposure": 9,
@@ -16010,7 +16045,6 @@
         "rust.compound-defects.data-corruption.potential-overlap": 9,
         "rust.compound-defects.nondeterminism.potential-overlap": 3,
         "rust.mutated-state.aliasing-mutable-defaults": 2,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 1,
         "rust.shared-state.async-io-misuse": 1,
         "rust.shared-state.race-conditions": 3,
@@ -16225,7 +16259,6 @@
       "source_hash": "e3e1b8712fb768dc5f8f2d1d103285ce2afe49e49397549288ea8ee918306fb1",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.divide-by-zero": 1
       },
       "hinted_functions": 1
@@ -16234,7 +16267,6 @@
       "source_hash": "d0e6885bcbde700e9766166b5c02db98765f7519d740d7ce22d306c1f083a58c",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.divide-by-zero": 1
       },
       "hinted_functions": 1
@@ -16243,7 +16275,6 @@
       "source_hash": "c69d70036eb39d51b0f02fe0246c1184045416bb0c8eb0859fb7661ed6effbaf",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.divide-by-zero": 1
       },
       "hinted_functions": 1
@@ -16440,31 +16471,28 @@
       "source_hash": "ad41ab313a37059938992e020ee925a51765f9666e72933159ec1fe95de8f83b",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/unstructured-state/duck-typing-without-contracts/rust/02_default_must.rs": {
       "source_hash": "cf6b3e1fa1ba5eabff2349e3758eee5435ae102ecf24e5d68d966168a8b3b3f0",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 3,
         "rust.unstructured-state.missing-undefined-returns": 1
       },
-      "hinted_functions": 3
+      "hinted_functions": 2
     },
     "examples/unstructured-state/duck-typing-without-contracts/rust/03_unchecked_downcast.rs": {
       "source_hash": "d98ba3def5995b4b51a908be803a1733c5a3bfd359682ab21c715142860db466",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.type-errors": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/unstructured-state/duck-typing-without-contracts/typescript/01_amount_units.ts": {
       "source_hash": "b3bd0a2fe521ae4a43023051f3ab2e75f1c12ad8b990d7d2f276e95084c650f0",
@@ -16640,16 +16668,13 @@
     "examples/unstructured-state/index-out-of-bounds/rust/01_last_event.rs": {
       "source_hash": "bcb7728c3dfa0c1e8e4f2c404ff15eaa74e76fd10aab245a4dee7be5cc00f769",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples/unstructured-state/index-out-of-bounds/rust/02_char_boundary.rs": {
       "source_hash": "e87ae8aae5a259801a70f6a01983cb2bfe56b20b649a4bf92ade362329cbafba",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.index-out-of-bounds": 1
       },
       "hinted_functions": 1
@@ -16657,10 +16682,8 @@
     "examples/unstructured-state/index-out-of-bounds/rust/03_empty_last.rs": {
       "source_hash": "de3b4313b067daee9410d74aa82bd4f55126b97a21fc35dcb3624818b742b7d9",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples/unstructured-state/index-out-of-bounds/typescript/01_empty_record.ts": {
       "source_hash": "52ab58bc6d9dedb573a1fdd7bee92b29adcf2a1e07cdbe707ada533062b2d98c",
@@ -16844,7 +16867,6 @@
       "rule_ids": {
         "rust.compound-defects.runtime-errors.potential-overlap": 2,
         "rust.mutated-state.for-loop-control-flow": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 5,
         "rust.unstructured-state.insecure-deserialization": 2,
         "rust.unstructured-state.lack-of-input-validation": 1,
@@ -16857,7 +16879,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1,
         "rust.unstructured-state.insecure-deserialization": 4,
         "rust.unstructured-state.lack-of-input-validation": 1
@@ -17062,7 +17083,6 @@
       "source_hash": "ba553d46831da58c70e3e4094f9b8b3216c5a437b903e8684575a2fef3e6db48",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
       "hinted_functions": 1
@@ -17070,27 +17090,22 @@
     "examples/unstructured-state/lack-of-input-validation/rust/02_built_query.rs": {
       "source_hash": "5ee1dbf6ccb2e0ee6a3b0598c83ba9d679ecb1f984b771b9c9decf16511811a1",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples/unstructured-state/lack-of-input-validation/rust/03_negative_qty.rs": {
       "source_hash": "42376dea9882f8275712e35cbca2528c25b021ac072f3348c4dbba96de397fba",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples/unstructured-state/lack-of-input-validation/rust/06_quantity_boundary.rs": {
       "source_hash": "347451c05e4a199c9f5a724339b1190ffea21150613baffb00023ecc048a4d35",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/unstructured-state/lack-of-input-validation/typescript/01_cast_user.ts": {
       "source_hash": "5fc83e25fe038902bb59b412c67836ddedce08adc8da636dc00ce4a07920bb81",
@@ -17285,21 +17300,19 @@
       "source_hash": "a68de17880505e534d4e6461f3ec28d08c4ba8837ad3e73bbeb55a54f05200d2",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.missing-undefined-returns": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/unstructured-state/missing-undefined-returns/rust/02_dropped_parse.rs": {
       "source_hash": "dcc8104f4984b3ef8079793b548a2a6aace01ff65ed71caca1499645715c249f",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 1
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/unstructured-state/missing-undefined-returns/typescript/01_member_discount.ts": {
       "source_hash": "abd466f01fd5b15755895d0d874605cfb2a2acb2afd1c67d1bc8d0ea0816fc9b",
@@ -17469,7 +17482,6 @@
       "source_hash": "e5405f5fc1c81adad0427cedb3a732b1dc740e8687cb2432e6d751429a198070",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1,
         "rust.unstructured-state.type-errors": 1
       },
@@ -17749,16 +17761,13 @@
     "examples/unstructured-state/unconstrained-inputs/rust/01_line_total.rs": {
       "source_hash": "c7136f0b0a5887fa8493660d2b30c60f96baab0f499c94fb3909a9ba7ce39b94",
       "parse_errors": false,
-      "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1
-      },
-      "hinted_functions": 1
+      "rule_ids": {},
+      "hinted_functions": 0
     },
     "examples/unstructured-state/unconstrained-inputs/rust/02_repeat_label.rs": {
       "source_hash": "dd3705481514fb4fbb33b180e44e6438dac7eb70f7d36cafca0963ec06d1480f",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.unconstrained-inputs": 1
       },
       "hinted_functions": 1
@@ -17768,7 +17777,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.increment-decrement-operators": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.duck-typing-without-contracts": 1
       },
       "hinted_functions": 1
@@ -17778,7 +17786,6 @@
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.missing-undefined-returns": 2,
@@ -17790,7 +17797,7 @@
       "source_hash": "a6675ff2b05f1a068a48a9cb3637475f525177e8fa33fe458126be04cbf96f39",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 3,
+        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 1,
         "rust.unstructured-state.missing-undefined-returns": 2,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -17801,7 +17808,6 @@
       "source_hash": "b40628ac4059f02609ac826fd18ae505ca9ae087b5401ef362dab8f1eb14b9eb",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.mutated-state.var-let-mut": 1,
         "rust.unstructured-state.lack-of-input-validation": 2,
         "rust.unstructured-state.missing-undefined-returns": 2,
@@ -17969,17 +17975,15 @@
       "source_hash": "8053620353d07b6038b4ec34cff08b3081269ea87fc959b58ccf06f091b96e27",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 2,
         "rust.unstructured-state.lack-of-input-validation": 2
       },
-      "hinted_functions": 3
+      "hinted_functions": 2
     },
     "examples/unstructured-state/version-library-mismanagement/rust/02_caret_range.rs": {
       "source_hash": "f4c04d930c07d37db89053c2b0960d0d332f5c2b2fed58af4a24012b9921db7c",
       "parse_errors": false,
       "rule_ids": {
         "rust.mutated-state.for-loop-control-flow": 1,
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.mutated-state.var-let-mut": 2,
         "rust.unstructured-state.lack-of-input-validation": 3,
         "rust.unstructured-state.unconstrained-inputs": 1
@@ -17990,10 +17994,9 @@
       "source_hash": "21b7a32a84f962e98e8b71298d9ba386d734bf114e8e90ddecf073b5b043b6f6",
       "parse_errors": false,
       "rule_ids": {
-        "rust.mutated-state.macro-mixin-misuse": 1,
         "rust.unstructured-state.lack-of-input-validation": 2
       },
-      "hinted_functions": 2
+      "hinted_functions": 1
     },
     "examples/unstructured-state/version-library-mismanagement/typescript/01_copied_month_length.ts": {
       "source_hash": "887d25b204e1c133b70d9a919e2af7b7497da78b800a40cd4ba8eb581454edfd",
@@ -18028,117 +18031,6 @@
       "parse_errors": false,
       "rule_ids": {
         "typescript.unstructured-state.lack-of-input-validation": 2
-      },
-      "hinted_functions": 1
-    },
-    "examples/shared-state/pointer-mismanagement/go/04_range_value_address.go": {
-      "source_hash": "5f1e39b47a6e47499288a797027c77b02111df41ee03e4057c42f4ac633011ba",
-      "parse_errors": false,
-      "rule_ids": {
-        "go.compound-defects.data-corruption.potential-overlap": 1,
-        "go.compound-defects.nondeterminism.potential-overlap": 2,
-        "go.mutated-state.for-loop-control-flow": 1,
-        "go.mutated-state.var-let-mut": 3,
-        "go.shared-state.pointer-mismanagement": 1,
-        "go.unstructured-state.unconstrained-inputs": 1
-      },
-      "hinted_functions": 1
-    },
-    "examples/shared-state/pointer-mismanagement/go/05_rebind_pointer_parameter.go": {
-      "source_hash": "d676db0f549bb34525fcb39311d1711db873194ee007e6bf3923037da2d646cb",
-      "parse_errors": false,
-      "rule_ids": {
-        "go.mutated-state.var-let-mut": 3,
-        "go.shared-state.pointer-mismanagement": 1,
-        "go.unstructured-state.lack-of-input-validation": 1
-      },
-      "hinted_functions": 2
-    },
-    "examples/shared-state/pointer-mismanagement/javascript/03_rebind_object_parameter.js": {
-      "source_hash": "7e5687b40232b661500e7ef29be60e79af42ebc64ceea41d16c56a5b48c1250d",
-      "parse_errors": false,
-      "rule_ids": {
-        "javascript.compound-defects.data-corruption.potential-overlap": 2,
-        "javascript.mutated-state.var-let-mut": 2,
-        "javascript.shared-state.pointer-mismanagement": 1,
-        "javascript.unstructured-state.duck-typing-without-contracts": 1,
-        "javascript.unstructured-state.lack-of-input-validation": 1
-      },
-      "hinted_functions": 2
-    },
-    "examples/shared-state/pointer-mismanagement/javascript/04_subarray_over_reused_buffer.js": {
-      "source_hash": "78a8c46d8dca6a5096e356fbf8bed6d594d0a4a433de1a845d6ff6cde164b61c",
-      "parse_errors": false,
-      "rule_ids": {
-        "javascript.compound-defects.data-corruption.potential-overlap": 4,
-        "javascript.mutated-state.impure-functions": 2,
-        "javascript.shared-state.pointer-mismanagement": 1,
-        "javascript.unstructured-state.duck-typing-without-contracts": 6,
-        "javascript.unstructured-state.unconstrained-inputs": 2
-      },
-      "hinted_functions": 1
-    },
-    "examples/shared-state/pointer-mismanagement/python/03_rebind_dict_parameter.py": {
-      "source_hash": "98ae5b4e3bd2b3bffaeb95007b5dff3fe5f10c3ffe607dff7160272836284daa",
-      "parse_errors": false,
-      "rule_ids": {
-        "python.mutated-state.var-let-mut": 2,
-        "python.shared-state.pointer-mismanagement": 1,
-        "python.unstructured-state.lack-of-input-validation": 1
-      },
-      "hinted_functions": 2
-    },
-    "examples/shared-state/pointer-mismanagement/python/04_memoryview_after_context_release.py": {
-      "source_hash": "b714c3bd706c2e102b1c860bf986ed4ac4b7c976223309cb131a961196b116f0",
-      "parse_errors": false,
-      "rule_ids": {
-        "python.mutated-state.var-let-mut": 2,
-        "python.shared-state.pointer-mismanagement": 1,
-        "python.unstructured-state.unconstrained-inputs": 1
-      },
-      "hinted_functions": 1
-    },
-    "examples/shared-state/pointer-mismanagement/rust/03_stale_rc_handle_after_replace.rs": {
-      "source_hash": "923c9d2217dc8b3bb7eb551dc3f2b651ee31a982fafb61af86b76a0f3313d22f",
-      "parse_errors": false,
-      "rule_ids": {
-        "rust.compound-defects.data-corruption.buffer-overflow": 1,
-        "rust.compound-defects.nondeterminism.potential-overlap": 2,
-        "rust.compound-defects.runtime-errors.potential-overlap": 1,
-        "rust.mutated-state.aliasing-mutable-defaults": 1,
-        "rust.mutated-state.impure-functions": 3,
-        "rust.mutated-state.var-let-mut": 2,
-        "rust.shared-state.pointer-mismanagement": 1,
-        "rust.unstructured-state.index-out-of-bounds": 1
-      },
-      "hinted_functions": 1
-    },
-    "examples/shared-state/pointer-mismanagement/rust/04_weak_handle_after_owner_drop.rs": {
-      "source_hash": "4dc900a5cff5dae70f3d08e61100f0ade84115bee50c20bba9c4f911db5f4583",
-      "parse_errors": false,
-      "rule_ids": {
-        "rust.shared-state.pointer-mismanagement": 1
-      },
-      "hinted_functions": 1
-    },
-    "examples/shared-state/pointer-mismanagement/typescript/03_stale_map_entry_after_replace.ts": {
-      "source_hash": "92496921b10ed003ee8d1eef6e4fa7945d4e17a908fc9f6f61d1fc3aaf992c7a",
-      "parse_errors": false,
-      "rule_ids": {
-        "typescript.compound-defects.nondeterminism.potential-overlap": 1,
-        "typescript.mutated-state.impure-functions": 2,
-        "typescript.mutated-state.var-let-mut": 1,
-        "typescript.shared-state.pointer-mismanagement": 1
-      },
-      "hinted_functions": 1
-    },
-    "examples/shared-state/pointer-mismanagement/typescript/04_dataview_over_reused_buffer.ts": {
-      "source_hash": "d4ffa6057700ba207e31392f43f5d8f0f68d69ed124384a375f4a84938882012",
-      "parse_errors": false,
-      "rule_ids": {
-        "typescript.mutated-state.impure-functions": 2,
-        "typescript.shared-state.pointer-mismanagement": 1,
-        "typescript.unstructured-state.unconstrained-inputs": 1
       },
       "hinted_functions": 1
     }

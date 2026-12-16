@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Resolve the Map key at edit time instead of mutating a retained reference from before the entry was replaced.",
+  "original": {
+    "source_hash": "fada76ccba4a5e34ce1f0f1c5e5273d8539450d81b9814dd1c706a70a30353e9",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/javascript/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_fn",
+            "range": [
+              59,
+              62
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              122,
+              125
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              147,
+              150
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              270,
+              273
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              50,
+              93
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              138,
+              185
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              208,
+              230
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              113,
+              134
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              261,
+              282
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              50,
+              62
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              113,
+              125
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              138,
+              150
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              208,
+              221
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              238,
+              249
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              261,
+              273
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              261,
+              290
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "c91d6c7ad07d9af7b62b9a2039e1100bc475cce82ca1421bd1590e92f43f39e6",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/javascript/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_fn",
+            "range": [
+              59,
+              62
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              107,
+              110
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              174,
+              177
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              270,
+              273
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              50,
+              93
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              98,
+              145
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              208,
+              230
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              165,
+              186
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              261,
+              282
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              50,
+              62
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              98,
+              110
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              165,
+              177
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              208,
+              221
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              238,
+              249
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              261,
+              273
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              261,
+              290
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "current=done"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Establishing that a Map entry reference is stale after replacement requires collection, key, and operation-order resolution."
+}

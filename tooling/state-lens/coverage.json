@@ -2,7 +2,7 @@
   "schema_version": 2,
   "purpose": "Authored-corpus risk recall and fixed-file flagging; not population accuracy or proof of a bug.",
   "family": "all",
-  "binary_hash": "32fe9eb0223625c359d2e1aef65b9a56acde1501a8494148f9dcccb1a75cbf52",
+  "binary_hash": "149af42aa99c644eca1b919e9e7687bc0c9c94ab45cd19293fae2237fd73cbc7",
   "summary": [
     {
       "family": "compound-defects",
@@ -4290,7 +4290,7 @@
       "fixed_missing": 3,
       "fixed_risk_flagged": 0,
       "fixed_risk_rate": 0.0,
-      "fixed_marker_flagged": 5,
+      "fixed_marker_flagged": 4,
       "parse_error_files": 0,
       "fixed_parse_error_files": 0
     },
@@ -4350,7 +4350,7 @@
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
       "fixed_risk_rate": 0.0,
-      "fixed_marker_flagged": 3,
+      "fixed_marker_flagged": 2,
       "parse_error_files": 0,
       "fixed_parse_error_files": 0
     },
@@ -5093,11 +5093,11 @@
       "family": "shared-state",
       "defect": "pointer-mismanagement",
       "language": "all",
-      "examples": 11,
-      "recalled": 0,
-      "recall": 0.0,
-      "fixed_scanned": 9,
-      "fixed_missing": 2,
+      "examples": 23,
+      "recalled": 23,
+      "recall": 1.0,
+      "fixed_scanned": 23,
+      "fixed_missing": 0,
       "fixed_risk_flagged": 0,
       "fixed_risk_rate": 0.0,
       "fixed_marker_flagged": 0,
@@ -5108,10 +5108,10 @@
       "family": "shared-state",
       "defect": "pointer-mismanagement",
       "language": "go",
-      "examples": 3,
-      "recalled": 0,
-      "recall": 0.0,
-      "fixed_scanned": 3,
+      "examples": 5,
+      "recalled": 5,
+      "recall": 1.0,
+      "fixed_scanned": 5,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
       "fixed_risk_rate": 0.0,
@@ -5123,10 +5123,10 @@
       "family": "shared-state",
       "defect": "pointer-mismanagement",
       "language": "javascript",
-      "examples": 2,
-      "recalled": 0,
-      "recall": 0.0,
-      "fixed_scanned": 2,
+      "examples": 6,
+      "recalled": 6,
+      "recall": 1.0,
+      "fixed_scanned": 6,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
       "fixed_risk_rate": 0.0,
@@ -5138,13 +5138,13 @@
       "family": "shared-state",
       "defect": "pointer-mismanagement",
       "language": "python",
-      "examples": 2,
-      "recalled": 0,
-      "recall": 0.0,
-      "fixed_scanned": 0,
-      "fixed_missing": 2,
+      "examples": 4,
+      "recalled": 4,
+      "recall": 1.0,
+      "fixed_scanned": 4,
+      "fixed_missing": 0,
       "fixed_risk_flagged": 0,
-      "fixed_risk_rate": null,
+      "fixed_risk_rate": 0.0,
       "fixed_marker_flagged": 0,
       "parse_error_files": 0,
       "fixed_parse_error_files": 0
@@ -5153,10 +5153,10 @@
       "family": "shared-state",
       "defect": "pointer-mismanagement",
       "language": "rust",
-      "examples": 2,
-      "recalled": 0,
-      "recall": 0.0,
-      "fixed_scanned": 2,
+      "examples": 4,
+      "recalled": 4,
+      "recall": 1.0,
+      "fixed_scanned": 4,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
       "fixed_risk_rate": 0.0,
@@ -5168,10 +5168,10 @@
       "family": "shared-state",
       "defect": "pointer-mismanagement",
       "language": "typescript",
-      "examples": 2,
-      "recalled": 0,
-      "recall": 0.0,
-      "fixed_scanned": 2,
+      "examples": 4,
+      "recalled": 4,
+      "recall": 1.0,
+      "fixed_scanned": 4,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
       "fixed_risk_rate": 0.0,
@@ -5364,8 +5364,8 @@
       "defect": "resource-leaks",
       "language": "all",
       "examples": 18,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 11,
+      "recall": 0.6111111111111112,
       "fixed_scanned": 14,
       "fixed_missing": 4,
       "fixed_risk_flagged": 0,
@@ -5379,8 +5379,8 @@
       "defect": "resource-leaks",
       "language": "go",
       "examples": 4,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 3,
+      "recall": 0.75,
       "fixed_scanned": 4,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -5394,8 +5394,8 @@
       "defect": "resource-leaks",
       "language": "javascript",
       "examples": 4,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 2,
+      "recall": 0.5,
       "fixed_scanned": 4,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -5409,8 +5409,8 @@
       "defect": "resource-leaks",
       "language": "python",
       "examples": 4,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 2,
+      "recall": 0.5,
       "fixed_scanned": 0,
       "fixed_missing": 4,
       "fixed_risk_flagged": 0,
@@ -5424,8 +5424,8 @@
       "defect": "resource-leaks",
       "language": "rust",
       "examples": 2,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 2,
+      "recall": 1.0,
       "fixed_scanned": 2,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -5439,8 +5439,8 @@
       "defect": "resource-leaks",
       "language": "typescript",
       "examples": 4,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 2,
+      "recall": 0.5,
       "fixed_scanned": 4,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -5454,8 +5454,8 @@
       "defect": "stack-overflow",
       "language": "all",
       "examples": 16,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 10,
+      "recall": 0.625,
       "fixed_scanned": 13,
       "fixed_missing": 3,
       "fixed_risk_flagged": 0,
@@ -5469,8 +5469,8 @@
       "defect": "stack-overflow",
       "language": "go",
       "examples": 2,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 2,
+      "recall": 1.0,
       "fixed_scanned": 2,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -5484,8 +5484,8 @@
       "defect": "stack-overflow",
       "language": "javascript",
       "examples": 4,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 2,
+      "recall": 0.5,
       "fixed_scanned": 4,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -5499,8 +5499,8 @@
       "defect": "stack-overflow",
       "language": "python",
       "examples": 3,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 3,
+      "recall": 1.0,
       "fixed_scanned": 0,
       "fixed_missing": 3,
       "fixed_risk_flagged": 0,
@@ -5514,8 +5514,8 @@
       "defect": "stack-overflow",
       "language": "rust",
       "examples": 3,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 1,
+      "recall": 0.3333333333333333,
       "fixed_scanned": 3,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -5529,8 +5529,8 @@
       "defect": "stack-overflow",
       "language": "typescript",
       "examples": 4,
-      "recalled": 0,
-      "recall": 0.0,
+      "recalled": 2,
+      "recall": 0.5,
       "fixed_scanned": 4,
       "fixed_missing": 0,
       "fixed_risk_flagged": 0,
@@ -14791,7 +14791,7 @@
       "observed_rule_ids": [
         "rust.mutated-state.macro-mixin-misuse"
       ],
-      "trigger_count": 5,
+      "trigger_count": 3,
       "bug_detection": "unsupported",
       "mechanisms": [],
       "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
@@ -14822,7 +14822,7 @@
       "observed_rule_ids": [
         "rust.mutated-state.macro-mixin-misuse"
       ],
-      "trigger_count": 3,
+      "trigger_count": 2,
       "bug_detection": "unsupported",
       "mechanisms": [],
       "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
@@ -14846,14 +14846,14 @@
         "file": "examples-fixed/mutated-state/macro-mixin-misuse/rust/03_vec_macro_clones_rc.rs",
         "source_hash": "3e9ef0366d052c6bf4359dc0f8048ef1e58abc593baf6873760b7dec3539ae53",
         "parse_errors": false,
-        "marker_flagged": true,
+        "marker_flagged": false,
         "risk_flagged": false
       },
       "susceptibility_status": "query-only",
       "observed_rule_ids": [
         "rust.mutated-state.macro-mixin-misuse"
       ],
-      "trigger_count": 2,
+      "trigger_count": 1,
       "bug_detection": "unsupported",
       "mechanisms": [],
       "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
@@ -23144,9 +23144,9 @@
         15,
         17
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/pointer-mismanagement/go/01_pointer_into_slice_after_append.go",
@@ -23155,12 +23155,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "go.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "stale-owner-reference"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -23173,9 +23177,9 @@
       "bug_lines": [
         12
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/pointer-mismanagement/go/02_nil_pointer_from_lookup.go",
@@ -23184,12 +23188,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "go.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "missing-referent"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -23202,9 +23210,9 @@
       "bug_lines": [
         21
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/pointer-mismanagement/go/03_pointer_into_ring_slot.go",
@@ -23213,12 +23221,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "go.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "reused-buffer-view"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -23232,9 +23244,9 @@
         6,
         11
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/pointer-mismanagement/rust/01_raw_pointer_after_realloc.rs",
@@ -23243,12 +23255,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "rust.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "freed-or-released-storage"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -23262,9 +23278,9 @@
         10,
         17
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/pointer-mismanagement/rust/02_double_free_from_raw.rs",
@@ -23273,12 +23289,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "rust.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "freed-or-released-storage"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -23292,9 +23312,9 @@
         5,
         10
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/pointer-mismanagement/typescript/01_detached_arraybuffer.ts",
@@ -23303,12 +23323,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "typescript.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "freed-or-released-storage"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -23322,9 +23346,9 @@
         9,
         11
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/pointer-mismanagement/typescript/02_stale_reference_after_replace.ts",
@@ -23333,12 +23357,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "typescript.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "stale-owner-reference"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -23351,18 +23379,27 @@
       "bug_lines": [
         4
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
-        "status": "missing"
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/python/01_memoryview_across_resize.py",
+        "source_hash": "f0ddd5432a10399141971667efe3da8099f93d50a80b73adde6e57ce593a1be4",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "python.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "freed-or-released-storage"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -23375,18 +23412,27 @@
       "bug_lines": [
         10
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
-        "status": "missing"
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/python/02_weakref_cached_row.py",
+        "source_hash": "4e25bca1f83af513d2a611a04320dec7891f0f2c3021a4e61dc9d42bf8b16408",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "python.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "missing-referent"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -23400,9 +23446,9 @@
         4,
         8
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/pointer-mismanagement/javascript/01_detached_arraybuffer.js",
@@ -23411,12 +23457,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "javascript.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "freed-or-released-storage"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -23430,9 +23480,9 @@
         5,
         7
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/pointer-mismanagement/javascript/02_stale_reference_after_replace.js",
@@ -23441,12 +23491,424 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "javascript.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "stale-owner-reference"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
+      "parse_errors": false,
+      "split": "development"
+    },
+    {
+      "file": "examples/shared-state/pointer-mismanagement/go/04_range_value_address.go",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "language": "go",
+      "source_hash": "5f1e39b47a6e47499288a797027c77b02111df41ee03e4057c42f4ac633011ba",
+      "bug_lines": [
+        15,
+        16
+      ],
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
+      "fixed": {
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/go/04_range_value_address.go",
+        "source_hash": "d6b50e072139e6541e96c5b95bde462de175c0358c1366b4fbff205983ad0736",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
+      },
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "go.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
+      "bug_detection": "unsupported",
+      "mechanisms": [
+        "stale-owner-reference"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
+      "parse_errors": false,
+      "split": "development"
+    },
+    {
+      "file": "examples/shared-state/pointer-mismanagement/go/05_rebind_pointer_parameter.go",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "language": "go",
+      "source_hash": "d676db0f549bb34525fcb39311d1711db873194ee007e6bf3923037da2d646cb",
+      "bug_lines": [
+        11,
+        17
+      ],
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
+      "fixed": {
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/go/05_rebind_pointer_parameter.go",
+        "source_hash": "79ed3e408878de80cc7976359ee4eba4b81cccd0835673b3cb43858ef17e710a",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
+      },
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "go.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
+      "bug_detection": "unsupported",
+      "mechanisms": [
+        "parameter-rebinding"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
+      "parse_errors": false,
+      "split": "development"
+    },
+    {
+      "file": "examples/shared-state/pointer-mismanagement/rust/03_stale_rc_handle_after_replace.rs",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "language": "rust",
+      "source_hash": "923c9d2217dc8b3bb7eb551dc3f2b651ee31a982fafb61af86b76a0f3313d22f",
+      "bug_lines": [
+        9,
+        12
+      ],
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
+      "fixed": {
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/rust/03_stale_rc_handle_after_replace.rs",
+        "source_hash": "660653212b7bbd32bdf0a46874de752beea1ffa59e276a7cde64037c0244c230",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
+      },
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "rust.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
+      "bug_detection": "unsupported",
+      "mechanisms": [
+        "stale-owner-reference"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
+      "parse_errors": false,
+      "split": "development"
+    },
+    {
+      "file": "examples/shared-state/pointer-mismanagement/rust/04_weak_handle_after_owner_drop.rs",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "language": "rust",
+      "source_hash": "4dc900a5cff5dae70f3d08e61100f0ade84115bee50c20bba9c4f911db5f4583",
+      "bug_lines": [
+        10,
+        13
+      ],
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
+      "fixed": {
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/rust/04_weak_handle_after_owner_drop.rs",
+        "source_hash": "e574983aed2358dc044e76aac18ad40ee0706b5c7a2e52e6b49f662e820b6507",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
+      },
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "rust.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
+      "bug_detection": "unsupported",
+      "mechanisms": [
+        "missing-referent"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
+      "parse_errors": false,
+      "split": "development"
+    },
+    {
+      "file": "examples/shared-state/pointer-mismanagement/javascript/03_rebind_object_parameter.js",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "language": "javascript",
+      "source_hash": "7e5687b40232b661500e7ef29be60e79af42ebc64ceea41d16c56a5b48c1250d",
+      "bug_lines": [
+        2,
+        7
+      ],
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
+      "fixed": {
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/javascript/03_rebind_object_parameter.js",
+        "source_hash": "6104a728b8878ad17ffa29c2edbebd023dd719e6ccaa23e37d6fade6affab821",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
+      },
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "javascript.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
+      "bug_detection": "unsupported",
+      "mechanisms": [
+        "parameter-rebinding"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
+      "parse_errors": false,
+      "split": "development"
+    },
+    {
+      "file": "examples/shared-state/pointer-mismanagement/javascript/04_subarray_over_reused_buffer.js",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "language": "javascript",
+      "source_hash": "78a8c46d8dca6a5096e356fbf8bed6d594d0a4a433de1a845d6ff6cde164b61c",
+      "bug_lines": [
+        4,
+        6
+      ],
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
+      "fixed": {
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/javascript/04_subarray_over_reused_buffer.js",
+        "source_hash": "192b74bd40dc59178177d493bb21358948f7247bec65aefa4d5b14b9ec417f47",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
+      },
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "javascript.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
+      "bug_detection": "unsupported",
+      "mechanisms": [
+        "reused-buffer-view"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
+      "parse_errors": false,
+      "split": "development"
+    },
+    {
+      "file": "examples/shared-state/pointer-mismanagement/typescript/03_stale_map_entry_after_replace.ts",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "language": "typescript",
+      "source_hash": "92496921b10ed003ee8d1eef6e4fa7945d4e17a908fc9f6f61d1fc3aaf992c7a",
+      "bug_lines": [
+        9,
+        13
+      ],
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
+      "fixed": {
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/typescript/03_stale_map_entry_after_replace.ts",
+        "source_hash": "3cea654f6ace875f2cc4a880093a37777c7bdea5ab881baeed3351eebe031992",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
+      },
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "typescript.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
+      "bug_detection": "unsupported",
+      "mechanisms": [
+        "stale-owner-reference"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
+      "parse_errors": false,
+      "split": "development"
+    },
+    {
+      "file": "examples/shared-state/pointer-mismanagement/typescript/04_dataview_over_reused_buffer.ts",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "language": "typescript",
+      "source_hash": "d4ffa6057700ba207e31392f43f5d8f0f68d69ed124384a375f4a84938882012",
+      "bug_lines": [
+        5,
+        7
+      ],
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
+      "fixed": {
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/typescript/04_dataview_over_reused_buffer.ts",
+        "source_hash": "a7abe07fdd03f9a292188c575f3ebf63f562267f05f0bbb49211d9ca2bb2797d",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
+      },
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "typescript.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
+      "bug_detection": "unsupported",
+      "mechanisms": [
+        "reused-buffer-view"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
+      "parse_errors": false,
+      "split": "development"
+    },
+    {
+      "file": "examples/shared-state/pointer-mismanagement/python/03_rebind_dict_parameter.py",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "language": "python",
+      "source_hash": "98ae5b4e3bd2b3bffaeb95007b5dff3fe5f10c3ffe607dff7160272836284daa",
+      "bug_lines": [
+        2,
+        7
+      ],
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
+      "fixed": {
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/python/03_rebind_dict_parameter.py",
+        "source_hash": "d27ef854e95943f3a7e8ffec119ca2031316a7ecaebb5d21baec8e4de5850460",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
+      },
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "python.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
+      "bug_detection": "unsupported",
+      "mechanisms": [
+        "parameter-rebinding"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
+      "parse_errors": false,
+      "split": "development"
+    },
+    {
+      "file": "examples/shared-state/pointer-mismanagement/python/04_memoryview_after_context_release.py",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "language": "python",
+      "source_hash": "b714c3bd706c2e102b1c860bf986ed4ac4b7c976223309cb131a961196b116f0",
+      "bug_lines": [
+        4,
+        5
+      ],
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
+      "fixed": {
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/python/04_memoryview_after_context_release.py",
+        "source_hash": "79d3fc96a1f2cc485e7cbb34502e37e525f39a2f0aa45a3ef2e250601dd155f4",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
+      },
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "python.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
+      "bug_detection": "unsupported",
+      "mechanisms": [
+        "freed-or-released-storage"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
+      "parse_errors": false,
+      "split": "development"
+    },
+    {
+      "file": "examples/shared-state/pointer-mismanagement/javascript/03_stale_map_entry_after_replace.js",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "language": "javascript",
+      "source_hash": "fada76ccba4a5e34ce1f0f1c5e5273d8539450d81b9814dd1c706a70a30353e9",
+      "bug_lines": [
+        5,
+        9
+      ],
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
+      "fixed": {
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/javascript/03_stale_map_entry_after_replace.js",
+        "source_hash": "c91d6c7ad07d9af7b62b9a2039e1100bc475cce82ca1421bd1590e92f43f39e6",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
+      },
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "javascript.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
+      "bug_detection": "unsupported",
+      "mechanisms": [
+        "stale-owner-reference"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
+      "parse_errors": false,
+      "split": "development"
+    },
+    {
+      "file": "examples/shared-state/pointer-mismanagement/javascript/04_dataview_over_reused_buffer.js",
+      "family": "shared-state",
+      "defect": "pointer-mismanagement",
+      "language": "javascript",
+      "source_hash": "43925d1c54953c286a215eaf604af64565257840b11965c3e131ec7200c80d51",
+      "bug_lines": [
+        5,
+        7
+      ],
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
+      "fixed": {
+        "status": "scanned",
+        "file": "examples-fixed/shared-state/pointer-mismanagement/javascript/04_dataview_over_reused_buffer.js",
+        "source_hash": "651a17a0702bdb68f55991c3236061a92ade26a7c1811b19fc25a48c17fb2b00",
+        "parse_errors": false,
+        "marker_flagged": false,
+        "risk_flagged": false
+      },
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "javascript.shared-state.pointer-mismanagement"
+      ],
+      "trigger_count": 1,
+      "bug_detection": "unsupported",
+      "mechanisms": [
+        "reused-buffer-view"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -24738,9 +25200,9 @@
       "bug_lines": [
         21
       ],
-      "bug_line_recalled": false,
+      "bug_line_recalled": true,
       "marker_bug_line_overlap": true,
-      "risk_count": 0,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/resource-leaks/go/01_defer_close_in_loop.go",
@@ -24753,9 +25215,11 @@
       "observed_rule_ids": [
         "go.shared-state.resource-leaks"
       ],
-      "trigger_count": 2,
+      "trigger_count": 3,
       "bug_detection": "unsupported",
-      "mechanisms": [],
+      "mechanisms": [
+        "deferred-close-in-loop"
+      ],
       "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
@@ -24769,9 +25233,9 @@
       "bug_lines": [
         26
       ],
-      "bug_line_recalled": false,
+      "bug_line_recalled": true,
       "marker_bug_line_overlap": true,
-      "risk_count": 0,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/resource-leaks/go/02_close_skipped_on_error_path.go",
@@ -24784,9 +25248,11 @@
       "observed_rule_ids": [
         "go.shared-state.resource-leaks"
       ],
-      "trigger_count": 2,
+      "trigger_count": 3,
       "bug_detection": "unsupported",
-      "mechanisms": [],
+      "mechanisms": [
+        "unclosed-handle-on-error"
+      ],
       "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
@@ -24830,9 +25296,9 @@
       "bug_lines": [
         14
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/resource-leaks/go/04_response_body_not_closed.go",
@@ -24841,12 +25307,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "go.shared-state.resource-leaks"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "unclosed-handle-on-error"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -24861,9 +25331,9 @@
         21,
         22
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/resource-leaks/rust/01_rc_cycle_never_dropped.rs",
@@ -24872,12 +25342,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "rust.shared-state.resource-leaks"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "rc-reference-cycle"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -24890,9 +25364,9 @@
       "bug_lines": [
         34
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/resource-leaks/rust/02_mem_forget_skips_release.rs",
@@ -24901,12 +25375,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "rust.shared-state.resource-leaks"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "forgotten-drop-guard"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -24919,9 +25397,9 @@
       "bug_lines": [
         10
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/resource-leaks/typescript/01_listener_never_removed.ts",
@@ -24930,12 +25408,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "typescript.shared-state.resource-leaks"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "unremoved-listener"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -24948,9 +25430,9 @@
       "bug_lines": [
         11
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/resource-leaks/typescript/02_interval_never_cleared.ts",
@@ -24959,12 +25441,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "typescript.shared-state.resource-leaks"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "uncleared-timer"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -24979,7 +25465,7 @@
       ],
       "bug_line_recalled": false,
       "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/resource-leaks/typescript/03_file_handle_not_closed_on_error.ts",
@@ -24988,12 +25474,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "typescript.shared-state.resource-leaks"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "unclosed-handle-on-error"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25036,18 +25526,22 @@
         9,
         21
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "missing"
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "python.shared-state.resource-leaks"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "unclosed-handle-on-error"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25060,18 +25554,22 @@
       "bug_lines": [
         5
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "missing"
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "python.shared-state.resource-leaks"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "unremoved-listener"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25132,9 +25630,9 @@
       "bug_lines": [
         7
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/resource-leaks/javascript/01_listener_never_removed.js",
@@ -25143,12 +25641,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "javascript.shared-state.resource-leaks"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "unremoved-listener"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25161,9 +25663,9 @@
       "bug_lines": [
         9
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/resource-leaks/javascript/02_interval_never_cleared.js",
@@ -25172,12 +25674,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "javascript.shared-state.resource-leaks"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "uncleared-timer"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25192,7 +25698,7 @@
       ],
       "bug_line_recalled": false,
       "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/resource-leaks/javascript/03_file_handle_not_closed_on_error.js",
@@ -25201,12 +25707,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "javascript.shared-state.resource-leaks"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "unclosed-handle-on-error"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25248,9 +25758,9 @@
       "bug_lines": [
         21
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/stack-overflow/go/01_dependency_cycle_recursion.go",
@@ -25259,12 +25769,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "go.shared-state.stack-overflow"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "uncontrolled-recursion"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25277,9 +25791,9 @@
       "bug_lines": [
         20
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/stack-overflow/go/02_recursive_retry.go",
@@ -25288,12 +25802,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "go.shared-state.stack-overflow"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "uncontrolled-recursion"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25306,9 +25824,9 @@
       "bug_lines": [
         10
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/stack-overflow/rust/01_cyclic_graph_recursion.rs",
@@ -25317,12 +25835,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "rust.shared-state.stack-overflow"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "uncontrolled-recursion"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25393,9 +25915,9 @@
       "bug_lines": [
         6
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/stack-overflow/typescript/01_cyclic_object_deep_clone.ts",
@@ -25404,12 +25926,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "typescript.shared-state.stack-overflow"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "uncontrolled-recursion"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25452,9 +25978,9 @@
         10,
         15
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/stack-overflow/typescript/03_mutually_recursive_events.ts",
@@ -25463,12 +25989,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "typescript.shared-state.stack-overflow"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "uncontrolled-recursion"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25511,18 +26041,22 @@
         12,
         7
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "missing"
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "python.shared-state.stack-overflow"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "uncontrolled-recursion"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25536,18 +26070,22 @@
         7,
         11
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "missing"
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "python.shared-state.stack-overflow"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "uncontrolled-recursion"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25560,18 +26098,22 @@
       "bug_lines": [
         7
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "missing"
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "python.shared-state.stack-overflow"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "uncontrolled-recursion"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25585,9 +26127,9 @@
         5,
         6
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/stack-overflow/javascript/01_cyclic_object_deep_clone.js",
@@ -25596,12 +26138,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "javascript.shared-state.stack-overflow"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "uncontrolled-recursion"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },
@@ -25644,9 +26190,9 @@
         7,
         11
       ],
-      "bug_line_recalled": false,
-      "marker_bug_line_overlap": false,
-      "risk_count": 0,
+      "bug_line_recalled": true,
+      "marker_bug_line_overlap": true,
+      "risk_count": 1,
       "fixed": {
         "status": "scanned",
         "file": "examples-fixed/shared-state/stack-overflow/javascript/03_mutually_recursive_events.js",
@@ -25655,12 +26201,16 @@
         "marker_flagged": false,
         "risk_flagged": false
       },
-      "susceptibility_status": "unsupported",
-      "observed_rule_ids": [],
-      "trigger_count": 0,
+      "susceptibility_status": "query-only",
+      "observed_rule_ids": [
+        "javascript.shared-state.stack-overflow"
+      ],
+      "trigger_count": 1,
       "bug_detection": "unsupported",
-      "mechanisms": [],
-      "rationale": "No category-specific signal currently matches; requires additional queries or semantic/domain analysis.",
+      "mechanisms": [
+        "uncontrolled-recursion"
+      ],
+      "rationale": "Observed mechanism candidates only; no validated bug-pattern rule exists for this scenario.",
       "parse_errors": false,
       "split": "development"
     },

@@ -298,6 +298,34 @@
       "exit_code": 1,
       "deterministic": true,
       "expected_behavior": "104"
+    },
+    {
+      "file": "javascript/03_stale_map_entry_after_replace.js",
+      "language": "javascript",
+      "bug_lines": [
+        5,
+        9
+      ],
+      "summary": "An editor retains the former `Map` entry after the registry replaces the key; the edit misses the current record.",
+      "mechanism": "Replacing a `Map` entry leaves previously acquired references pointing to the retired live object rather than the owner's current entry.",
+      "observed_output": "current=reassigned",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "current=done"
+    },
+    {
+      "file": "javascript/04_dataview_over_reused_buffer.js",
+      "language": "javascript",
+      "bug_lines": [
+        5,
+        7
+      ],
+      "summary": "A parser retains a `DataView` over a reusable frame buffer; a later read observes the next frame's bytes.",
+      "mechanism": "`DataView` aliases the underlying `ArrayBuffer`; writing the next frame into the reused buffer silently alters what the retained view reads.",
+      "observed_output": "header=9",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "header=1"
     }
   ]
 }
