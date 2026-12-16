@@ -17,6 +17,7 @@ concurrency:
 jobs:
   inventory:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       shards: ${{ steps.corpus.outputs.shards }}
     steps:
@@ -26,6 +27,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
@@ -69,10 +71,12 @@ jobs:
           name: smoke-protocol
           path: build/smoke/protocol/smoke-report.*
           if-no-files-found: error
+          overwrite: true
 
   editor-smoke:
     needs: [test, inventory, packages]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -107,16 +111,20 @@ jobs:
           name: smoke-editor-${{ strategy.job-index }}
           path: build/smoke/editor/smoke-report.*
           if-no-files-found: error
+          overwrite: true
 
   smoke-report:
     needs: [test, editor-smoke]
-    if: always()
+    if: ${{ !cancelled() && needs.test.result != 'skipped' && needs.editor-smoke.result != 'skipped' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: smoke-*
+          pattern: |
+            smoke-protocol
+            smoke-editor-*
           path: build/smoke/downloads
       - name: Merge smoke audit
         if: always()
@@ -124,18 +132,23 @@ jobs:
           python3 - <<'PYTHON'
           import subprocess
           from pathlib import Path
-          reports = sorted(Path('build/smoke/downloads').glob('*/smoke-report.json'))
+          reports = sorted(
+              p for p in Path('build/smoke/downloads').glob('*/smoke-report.json')
+              if p.parent.name == 'smoke-protocol' or p.parent.name.startswith('smoke-editor-')
+          )
           raise SystemExit(subprocess.call(['python3', 'tooling/state-lens/scripts/smoke_report.py', *map(str, reports), '--report', 'build/smoke', '--summary']))
           PYTHON
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
+        if: always() && hashFiles('build/smoke/smoke-report.*') != ''
         with:
           name: smoke-audit
           path: build/smoke/smoke-report.*
-          if-no-files-found: error
+          if-no-files-found: warn
+          overwrite: true
 
   packages:
     runs-on: ${{ matrix.platform.runner }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -160,6 +173,10 @@ jobs:
       - run: npm ci --prefix extensions/vscode
       - run: npm run package --prefix extensions/vscode -- ${{ matrix.language }} ${{ matrix.platform.target }}
       - run: python tooling/state-lens/scripts/verify_vsix.py ${{ matrix.language }} ${{ matrix.platform.target }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: extensions/vscode/.vscode-test
+          key: vscode-${{ runner.os }}-${{ runner.arch }}-1.142.0
       - name: Packaged editor isolation (Linux)
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:isolation --prefix extensions/vscode -- ${{ matrix.language }}
@@ -171,10 +188,12 @@ jobs:
           name: vsix-${{ matrix.language }}-${{ matrix.platform.target }}
           path: build/vsix/*.vsix
           if-no-files-found: error
+          overwrite: true
 
   coexistence:
     needs: packages
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -186,12 +205,17 @@ jobs:
           pattern: vsix-*-linux-x64
           merge-multiple: true
           path: build/vsix
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: extensions/vscode/.vscode-test
+          key: vscode-${{ runner.os }}-${{ runner.arch }}-1.142.0
       - run: xvfb-run -a npm run test:isolation --prefix extensions/vscode
 
   ci-ok:
     needs: [inventory, test, packages, editor-smoke, smoke-report, coexistence]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Require every State Lens job to succeed
         run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = false

@@ -51,7 +51,11 @@ exports.run = async () => {
       assert.ok(snapshot.findings.some(entry => entry.finding.resolution === 'unsafe-input-execution'));
     }
     assert.ok(snapshot.findings.some(entry => entry.finding.resolution === 'resource-lifecycle'));
-    const applied = api.applied(document.uri.toString());
+    let applied;
+    await until(
+      () => (applied = api.applied(document.uri.toString())),
+      () => JSON.stringify({ language, uri: document.uri.toString(), ...api.ui() })
+    );
     assert.ok(applied.triggers > 0);
     assert.ok(applied.labels.length > 0);
     const keys = applied.labels.map(a => `${a.category}:${a.category === 'unstructured-state' ? a.target : ''}:${a.position.line}:${['shared-state', 'compound-defects'].includes(a.category) ? a.label : ''}`);

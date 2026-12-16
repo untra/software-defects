@@ -1,4 +1,5 @@
-const { runTests, downloadAndUnzipVSCode } = require('@vscode/test-electron');
+const { runTests } = require('@vscode/test-electron');
+const { downloadVSCode } = require('../download.cjs');
 const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -47,7 +48,7 @@ async function main() {
   let failed = false;
   try {
     for (const file of [VSIX]) if (!fs.existsSync(file)) throw new Error(`${file} missing; build the selected language VSIX`);
-    const executable = await downloadAndUnzipVSCode(VSCODE_VERSION);
+    const executable = await downloadVSCode(VSCODE_VERSION);
     let next = 0;
     await Promise.all(Array.from({ length: Math.min(jobs, shards.length) }, async () => {
       while (next < shards.length) {
