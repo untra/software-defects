@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Return the replacement settings object and install it in the caller instead of reassigning the parameter.",
+  "original": {
+    "source_hash": "7e5687b40232b661500e7ef29be60e79af42ebc64ceea41d16c56a5b48c1250d",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/javascript/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              37,
+              79
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              23,
+              31
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              181,
+              192
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              204,
+              220
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              232,
+              250
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "6104a728b8878ad17ffa29c2edbebd023dd719e6ccaa23e37d6fade6affab821",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/javascript/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              142,
+              168
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              172,
+              183
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              195,
+              211
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              223,
+              241
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "retries=3 timeout=1000"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Establishing parameter rebinding observed by a caller requires resolved call and binding analysis."
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "region-environment",
+  "language": "typescript",
+  "title": "A region left in the developer's shell",
+  "invariant": "The endpoint test observes only the environment it supplies.",
+  "rule": "non-hermetic-test",
+  "variants": {
+    "original": {
+      "entry_point": "endpoint.test.ts",
+      "files": [
+        "endpoint.test.ts",
+        "endpoint.ts",
+        "environment.d.ts",
+        "tsconfig.json"
+      ],
+      "expected_findings": 1,
+      "stdout": "https://eu-west-1.api.example.invalid"
+    },
+    "fixed": {
+      "entry_point": "endpoint.test.ts",
+      "files": [
+        "endpoint.test.ts",
+        "endpoint.ts",
+        "tsconfig.json"
+      ],
+      "expected_findings": 0,
+      "stdout": "https://us-east-1.api.example.invalid"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "endpoint.test.ts",
+      "start": 3,
+      "end": 3,
+      "role": "call"
+    },
+    {
+      "variant": "original",
+      "path": "endpoint.ts",
+      "start": 2,
+      "end": 2,
+      "role": "primary"
+    },
+    {
+      "variant": "fixed",
+      "path": "endpoint.ts",
+      "start": 3,
+      "end": 4,
+      "role": "repair"
+    }
+  ]
+}

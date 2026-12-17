@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "admin-roles",
+  "language": "go",
+  "title": "Any caller can extend the admin roles",
+  "invariant": "The roles that grant deletion change only through an authorized path.",
+  "rule": "writable-security-state",
+  "variants": {
+    "original": {
+      "entry_point": "main.go",
+      "files": [
+        "main.go",
+        "auth/auth.go",
+        "go.mod"
+      ],
+      "expected_findings": 1,
+      "stdout": "editor can delete: true"
+    },
+    "fixed": {
+      "entry_point": "main.go",
+      "files": [
+        "main.go",
+        "auth/auth.go",
+        "go.mod"
+      ],
+      "expected_findings": 0,
+      "stdout": "editor can delete: false"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "auth/auth.go",
+      "start": 12,
+      "end": 12,
+      "role": "primary"
+    },
+    {
+      "variant": "original",
+      "path": "auth/auth.go",
+      "start": 8,
+      "end": 8,
+      "role": "declaration"
+    },
+    {
+      "variant": "original",
+      "path": "main.go",
+      "start": 9,
+      "end": 9,
+      "role": "call"
+    },
+    {
+      "variant": "fixed",
+      "path": "auth/auth.go",
+      "start": 11,
+      "end": 12,
+      "role": "repair"
+    }
+  ]
+}

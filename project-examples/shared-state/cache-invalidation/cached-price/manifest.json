@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "cached-price",
+  "language": "rust",
+  "title": "A cached total survives a price update",
+  "invariant": "A write invalidates any total derived from the old price. Clear the cached value in the setter.",
+  "rule": "stale-derived",
+  "variants": {
+    "original": {
+      "entry_point": "src/main.rs",
+      "files": [
+        "src/main.rs",
+        "src/price.rs",
+        "Cargo.toml"
+      ],
+      "expected_findings": 1,
+      "stdout": "0"
+    },
+    "fixed": {
+      "entry_point": "src/main.rs",
+      "files": [
+        "src/main.rs",
+        "src/price.rs",
+        "Cargo.toml"
+      ],
+      "expected_findings": 0,
+      "stdout": "5"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "src/main.rs",
+      "start": 1,
+      "end": 1,
+      "role": "import"
+    },
+    {
+      "variant": "original",
+      "path": "src/main.rs",
+      "start": 7,
+      "end": 7,
+      "role": "call"
+    },
+    {
+      "variant": "original",
+      "path": "src/price.rs",
+      "start": 9,
+      "end": 9,
+      "role": "primary"
+    },
+    {
+      "variant": "fixed",
+      "path": "src/price.rs",
+      "start": 10,
+      "end": 10,
+      "role": "repair"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Retain a strong Rc handle for the job's lifetime instead of a Weak handle that expires when the owner drops.",
+  "original": {
+    "source_hash": "4dc900a5cff5dae70f3d08e61100f0ade84115bee50c20bba9c4f911db5f4583",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/rust/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_fn",
+            "range": [
+              175,
+              184
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              205,
+              209
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              240,
+              247
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              205,
+              216
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              171,
+              192
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              185,
+              191
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              228,
+              249
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "e574983aed2358dc044e76aac18ad40ee0706b5c7a2e52e6b49f662e820b6507",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/rust/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_fn",
+            "range": [
+              165,
+              170
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              191,
+              195
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              191,
+              202
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              161,
+              178
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              171,
+              177
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "processed invoice-42"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Establishing that a Weak handle is upgraded after its strong owner drops requires ownership and operation-order resolution."
+}

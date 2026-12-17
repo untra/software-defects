@@ -1,0 +1,7 @@
+[project]
+name = "billing"
+version = "0.1.0"
+dependencies = ["requests>=2.31"]
+
+[project.optional-dependencies]
+test = ["requests-mock>=1.11"]

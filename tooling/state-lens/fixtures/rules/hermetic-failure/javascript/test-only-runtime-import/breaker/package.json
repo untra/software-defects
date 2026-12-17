@@ -1,0 +1,1 @@
+{ "name": "clock-app", "private": true, "type": "module", "exports": { ".": "./src/index.js" }, "devDependencies": { "@acme/fakes": "^1.0.0" } }

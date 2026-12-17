@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "empty-inventory",
+  "language": "python",
+  "title": "A missing inventory looks empty",
+  "invariant": "A missing file and a successfully loaded empty inventory have distinct outcomes.",
+  "rule": "swallowed-load-error",
+  "variants": {
+    "original": {
+      "entry_point": "main.py",
+      "files": [
+        "main.py",
+        "loader.py",
+        "empty.txt"
+      ],
+      "expected_findings": 1,
+      "stdout": "0\n0"
+    },
+    "fixed": {
+      "entry_point": "main.py",
+      "files": [
+        "main.py",
+        "loader.py",
+        "empty.txt"
+      ],
+      "expected_findings": 0,
+      "stdout": "0\nmissing"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "main.py",
+      "start": 6,
+      "end": 6,
+      "role": "call"
+    },
+    {
+      "variant": "original",
+      "path": "loader.py",
+      "start": 5,
+      "end": 5,
+      "role": "primary"
+    },
+    {
+      "variant": "fixed",
+      "path": "loader.py",
+      "start": 2,
+      "end": 2,
+      "role": "repair"
+    }
+  ]
+}

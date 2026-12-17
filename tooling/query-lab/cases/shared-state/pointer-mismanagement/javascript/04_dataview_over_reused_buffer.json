@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "status": "syntax-candidate",
+  "rationale": "Copy the frame buffer bytes before constructing the retained DataView.",
+  "original": {
+    "source_hash": "43925d1c54953c286a215eaf604af64565257840b11965c3e131ec7200c80d51",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/javascript/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_ctor",
+            "range": [
+              81,
+              91
+            ]
+          },
+          {
+            "name": "_ctor",
+            "range": [
+              155,
+              163
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              115,
+              118
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              187,
+              190
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              237,
+              246
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              108,
+              132
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              180,
+              204
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              77,
+              104
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              151,
+              176
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              108,
+              118
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              180,
+              190
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              208,
+              219
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              230,
+              246
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              230,
+              249
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fixed": {
+    "source_hash": "651a17a0702bdb68f55991c3236061a92ade26a7c1811b19fc25a48c17fb2b00",
+    "queries": [
+      {
+        "query": "tooling/query-lab/queries/javascript/shared-state/pointer-mismanagement/signals.scm",
+        "captures": [
+          {
+            "name": "_ctor",
+            "range": [
+              81,
+              91
+            ]
+          },
+          {
+            "name": "_ctor",
+            "range": [
+              196,
+              204
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              115,
+              118
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              225,
+              228
+            ]
+          },
+          {
+            "name": "_fn",
+            "range": [
+              275,
+              284
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              108,
+              132
+            ]
+          },
+          {
+            "name": "pointer_invalidation",
+            "range": [
+              218,
+              242
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              77,
+              104
+            ]
+          },
+          {
+            "name": "pointer_origin",
+            "range": [
+              192,
+              214
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              108,
+              118
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              153,
+              170
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              218,
+              228
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              246,
+              257
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              268,
+              284
+            ]
+          },
+          {
+            "name": "pointer_use",
+            "range": [
+              268,
+              287
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "status": "supported",
+    "stdout_contains": [
+      "header=1"
+    ],
+    "exit_code": 0
+  },
+  "analysis_limit": "These are syntax candidates only. Establishing that a reused ArrayBuffer is overwritten before a retained DataView is read requires storage-identity and operation-order resolution."
+}

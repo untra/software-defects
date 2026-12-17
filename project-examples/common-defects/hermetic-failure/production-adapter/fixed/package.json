@@ -1,0 +1,1 @@
+{ "private": true, "main": "app.cjs", "devDependencies": { "test-adapter": "file:./test-adapter" } }

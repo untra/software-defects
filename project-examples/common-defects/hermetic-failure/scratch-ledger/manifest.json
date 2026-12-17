@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "scratch-ledger",
+  "language": "rust",
+  "title": "A ledger file left by the previous run",
+  "invariant": "Each test run starts from an empty ledger it owns.",
+  "rule": "non-hermetic-test",
+  "variants": {
+    "original": {
+      "entry_point": "tests/ledger.rs",
+      "files": [
+        "tests/ledger.rs",
+        "src/lib.rs",
+        "Cargo.toml"
+      ],
+      "expected_findings": 1,
+      "stdout": "2"
+    },
+    "fixed": {
+      "entry_point": "tests/ledger.rs",
+      "files": [
+        "tests/ledger.rs",
+        "src/lib.rs",
+        "Cargo.toml"
+      ],
+      "expected_findings": 0,
+      "stdout": "1"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "tests/ledger.rs",
+      "start": 2,
+      "end": 2,
+      "role": "call"
+    },
+    {
+      "variant": "original",
+      "path": "src/lib.rs",
+      "start": 4,
+      "end": 4,
+      "role": "primary"
+    },
+    {
+      "variant": "fixed",
+      "path": "tests/ledger.rs",
+      "start": 5,
+      "end": 7,
+      "role": "repair"
+    }
+  ]
+}

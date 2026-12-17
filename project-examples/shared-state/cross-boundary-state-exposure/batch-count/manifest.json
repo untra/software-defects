@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "batch-count",
+  "language": "go",
+  "title": "A counter outlives its batch",
+  "invariant": "Each batch starts at zero. Give its caller ownership of the accumulator.",
+  "rule": "shared-owner",
+  "variants": {
+    "original": {
+      "entry_point": "main.go",
+      "files": [
+        "main.go",
+        "counts/count.go",
+        "go.mod"
+      ],
+      "expected_findings": 1,
+      "stdout": "1\n2"
+    },
+    "fixed": {
+      "entry_point": "main.go",
+      "files": [
+        "main.go",
+        "batch/count.go",
+        "go.mod"
+      ],
+      "expected_findings": 0,
+      "stdout": "1\n1"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "main.go",
+      "start": 5,
+      "end": 5,
+      "role": "import"
+    },
+    {
+      "variant": "original",
+      "path": "main.go",
+      "start": 10,
+      "end": 10,
+      "role": "call"
+    },
+    {
+      "variant": "original",
+      "path": "counts/count.go",
+      "start": 3,
+      "end": 3,
+      "role": "primary"
+    },
+    {
+      "variant": "original",
+      "path": "go.mod",
+      "start": 1,
+      "end": 1,
+      "role": "declaration"
+    },
+    {
+      "variant": "fixed",
+      "path": "main.go",
+      "start": 10,
+      "end": 10,
+      "role": "repair"
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "family": "compound-defects",
+  "class": "data-corruption",
+  "category": "semantic-corruption",
+  "defect": "retained-replay-position",
+  "name": "Reusing a Parse Counter Duplicates Replayed Flags",
+  "essence": "A child parse inherits the position of its ancestor and appends replayed arguments.",
+  "cwes": [
+    "CWE-682"
+  ],
+  "scores": {
+    "python": 2,
+    "typescript": 2,
+    "go": 2,
+    "rust": 2
+  },
+  "examples": [
+    {
+      "file": "go/01_parse_options.go",
+      "language": "go",
+      "bug_lines": [
+        15,
+        25
+      ],
+      "summary": "A child parse inherits the position of its ancestor and appends replayed arguments.",
+      "mechanism": "The replay comparison consumes an ordinal retained from the ancestor parse.",
+      "observed_output": "a,b,a,b,c",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "a,b,c",
+      "ingredients": [
+        {
+          "family": "shared-state",
+          "defect": "cross-boundary-state-exposure",
+          "suggests": "The next parse uses the same position map.",
+          "evidence": [
+            "positions := r.positions"
+          ]
+        },
+        {
+          "family": "unstructured-state",
+          "defect": "lack-of-input-validation",
+          "suggests": "The comparison accepts a position from the previous parse.",
+          "evidence": [
+            "if ordinal > r.applied[name] {"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "rust/01_parse_options.rs",
+      "language": "rust",
+      "bug_lines": [
+        16,
+        21
+      ],
+      "summary": "A child parse inherits the position of its ancestor and appends replayed arguments.",
+      "mechanism": "The replay comparison consumes an ordinal retained from the ancestor parse.",
+      "observed_output": "a,b,a,b,c",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "a,b,c",
+      "ingredients": [
+        {
+          "family": "shared-state",
+          "defect": "cross-boundary-state-exposure",
+          "suggests": "The next parse uses the same position map.",
+          "evidence": [
+            "let positions = &mut self.positions;"
+          ]
+        },
+        {
+          "family": "unstructured-state",
+          "defect": "lack-of-input-validation",
+          "suggests": "The comparison accepts a position from the previous parse.",
+          "evidence": [
+            "if ordinal > *applied {"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "python/01_parse_options.py",
+      "language": "python",
+      "bug_lines": [
+        13,
+        17
+      ],
+      "summary": "A child parse inherits the position of its ancestor and appends replayed arguments.",
+      "mechanism": "The replay comparison consumes an ordinal retained from the ancestor parse.",
+      "observed_output": "a,b,a,b,c",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "a,b,c",
+      "ingredients": [
+        {
+          "family": "shared-state",
+          "defect": "cross-boundary-state-exposure",
+          "suggests": "The next parse uses the same position map.",
+          "evidence": [
+            "positions = self.positions"
+          ]
+        },
+        {
+          "family": "unstructured-state",
+          "defect": "lack-of-input-validation",
+          "suggests": "The comparison accepts a position from the previous parse.",
+          "evidence": [
+            "if ordinal > self.applied.get(name, 0):"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "javascript/01_parse_options.js",
+      "language": "javascript",
+      "bug_lines": [
+        13,
+        17
+      ],
+      "summary": "A child parse inherits the position of its ancestor and appends replayed arguments.",
+      "mechanism": "The replay comparison consumes an ordinal retained from the ancestor parse.",
+      "observed_output": "a,b,a,b,c",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "a,b,c",
+      "ingredients": [
+        {
+          "family": "shared-state",
+          "defect": "cross-boundary-state-exposure",
+          "suggests": "The next parse uses the same position map.",
+          "evidence": [
+            "const positions = this.positions;"
+          ]
+        },
+        {
+          "family": "unstructured-state",
+          "defect": "lack-of-input-validation",
+          "suggests": "The comparison accepts a position from the previous parse.",
+          "evidence": [
+            "if (ordinal > (this.applied.get(name) ?? 0)) {"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "typescript/01_parse_options.ts",
+      "language": "typescript",
+      "bug_lines": [
+        13,
+        17
+      ],
+      "summary": "A child parse inherits the position of its ancestor and appends replayed arguments.",
+      "mechanism": "The replay comparison consumes an ordinal retained from the ancestor parse.",
+      "observed_output": "a,b,a,b,c",
+      "exit_code": 0,
+      "deterministic": true,
+      "expected_behavior": "a,b,c",
+      "ingredients": [
+        {
+          "family": "shared-state",
+          "defect": "cross-boundary-state-exposure",
+          "suggests": "The next parse uses the same position map.",
+          "evidence": [
+            "const positions = this.positions;"
+          ]
+        },
+        {
+          "family": "unstructured-state",
+          "defect": "lack-of-input-validation",
+          "suggests": "The comparison accepts a position from the previous parse.",
+          "evidence": [
+            "if (ordinal > (this.applied.get(name) ?? 0)) {"
+          ]
+        }
+      ]
+    }
+  ]
+}

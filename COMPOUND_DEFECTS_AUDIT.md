@@ -1,7 +1,7 @@
 # Compound Software Defects — Technical Audit
 
 **Source:** `src/content.py` → `DEFECTS[4]` (`"id": "compound-defects"`)
-**Scope:** **45** worked compound-defect examples — **15 nondeterminism + 15 runtime-errors + 15 data-corruption** (every one of the 9 categories now holds exactly **5**)
+**Original audit scope:** **45** worked compound-defect examples — **15 nondeterminism + 15 runtime-errors + 15 data-corruption** (every one of the 9 categories now holds exactly **5**)
 **Date:** 2026-06-15 (category round-out pass; builds on the category-framework / symmetry / 27 / 18-example passes)
 **Structure:** each compound smell is organized into **three named failure-vector categories** (a
 category tier between smell and example), now **5 worked examples each**. `resource-contention`
@@ -9,12 +9,16 @@ coexists with `cross-boundary-state-exposure` (10 shared children). See [[compou
 **CWE titles/relationships spot-checked live this pass:** CWE-609 (Double-Checked Locking), CWE-758,
 CWE-340, CWE-704, CWE-682, CWE-543, CWE-502, CWE-248 (+ all prior-pass IDs).
 
-> **Note on counts:** smells are now even at **15 / 15 / 15** — every category holds exactly **5**.
+> **At the audit date**, smells were even at **15 / 15 / 15** — every category holds exactly **5**.
 > `coverage_report()` still tracks per-(family, smell) ingredient coverage; remaining gaps
 > (stack-overflow→nondeterminism, resource-leaks→data-corruption, duck-typing→data-corruption) are an
 > honest backlog, not a defect — each category is already full.
 
+**Current catalog correction.** Type-Confusion Memory Corruption now attributes only CWE-843 to its ingredients. Divide-by-Zero from an Empty Aggregate lists CWE-369 and CWE-754 as results, with no separate contributing CWE. The entries below record the earlier audit.
+
 ---
+
+The retained-replay-position addition brings the current catalog to 46 recipes. Semantic Corruption now includes a sixth recipe. Its five runnable variants compose cross-boundary position state with an unchecked parse-relative ordinal. Its runtime controls cover fresh positions, explicit reset, independent batches, interleaved names and repeated values.
 
 ## What a "compound defect" is here
 

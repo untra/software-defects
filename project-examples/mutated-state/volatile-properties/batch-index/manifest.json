@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "batch-index",
+  "language": "rust",
+  "title": "A batch index checked before the batch shrinks",
+  "invariant": "The index used to read a job is valid for the batch at the moment of the read.",
+  "rule": "stale-bounds-check",
+  "variants": {
+    "original": {
+      "entry_point": "src/main.rs",
+      "files": [
+        "src/main.rs",
+        "Cargo.toml"
+      ],
+      "expected_findings": 1,
+      "stdout": "stale index"
+    },
+    "fixed": {
+      "entry_point": "src/main.rs",
+      "files": [
+        "src/main.rs",
+        "Cargo.toml"
+      ],
+      "expected_findings": 0,
+      "stdout": "none"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "src/main.rs",
+      "start": 10,
+      "end": 10,
+      "role": "primary"
+    },
+    {
+      "variant": "original",
+      "path": "src/main.rs",
+      "start": 8,
+      "end": 8,
+      "role": "declaration"
+    },
+    {
+      "variant": "original",
+      "path": "src/main.rs",
+      "start": 9,
+      "end": 9,
+      "role": "call"
+    },
+    {
+      "variant": "fixed",
+      "path": "src/main.rs",
+      "start": 8,
+      "end": 9,
+      "role": "repair"
+    }
+  ]
+}

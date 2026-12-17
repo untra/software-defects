@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "startup-label",
+  "language": "python",
+  "title": "A label captured during import",
+  "invariant": "Display must observe the current configuration. Read the setting when the caller asks for it.",
+  "rule": "early-snapshot",
+  "variants": {
+    "original": {
+      "entry_point": "main.py",
+      "files": [
+        "main.py",
+        "display.py",
+        "config.py"
+      ],
+      "expected_findings": 1,
+      "stdout": "starting"
+    },
+    "fixed": {
+      "entry_point": "main.py",
+      "files": [
+        "main.py",
+        "display.py",
+        "config.py"
+      ],
+      "expected_findings": 0,
+      "stdout": "ready"
+    }
+  },
+  "evidence": [
+    {
+      "variant": "original",
+      "path": "main.py",
+      "start": 1,
+      "end": 1,
+      "role": "import"
+    },
+    {
+      "variant": "original",
+      "path": "main.py",
+      "start": 5,
+      "end": 5,
+      "role": "call"
+    },
+    {
+      "variant": "original",
+      "path": "display.py",
+      "start": 1,
+      "end": 1,
+      "role": "primary"
+    },
+    {
+      "variant": "fixed",
+      "path": "display.py",
+      "start": 5,
+      "end": 5,
+      "role": "repair"
+    }
+  ]
+}
