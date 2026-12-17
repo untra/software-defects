@@ -49,6 +49,8 @@ func load(){count:=0; count+=1; data,err:=http.Get("url"); file,err:=os.Open("x"
     rust: `async fn load(){let mut count=0; count+=1; let data=std::env::args(); let file=std::fs::File::open("x"); drop(file); let _=(count,data);}`
   };
   for (const [language, info] of Object.entries(registry)) fs.writeFileSync(path.join(workspace, `sample.${info.extensions[0]}`), sources[language]);
-  await runTests({ vscodeExecutablePath: await downloadVSCode('1.142.0'), extensionDevelopmentPath: extensions, extensionTestsPath: path.join(__dirname, 'suite.cjs'), extensionTestsEnv: { STATE_LENS_ISOLATION_LANGUAGES: JSON.stringify(languages), STATE_LENS_ISOLATION_WORKSPACE: workspace }, launchArgs: [workspace, '--user-data-dir', path.join(scratch, 'profile'), '--extensions-dir', path.join(scratch, 'installed'), '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', '--disable-extension', 'github.copilot-chat'] });
+  const launchArgs = [workspace, '--user-data-dir', path.join(scratch, 'profile'), '--extensions-dir', path.join(scratch, 'installed'), '--disable-extensions', '--disable-extension', 'vscode.typescript-language-features', '--disable-extension', 'github.copilot-chat', '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes'];
+  if (process.platform === 'linux') launchArgs.push('--disable-gpu');
+  await runTests({ vscodeExecutablePath: await downloadVSCode('1.142.0'), extensionDevelopmentPath: extensions, extensionTestsPath: path.join(__dirname, 'suite.cjs'), extensionTestsEnv: { STATE_LENS_ISOLATION_LANGUAGES: JSON.stringify(languages), STATE_LENS_ISOLATION_WORKSPACE: workspace }, launchArgs });
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
