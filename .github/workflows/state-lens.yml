@@ -94,7 +94,7 @@ jobs:
         with:
           name: vsix-${{ matrix.language }}-linux-x64
           path: build/vsix
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: extensions/vscode/.vscode-test
           key: vscode-${{ runner.os }}-${{ runner.arch }}-1.142.0
@@ -175,7 +175,7 @@ jobs:
       - run: npm ci --prefix extensions/vscode
       - run: npm run package --prefix extensions/vscode -- ${{ matrix.language }} ${{ matrix.platform.target }}
       - run: python tooling/state-lens/scripts/verify_vsix.py ${{ matrix.language }} ${{ matrix.platform.target }}
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: extensions/vscode/.vscode-test
           key: vscode-${{ runner.os }}-${{ runner.arch }}-1.142.0
@@ -207,7 +207,7 @@ jobs:
           pattern: vsix-*-linux-x64
           merge-multiple: true
           path: build/vsix
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: extensions/vscode/.vscode-test
           key: vscode-${{ runner.os }}-${{ runner.arch }}-1.142.0
